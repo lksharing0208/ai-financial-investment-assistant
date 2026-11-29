@@ -1,0 +1,42 @@
+{
+  "task_id": "TASK-20261121-01",
+  "project": "ai-finance-investment-assistant",
+  "module": "mcp-server-finance-data,ai-finance-backend,ai-finance-frontend,specs",
+  "goal": "重构选股模块（六层漏斗/淘汰诊断/动态预检横截面证据对齐/持仓与关注联动）与持仓操作建议模块（七阶段状态机/先管持仓后看开仓分级/四道门禁分解/无止损买入硬拦截）",
+  "current_stage": "code-review",
+  "updated_at": "2026-11-22T23:12:55",
+  "latest_pack": "/Users/xiaozhe/lksharing/ai-assistant/ai-finance-investment-assistant/ai-agent/dev-skills/handoff-packs/20261122_231255_TASK-20261121-01_code-review.md",
+  "repo_baselines": {
+    "mcp-server-finance-data": "4e33b41",
+    "ai-finance-backend": "7b84c68",
+    "ai-finance-frontend": "ee5c3d8",
+    "specs": "16ec2bf"
+  },
+  "history": [
+    {
+      "timestamp": "2026-11-21T22:01:43",
+      "mode": "explore",
+      "pack_file": "20261121_220143_TASK-20261121-01_explore.md"
+    },
+    {
+      "timestamp": "2026-11-21T22:02:19",
+      "mode": "explore",
+      "pack_file": "20261121_220219_TASK-20261121-01_explore.md"
+    },
+    {
+      "timestamp": "2026-11-21T22:13:47",
+      "mode": "explore",
+      "pack_file": "20261121_221347_TASK-20261121-01_explore.md"
+    },
+    {
+      "timestamp": "2026-11-21T22:43:49",
+      "mode": "code-review",
+      "pack_file": "20261121_224349_TASK-20261121-01_code-review.md"
+    },
+    {
+      "timestamp": "2026-11-22T23:12:55",
+      "mode": "code-review",
+      "pack_file": "20261122_231255_TASK-20261121-01_code-review.md"
+    }
+  ]
+}

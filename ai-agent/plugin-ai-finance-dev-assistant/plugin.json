@@ -1,0 +1,11 @@
+{
+  "name": "ai-finance-dev-assistant",
+  "displayName": "AI金融研发助手",
+  "description": "AI金融投资助手（MCP / Backend / Front / specs 四仓）的生产级研发助手：ChatGPT × Gemini 双引擎文件落盘 + 提示词接力，含需求澄清、设计、设计审查、代码实现、独立代码盲审与人工门禁 8 个 Skills。",
+  "version": "1.0.0",
+  "suggestedPrompts": [
+    "【双引擎:勘探】扫描四仓基线与入口，为新增行业资金流只读工具写勘探文件并给出发给 ChatGPT 的提示词",
+    "【双引擎:审代码】读取 .agents/handoff-packs/LATEST_CODE-REVIEW.md 做独立盲审并写入 LATEST_FIX.md",
+    "【双引擎:收口】读取 LATEST_FIX.md 修复问题、记录验证结果并同步三仓文档"
+  ]
+}

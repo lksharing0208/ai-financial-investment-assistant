@@ -1,0 +1,66 @@
+{
+  "task_id": "TASK-20260417-SCREENER-V22-V30-EVOLUTION",
+  "project": "ai-finance-investment-assistant",
+  "module": "mcp+backend+frontend+specs",
+  "goal": "完成F01-F13全量修复与复验、本地PostgreSQL备份与0003正式迁移、14大核心板块/ETF/规则落库与161.6万行非核心股票数据清理",
+  "current_stage": "code-review",
+  "current_engine": "Gemini",
+  "next_engine": "GPT",
+  "updated_at": "2026-11-29T13:30:00+08:00",
+  "latest_stage_file": "/Users/xiaozhe/lksharing/ai-assistant/ai-finance-investment-assistant/.agents/handoff-packs/LATEST_DELIVERY.md",
+  "archive_stage_file": "/Users/xiaozhe/lksharing/ai-assistant/ai-finance-investment-assistant/.agents/handoff-packs/TASK-20260417-SCREENER-V22-V30-EVOLUTION/06-delivery-r7.md",
+  "next_relay_prompt": "【双引擎:审代码】TASK-20260417-SCREENER-V22-V30-EVOLUTION\n请读取 .agents/handoff-packs/LATEST_DELIVERY.md（末尾 R7 收口报告）、归档 .agents/handoff-packs/TASK-20260417-SCREENER-V22-V30-EVOLUTION/06-delivery-r7.md 及拟重建主键清单 rebuild-pk-manifest-r7.json，核对 16 个文件 SHA-256 指纹与 48 条回归回执，对照 R7-01 至 R7-10 做 R8 独立复审，并将结论写入 .agents/handoff-packs/LATEST_FIX.md。",
+  "repo_baselines": {
+    "mcp-server-finance-data": "092c095",
+    "ai-finance-backend": "2b31727",
+    "ai-finance-frontend": "adadfc1",
+    "specs": "78aa64d"
+  },
+  "history": [
+    {
+      "timestamp": "2026-11-28T21:59:26",
+      "mode": "code-review",
+      "latest_file": "LATEST_CODE-REVIEW.md",
+      "archive_file": "TASK-20260417-SCREENER-V22-V30-EVOLUTION/04-code-review.md"
+    },
+    {
+      "timestamp": "2026-11-28T22:51:49",
+      "mode": "delivery",
+      "latest_file": "LATEST_DELIVERY.md",
+      "archive_file": "TASK-20260417-SCREENER-V22-V30-EVOLUTION/06-delivery.md"
+    },
+    {
+      "timestamp": "2026-11-28T22:51:50",
+      "mode": "code-review",
+      "latest_file": "LATEST_CODE-REVIEW.md",
+      "archive_file": "TASK-20260417-SCREENER-V22-V30-EVOLUTION/04-code-review.md"
+    },
+    {
+      "timestamp": "2026-11-28T23:02:51+08:00",
+      "mode": "fix",
+      "latest_file": "LATEST_FIX.md",
+      "archive_file": "TASK-20260417-SCREENER-V22-V30-EVOLUTION/05-fix.md",
+      "review_result": "REVISE",
+      "release_gate": "WAITING_HUMAN"
+    },
+    {
+      "timestamp": "2026-11-29T09:57:12+08:00",
+      "mode": "fix",
+      "latest_file": "LATEST_FIX.md",
+      "archive_file": "TASK-20260417-SCREENER-V22-V30-EVOLUTION/05-fix-r3.md",
+      "gate_file": "TASK-20260417-SCREENER-V22-V30-EVOLUTION/05-gate-r3.md",
+      "review_result": "WAITING_HUMAN",
+      "release_gate": "WAITING_HUMAN"
+    }
+  ],
+  "execution_engine": "gemini",
+  "review_engine": "gpt",
+  "task_status": "WAITING_APPROVAL",
+  "stage_status": "PASS",
+  "requires_human": true,
+  "decisions": {
+    "r3_gate_q1_eastmoney_pit": "移除本地历史错误东财 PIT 批次与受影响衍生快照，修复 R3-01–R3-11 全部缺陷后重新写入正确数据至本地 PostgreSQL",
+    "r3_gate_q2_market_breadth": "只完善处理十五五核心 K 线及财务数据（不回填非核心日线）"
+  },
+  "gate_file": "/Users/xiaozhe/lksharing/ai-assistant/ai-finance-investment-assistant/.agents/handoff-packs/LATEST_GATE.md"
+}

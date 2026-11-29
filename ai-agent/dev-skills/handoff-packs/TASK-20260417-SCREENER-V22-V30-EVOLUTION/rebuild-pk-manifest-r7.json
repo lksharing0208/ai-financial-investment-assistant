@@ -1,0 +1,6500 @@
+{
+  "generated_mode": "SET TRANSACTION READ ONLY",
+  "counts": {
+    "stock_financial_pit": 430,
+    "stock_earnings_forecast_pit": 216,
+    "strategy_score_daily_2026_11_27": 429,
+    "strategy_candidate_forward": 1
+  },
+  "strategy_candidate_forward_rows": [
+    {
+      "signal_date": "2026-10-29",
+      "stock_code": "003816.SZ",
+      "rule_version": "tf-7882d5eb5415",
+      "stock_name": "中国广核",
+      "strategy_id": "trend_following",
+      "rule_hash": "7882d5eb541590f616ffb20f6ddc67030f8575b993cd7d646b8a508554a8da9c",
+      "rank": 2,
+      "plan_id": "2ba345218712f7069640966e58ce3965",
+      "score": "9.10",
+      "entry_reference_price": "4.9000",
+      "stop_loss_price": "4.6530",
+      "take_profit_price": "5.3940",
+      "reward_risk": "2.000",
+      "status": "lost",
+      "entry_date": "2026-10-30",
+      "actual_entry_price": "4.8400",
+      "last_eval_date": "2026-11-03",
+      "last_close": "4.7200",
+      "max_favorable_pct": "0.012397",
+      "max_adverse_pct": "-0.045455",
+      "exit_date": "2026-11-03",
+      "exit_price": "4.6530",
+      "return_pct": "-0.038636",
+      "holding_sessions": 2,
+      "exit_reason": "stop_loss",
+      "details": "{'evidence': {'adx14': 48.358794444949915, 'atr14': 0.12353326340841149, 'close': 4.9, 'rs_20d': 0.31014, 'rs_60d': 0.366909, 'prior_high': 4.69, 'signal_low': 4.62, 'signal_high': 4.9, 'amount_ratio20': 2.275043, 'close_location': 1.0, 'kline_patterns': {'role': 'supporting_evidence_not_entry_gate', 'as_of': '2026-10-29', 'items': [{'key': 'rounding_bottom', 'role': 'supporting_evidence', 'label': '圆弧底', 'status': 'not_detected', 'metrics': {'recovery': 0.276042, 'right_slope': 0.005597, 'left_drawdown': 0.083333, 'trough_position': 0.271186, 'middle_below_sides': False}, 'reading': '60 日结构先回落 8.3%，底部位于 27% 位置，随后回升 27.6%', 'detected': False, 'lookback': 60, 'confidence': 0.3}, {'key': 'convergence', 'role': 'supporting_evidence', 'label': '震荡收敛', 'status': 'not_detected', 'metrics': {'first_range': 0.063291, 'second_range': 0.111728, 'lows_contained': True, 'highs_contained': False, 'range_compression': 1.765299, 'volatility_compression': 1.52217}, 'reading': '后半段价格振幅为前段的 177%，收益波动为前段的 152%', 'detected': False, 'lookback': 30, 'confidence': 0.25}, {'key': 'bull_flag', 'role': 'supporting_evidence', 'label': '旗型上涨', 'status': 'not_detected', 'metrics': {'flag_range': 0.093682, 'flag_slope': 0.003763, 'holds_pole': True, 'pole_return': 0.064965, 'retracement': 0.428571}, 'reading': '旗杆上涨 6.5%，最近 10 日振幅 9.4%，回撤 43%', 'detected': False, 'lookback': 30, 'confidence': 0.3872}], 'primary': None, 'detected': [], 'parameters': {'bull_flag_max_range': 0.08, 'bull_flag_pole_bars': 20, 'convergence_lookback': 30, 'convergence_range_ratio': 0.75, 'rounding_bottom_lookback': 60, 'bull_flag_max_retracement': 0.5, 'bull_flag_min_pole_return': 0.08, 'bull_flag_consolidation_bars': 10, 'rounding_bottom_min_drawdown': 0.04}, 'primary_label': None, 'schema_version': 'kline-patterns.v1'}, 'volume_ratio20': 2.1194524010335427, 'score_breakdown': [{'key': 'trend_template', 'label': '趋势模板', 'points': 2.0, 'reading': '全部通过', 'max_points': 2}, {'key': 'trend_strength', 'label': '趋势强度', 'points': 2.0, 'reading': 'ADX14 48.4', 'max_points': 2}, {'key': 'liquidity', 'label': '量额确认', 'points': 1.41, 'reading': '量比 2.12｜额比 2.28', 'max_points': 2}, {'key': 'relative_strength', 'label': '相对强度', 'points': 1.72, 'reading': '20日 +31.01%｜60日 +36.69%', 'max_points': 2}, {'key': 'breakout_quality', 'label': '突破质量', 'points': 2.0, 'reading': '突破 +4.48%｜收盘位置 100%', 'max_points': 2}], 'breakout_confirmed': True, 'breakout_strength_pct': 0.044776, 'trend_template_passed': True}, 'patterns': {'role': 'supporting_evidence_not_entry_gate', 'as_of': '2026-10-29', 'items': [{'key': 'rounding_bottom', 'role': 'supporting_evidence', 'label': '圆弧底', 'status': 'not_detected', 'metrics': {'recovery': 0.276042, 'right_slope': 0.005597, 'left_drawdown': 0.083333, 'trough_position': 0.271186, 'middle_below_sides': False}, 'reading': '60 日结构先回落 8.3%，底部位于 27% 位置，随后回升 27.6%', 'detected': False, 'lookback': 60, 'confidence': 0.3}, {'key': 'convergence', 'role': 'supporting_evidence', 'label': '震荡收敛', 'status': 'not_detected', 'metrics': {'first_range': 0.063291, 'second_range': 0.111728, 'lows_contained': True, 'highs_contained': False, 'range_compression': 1.765299, 'volatility_compression': 1.52217}, 'reading': '后半段价格振幅为前段的 177%，收益波动为前段的 152%', 'detected': False, 'lookback': 30, 'confidence': 0.25}, {'key': 'bull_flag', 'role': 'supporting_evidence', 'label': '旗型上涨', 'status': 'not_detected', 'metrics': {'flag_range': 0.093682, 'flag_slope': 0.003763, 'holds_pole': True, 'pole_return': 0.064965, 'retracement': 0.428571}, 'reading': '旗杆上涨 6.5%，最近 10 日振幅 9.4%，回撤 43%', 'detected': False, 'lookback': 30, 'confidence': 0.3872}], 'primary': None, 'detected': [], 'parameters': {'bull_flag_max_range': 0.08, 'bull_flag_pole_bars': 20, 'convergence_lookback': 30, 'convergence_range_ratio': 0.75, 'rounding_bottom_lookback': 60, 'bull_flag_max_retracement': 0.5, 'bull_flag_min_pole_return': 0.08, 'bull_flag_consolidation_bars': 10, 'rounding_bottom_min_drawdown': 0.04}, 'primary_label': None, 'schema_version': 'kline-patterns.v1'}, 'entry_bar': {'date': '2026-10-30', 'raw_open': 4.84, 'adjustment_factor': 1.195435}, 't_plus_one': True, 'entry_basis': 'signal_close', 'rule_version': 'trend-following', 'evaluation_rule': {'t_plus_one': True, 'next_open_entry': True, 'price_return_only': True, 'time_exit_enabled': False, 'trailing_stop_price': 4.653, 'max_holding_sessions': None, 'stop_before_target_same_day': True}, 'execution_basis': 'next_trading_day_open', 'rule_parameters': {'min_adx': 20.0, 'min_score': 6, 'min_rs_20d': 0.0, 'min_rs_60d': 0.03, 'strong_score': 8, 'max_position_pct': 0.2, 'min_amount_ratio': 1.2, 'min_history_bars': 250, 'min_volume_ratio': 1.5, 'atr_stop_multiple': 2.0, 'breakout_lookback': 20, 'close_location_min': 0.6, 'reward_risk_target': 2.0}}",
+      "created_at": "2026-10-29 21:29:34.780709+08:00",
+      "updated_at": "2026-11-28 18:09:12.138952+08:00"
+    }
+  ],
+  "stock_financial_pit_pks": [
+    {
+      "stock_code": "000021.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "000027.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-29",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "000050.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "000060.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-28",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "000063.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-27",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "000100.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-31",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "000155.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-26",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "000157.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "000301.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-28",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "000333.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "000400.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "000408.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-17",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "000423.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-24",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "000425.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "000513.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-24",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "000519.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-26",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "000528.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-24",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "000537.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-28",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "000538.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "000539.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-31",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "000591.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-28",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "000598.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-28",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "000623.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "000629.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-29",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "000630.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-28",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "000651.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-27",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "000661.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "000683.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-29",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "000703.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-26",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "000708.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-23",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "000709.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-29",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "000725.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-31",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "000733.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-24",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "000737.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-29",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "000738.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-28",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "000739.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-23",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "000768.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "000786.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-23",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "000792.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "000807.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "000825.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "000830.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "000831.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-27",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "000878.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-27",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "000883.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "000893.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-29",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "000898.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "000921.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-26",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "000932.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "000938.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "000959.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "000960.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-26",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "000967.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-29",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "000977.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-29",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "000988.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "000997.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-28",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "000999.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-24",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "001286.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-29",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "001309.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-26",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "001386.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-29",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "001389.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-28",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "001391.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-29",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "001696.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-28",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "002001.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-28",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "002007.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-28",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "002008.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-23",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "002025.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "002028.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-24",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "002032.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-23",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "002044.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-31",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "002049.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-27",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "002050.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-29",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "002056.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-24",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "002064.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-27",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "002065.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-26",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "002074.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-29",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "002130.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-28",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "002138.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "002152.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "002153.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-29",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "002179.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-29",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "002185.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-31",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "002195.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-29",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "002202.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-24",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "002203.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "002223.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-24",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "002230.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-20",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "002236.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-24",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "002241.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-24",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "002252.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-28",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "002261.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-26",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "002262.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-24",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "002266.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-24",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "002271.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-26",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "002273.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-28",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "002281.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-26",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "002312.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-28",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "002335.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-29",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "002340.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-27",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "002353.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-22",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "002371.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "002384.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-31",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "002402.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-28",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "002407.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-22",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "002409.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-28",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "002410.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-23",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "002414.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "002415.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-17",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "002422.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-29",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "002429.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-26",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "002430.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-29",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "002432.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "002436.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-29",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "002460.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-16",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "002463.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-28",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "002465.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "002466.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-26",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "002475.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "002493.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-28",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "002508.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-28",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "002517.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-29",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "002532.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-27",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "002558.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "002583.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-29",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "002600.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "002601.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "002602.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-29",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "002603.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-29",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "002608.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-24",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "002624.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "002625.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-29",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "002648.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-17",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "002709.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "002738.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "002756.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-23",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "002773.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-28",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "002821.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-23",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "002837.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-27",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "002841.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-22",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "002851.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "002916.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-23",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "002920.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-27",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "002938.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-29",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "003021.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-29",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "003022.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-27",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "003031.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-29",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "003816.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-29",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "300001.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-27",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "300002.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-28",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "300003.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-24",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "300014.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-24",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "300015.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "300017.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-27",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "300024.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-29",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "300037.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-27",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "300054.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-28",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "300073.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-27",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "300115.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-29",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "300122.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-27",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "300124.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-27",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "300136.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-29",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "300140.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-29",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "300142.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "300207.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "300223.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-28",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "300274.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-31",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "300285.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-27",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "300308.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "300316.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "300339.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-24",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "300346.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-28",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "300383.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-29",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "300394.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-29",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "300395.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-24",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "300408.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-29",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "300413.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-28",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "300418.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "300433.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-26",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "300442.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-23",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "300450.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "300454.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-29",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "300476.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "300487.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-29",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "300496.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-28",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "300502.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "300558.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-29",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "300567.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-29",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "300604.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-27",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "300628.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-27",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "300661.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "300699.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-27",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "300718.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-27",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "300724.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "300748.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-28",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "300750.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-21",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "300751.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-28",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "300757.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-28",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "300759.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-28",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "300760.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "300763.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "300832.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-28",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "300866.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "300896.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-29",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "300957.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-27",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "301165.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-20",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "301200.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-21",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "301236.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-28",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "301269.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "301301.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-23",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "301308.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "301526.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-28",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "302132.SZ",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "600004.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-31",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "600008.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-31",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "600009.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-31",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "600010.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-28",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "600011.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-28",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "600019.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-28",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "600021.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-31",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "600023.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-29",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "600025.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-26",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "600027.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "600029.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-31",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "600031.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "600032.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-29",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "600038.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-29",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "600050.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "600062.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-28",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "600085.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-31",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "600089.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "600098.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "600105.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-24",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "600111.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-24",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "600115.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-31",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "600118.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-29",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "600126.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-24",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "600131.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-28",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "600141.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-31",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "600150.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-31",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "600157.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-31",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "600160.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-24",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "600161.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "600176.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-20",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "600183.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "600196.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-28",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "600219.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-29",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "600221.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-31",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "600276.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-28",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "600282.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-23",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "600292.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-31",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "600295.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "600309.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-27",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "600312.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-22",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "600316.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-29",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "600329.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-31",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "600332.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-29",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "600346.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-29",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "600352.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-31",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "600362.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-29",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "600372.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-29",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "600378.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "600380.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-27",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "600392.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-31",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "600406.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-29",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "600426.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "600436.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-31",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "600438.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-31",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "600460.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-31",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "600482.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-31",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "600483.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-28",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "600486.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-27",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "600497.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-27",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "600499.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-29",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "600516.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "600521.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "600522.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "600535.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-24",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "600536.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "600549.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-27",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "600566.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "600570.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-31",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "600578.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "600582.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-29",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "600584.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-23",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "600585.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-29",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "600588.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-31",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "600595.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-21",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "600602.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-28",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "600642.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-31",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "600660.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-21",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "600674.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-14",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "600685.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "600690.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "600760.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "600763.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-28",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "600765.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "600795.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-27",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "600801.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-31",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "600808.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "600845.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-28",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "600862.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-29",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "600863.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-28",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "600875.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "600879.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "600885.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "600886.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-29",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "600893.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "600900.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-31",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "600905.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-31",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "600930.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-29",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "600941.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-21",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "600967.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "600989.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-22",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "600995.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "601012.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-31",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "601016.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "601021.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "601100.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-27",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "601106.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "601111.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "601112.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-31",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "601138.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "601156.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-31",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "601179.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-22",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "601212.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "601216.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-29",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "601233.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-31",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "601360.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "601399.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-20",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "601567.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "601600.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "601608.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "601615.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-31",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "601698.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "601717.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "601727.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-31",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "601728.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-23",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "601766.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-31",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "601865.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-31",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "601877.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-31",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "601985.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-28",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "601991.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "603000.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-31",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "603019.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-28",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "603087.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-28",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "603092.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "603129.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-21",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "603259.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-27",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "603260.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "603296.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-28",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "603298.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-28",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "603308.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "603338.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "603392.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-27",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "603444.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-23",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "603501.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-29",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "603529.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-24",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "603568.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-28",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "603606.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-29",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "603658.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-27",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "603699.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "603728.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-11-07",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "603766.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-24",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "603799.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-24",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "603858.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "603885.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-31",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "603893.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-27",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "603986.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "605117.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "688008.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "688009.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-28",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "688012.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-31",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "688017.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-11-03",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "688018.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-24",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "688036.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-31",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "688037.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "688041.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-20",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "688047.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "688052.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-28",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "688072.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-29",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "688082.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-29",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "688099.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "688111.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-28",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "688114.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-24",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "688120.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-31",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "688126.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-31",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "688166.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "688180.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "688183.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "688187.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-31",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "688188.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-27",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "688192.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-31",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "688200.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-29",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "688213.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-28",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "688223.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-31",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "688235.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-11-10",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "688256.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-24",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "688266.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-31",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "688271.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-29",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "688278.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-23",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "688297.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "688301.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "688303.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-28",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "688318.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "688331.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "688336.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-23",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "688343.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-31",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "688349.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-21",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "688361.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "688396.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "688411.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "688425.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-28",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "688472.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "688506.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-31",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "688520.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-31",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "688521.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-31",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "688561.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-31",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "688563.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "688568.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-28",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "688578.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-28",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "688599.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-31",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "688615.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "688617.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-29",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "688676.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-14",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "688692.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "688702.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-30",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "688772.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-24",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "688777.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-31",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "688819.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-10-31",
+      "data_source": "eastmoney_datacenter"
+    },
+    {
+      "stock_code": "688981.SH",
+      "report_date": "2026-09-30",
+      "pub_date": "2026-11-13",
+      "data_source": "eastmoney_datacenter"
+    }
+  ],
+  "stock_earnings_forecast_pit_pks": [
+    {
+      "stock_code": "000050.SZ",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-15",
+      "forecast_type": "首亏",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "000060.SZ",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-04",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "000100.SZ",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-14",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "000155.SZ",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-14",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "000301.SZ",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-06",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "000408.SZ",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-07",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "000519.SZ",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-14",
+      "forecast_type": "扭亏",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "000537.SZ",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-15",
+      "forecast_type": "预减",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "000539.SZ",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-15",
+      "forecast_type": "首亏",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "000623.SZ",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-15",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "000629.SZ",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-15",
+      "forecast_type": "扭亏",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "000630.SZ",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-14",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "000661.SZ",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-15",
+      "forecast_type": "预减",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "000703.SZ",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-06-26",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "000703.SZ",
+      "report_date": "2026-09-30",
+      "announce_date": "2026-10-16",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "000725.SZ",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-09",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "000737.SZ",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-15",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "000792.SZ",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-03",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "000792.SZ",
+      "report_date": "2026-09-30",
+      "announce_date": "2026-10-14",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "000807.SZ",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-14",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "000825.SZ",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-15",
+      "forecast_type": "预减",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "000831.SZ",
+      "report_date": "2026-09-30",
+      "announce_date": "2026-10-17",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "000893.SZ",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-15",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "000898.SZ",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-14",
+      "forecast_type": "增亏",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "000932.SZ",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-10",
+      "forecast_type": "预减",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "000938.SZ",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-11",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "000938.SZ",
+      "report_date": "2026-09-30",
+      "announce_date": "2026-10-15",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "000960.SZ",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-15",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "000977.SZ",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-08",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "000977.SZ",
+      "report_date": "2026-09-30",
+      "announce_date": "2026-10-14",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "000999.SZ",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-15",
+      "forecast_type": "略减",
+      "data_source": "eastmoney_datacenter",
+      "kind": "express"
+    },
+    {
+      "stock_code": "001309.SZ",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-15",
+      "forecast_type": "扭亏",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "001309.SZ",
+      "report_date": "2026-09-30",
+      "announce_date": "2026-10-17",
+      "forecast_type": "扭亏",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "001389.SZ",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-08",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "001389.SZ",
+      "report_date": "2026-09-30",
+      "announce_date": "2026-10-10",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "002008.SZ",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-10",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "002008.SZ",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-21",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "express"
+    },
+    {
+      "stock_code": "002008.SZ",
+      "report_date": "2026-09-30",
+      "announce_date": "2026-10-16",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "002028.SZ",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-11",
+      "forecast_type": "略增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "express"
+    },
+    {
+      "stock_code": "002032.SZ",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-23",
+      "forecast_type": "略减",
+      "data_source": "eastmoney_datacenter",
+      "kind": "express"
+    },
+    {
+      "stock_code": "002044.SZ",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-15",
+      "forecast_type": "减亏",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "002044.SZ",
+      "report_date": "2026-09-30",
+      "announce_date": "2026-10-16",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "002064.SZ",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-03",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "002064.SZ",
+      "report_date": "2026-09-30",
+      "announce_date": "2026-10-16",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "002074.SZ",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-15",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "002185.SZ",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-14",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "002230.SZ",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-15",
+      "forecast_type": "减亏",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "002266.SZ",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-06",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "002281.SZ",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-15",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "002281.SZ",
+      "report_date": "2026-09-30",
+      "announce_date": "2026-10-16",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "002335.SZ",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-14",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "002384.SZ",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-15",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "002407.SZ",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-11",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "002414.SZ",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-09",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "002432.SZ",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-15",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "002436.SZ",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-15",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "002436.SZ",
+      "report_date": "2026-09-30",
+      "announce_date": "2026-10-14",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "002460.SZ",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-15",
+      "forecast_type": "扭亏",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "002463.SZ",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-14",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "002463.SZ",
+      "report_date": "2026-09-30",
+      "announce_date": "2026-10-15",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "002465.SZ",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-15",
+      "forecast_type": "首亏",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "002466.SZ",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-15",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "002466.SZ",
+      "report_date": "2026-09-30",
+      "announce_date": "2026-10-21",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "002475.SZ",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-04-29",
+      "forecast_type": "略增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "002475.SZ",
+      "report_date": "2026-09-30",
+      "announce_date": "2026-08-25",
+      "forecast_type": "略增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "002475.SZ",
+      "report_date": "2026-12-31",
+      "announce_date": "2026-10-30",
+      "forecast_type": "略增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "002493.SZ",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-15",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "002493.SZ",
+      "report_date": "2026-09-30",
+      "announce_date": "2026-10-15",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "002517.SZ",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-14",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "002532.SZ",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-06",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "002558.SZ",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-08",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "002583.SZ",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-15",
+      "forecast_type": "预减",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "002602.SZ",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-15",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "002624.SZ",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-15",
+      "forecast_type": "首亏",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "002625.SZ",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-22",
+      "forecast_type": "略减",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "002648.SZ",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-06-23",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "002648.SZ",
+      "report_date": "2026-09-30",
+      "announce_date": "2026-10-15",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "002709.SZ",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-10",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "002738.SZ",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-11",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "002756.SZ",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-14",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "002841.SZ",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-07",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "002916.SZ",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-14",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "002916.SZ",
+      "report_date": "2026-09-30",
+      "announce_date": "2026-10-16",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "003022.SZ",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-07",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "300001.SZ",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-20",
+      "forecast_type": "略增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "300014.SZ",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-06-15",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "300014.SZ",
+      "report_date": "2026-09-30",
+      "announce_date": "2026-10-15",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "300037.SZ",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-09",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "300037.SZ",
+      "report_date": "2026-09-30",
+      "announce_date": "2026-10-13",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "300054.SZ",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-10",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "300054.SZ",
+      "report_date": "2026-09-30",
+      "announce_date": "2026-10-09",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "300073.SZ",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-18",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "300124.SZ",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-08-24",
+      "forecast_type": "略减",
+      "data_source": "eastmoney_datacenter",
+      "kind": "express"
+    },
+    {
+      "stock_code": "300223.SZ",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-13",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "300394.SZ",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-18",
+      "forecast_type": "略增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "300395.SZ",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-20",
+      "forecast_type": "略增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "300395.SZ",
+      "report_date": "2026-09-30",
+      "announce_date": "2026-10-15",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "300408.SZ",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-21",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "300496.SZ",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-18",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "300502.SZ",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-20",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "300558.SZ",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-22",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "300604.SZ",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-06-23",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "300604.SZ",
+      "report_date": "2026-09-30",
+      "announce_date": "2026-10-22",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "300628.SZ",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-14",
+      "forecast_type": "略增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "300628.SZ",
+      "report_date": "2026-09-30",
+      "announce_date": "2026-10-15",
+      "forecast_type": "略增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "300724.SZ",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-17",
+      "forecast_type": "预减",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "300748.SZ",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-01",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "300748.SZ",
+      "report_date": "2026-09-30",
+      "announce_date": "2026-10-13",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "300759.SZ",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-13",
+      "forecast_type": "略增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "300763.SZ",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-08",
+      "forecast_type": "略减",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "301165.SZ",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-02",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "301200.SZ",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-09",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "301200.SZ",
+      "report_date": "2026-09-30",
+      "announce_date": "2026-10-15",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "express"
+    },
+    {
+      "stock_code": "301308.SZ",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-03",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "301308.SZ",
+      "report_date": "2026-09-30",
+      "announce_date": "2026-10-15",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "301526.SZ",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-20",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "600010.SH",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-14",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "600023.SH",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-15",
+      "forecast_type": "预减",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "600029.SH",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-15",
+      "forecast_type": "增亏",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "600032.SH",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-15",
+      "forecast_type": "预减",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "600105.SH",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-06",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "600111.SH",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-15",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "600111.SH",
+      "report_date": "2026-09-30",
+      "announce_date": "2026-10-13",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "600115.SH",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-15",
+      "forecast_type": "增亏",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "600118.SH",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-13",
+      "forecast_type": "扭亏",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "600126.SH",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-11",
+      "forecast_type": "扭亏",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "600131.SH",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-18",
+      "forecast_type": "略减",
+      "data_source": "eastmoney_datacenter",
+      "kind": "express"
+    },
+    {
+      "stock_code": "600131.SH",
+      "report_date": "2026-09-30",
+      "announce_date": "2026-10-13",
+      "forecast_type": "略减",
+      "data_source": "eastmoney_datacenter",
+      "kind": "express"
+    },
+    {
+      "stock_code": "600150.SH",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-14",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "600161.SH",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-15",
+      "forecast_type": "预减",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "600176.SH",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-15",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "600176.SH",
+      "report_date": "2026-09-30",
+      "announce_date": "2026-10-10",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "600183.SH",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-14",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "600183.SH",
+      "report_date": "2026-09-30",
+      "announce_date": "2026-10-17",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "600292.SH",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-14",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "600309.SH",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-07",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "600329.SH",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-15",
+      "forecast_type": "预减",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "600346.SH",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-07",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "600346.SH",
+      "report_date": "2026-09-30",
+      "announce_date": "2026-10-19",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "600362.SH",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-09",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "600392.SH",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-11",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "600392.SH",
+      "report_date": "2026-09-30",
+      "announce_date": "2026-10-16",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "600438.SH",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-15",
+      "forecast_type": "续亏",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "600460.SH",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-15",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "600497.SH",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-14",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "600499.SH",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-09",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "600521.SH",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-06",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "600521.SH",
+      "report_date": "2026-09-30",
+      "announce_date": "2026-10-08",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "600522.SH",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-15",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "600535.SH",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-15",
+      "forecast_type": "略增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "express"
+    },
+    {
+      "stock_code": "600536.SH",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-14",
+      "forecast_type": "减亏",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "600549.SH",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-15",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "600570.SH",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-15",
+      "forecast_type": "略增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "600582.SH",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-15",
+      "forecast_type": "预减",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "600584.SH",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-15",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "600588.SH",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-15",
+      "forecast_type": "减亏",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "600595.SH",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-09",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "600685.SH",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-11",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "600685.SH",
+      "report_date": "2026-09-30",
+      "announce_date": "2026-10-15",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "600760.SH",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-15",
+      "forecast_type": "预减",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "600801.SH",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-11",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "600808.SH",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-15",
+      "forecast_type": "减亏",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "600879.SH",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-15",
+      "forecast_type": "预减",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "600893.SH",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-15",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "600905.SH",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-15",
+      "forecast_type": "预减",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "600989.SH",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-14",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "600995.SH",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-24",
+      "forecast_type": "略增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "express"
+    },
+    {
+      "stock_code": "601012.SH",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-15",
+      "forecast_type": "增亏",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "601106.SH",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-15",
+      "forecast_type": "减亏",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "601111.SH",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-15",
+      "forecast_type": "增亏",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "601138.SH",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-10",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "601212.SH",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-15",
+      "forecast_type": "扭亏",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "601233.SH",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-15",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "601233.SH",
+      "report_date": "2026-09-30",
+      "announce_date": "2026-10-16",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "601360.SH",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-11",
+      "forecast_type": "扭亏",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "601567.SH",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-11",
+      "forecast_type": "预减",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "601600.SH",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-14",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "601615.SH",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-15",
+      "forecast_type": "预减",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "601727.SH",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-21",
+      "forecast_type": "略增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "601865.SH",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-15",
+      "forecast_type": "首亏",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "603000.SH",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-14",
+      "forecast_type": "扭亏",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "603019.SH",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-08-14",
+      "forecast_type": "略增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "express"
+    },
+    {
+      "stock_code": "603019.SH",
+      "report_date": "2026-09-30",
+      "announce_date": "2026-10-16",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "express"
+    },
+    {
+      "stock_code": "603092.SH",
+      "report_date": "2026-09-30",
+      "announce_date": "2026-10-21",
+      "forecast_type": "略增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "express"
+    },
+    {
+      "stock_code": "603260.SH",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-15",
+      "forecast_type": "扭亏",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "603296.SH",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-14",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "603392.SH",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-15",
+      "forecast_type": "减亏",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "603444.SH",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-15",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "603885.SH",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-11",
+      "forecast_type": "预减",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "603893.SH",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-08",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "603893.SH",
+      "report_date": "2026-09-30",
+      "announce_date": "2026-10-16",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "603986.SH",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-10",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "605117.SH",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-09",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "605117.SH",
+      "report_date": "2026-09-30",
+      "announce_date": "2026-10-15",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "688008.SH",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-17",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "688012.SH",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-08-04",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "688036.SH",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-20",
+      "forecast_type": "略增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "688041.SH",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-17",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "688041.SH",
+      "report_date": "2026-09-30",
+      "announce_date": "2026-10-16",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "688052.SH",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-08-14",
+      "forecast_type": "扭亏",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "688099.SH",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-24",
+      "forecast_type": "略增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "688099.SH",
+      "report_date": "2026-09-30",
+      "announce_date": "2026-10-09",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "688111.SH",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-29",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "688183.SH",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-14",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "688183.SH",
+      "report_date": "2026-09-30",
+      "announce_date": "2026-10-17",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "688192.SH",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-24",
+      "forecast_type": "减亏",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "688213.SH",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-16",
+      "forecast_type": "略增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "688223.SH",
+      "report_date": "2026-09-30",
+      "announce_date": "2026-10-17",
+      "forecast_type": "减亏",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "688235.SH",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-08-06",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "express"
+    },
+    {
+      "stock_code": "688235.SH",
+      "report_date": "2026-09-30",
+      "announce_date": "2026-11-06",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "express"
+    },
+    {
+      "stock_code": "688297.SH",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-24",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "688331.SH",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-08-06",
+      "forecast_type": "扭亏",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "688411.SH",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-29",
+      "forecast_type": "预增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "688578.SH",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-17",
+      "forecast_type": "略增",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "688599.SH",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-07-17",
+      "forecast_type": "减亏",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    },
+    {
+      "stock_code": "688819.SH",
+      "report_date": "2026-06-30",
+      "announce_date": "2026-08-08",
+      "forecast_type": "预减",
+      "data_source": "eastmoney_datacenter",
+      "kind": "forecast"
+    }
+  ],
+  "strategy_score_daily_pks": [
+    {
+      "stock_code": "000021.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "000027.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "000050.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "000060.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "000063.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "000100.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "000155.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "000157.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "000301.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "000333.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "000400.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "000408.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "000423.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "000425.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "000513.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "000519.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "000528.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "000537.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "000538.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "000539.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "000591.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "000598.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "000623.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "000629.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "000630.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "000651.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "000661.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "000683.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "000703.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "000708.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "000709.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "000725.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "000733.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "000737.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "000738.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "000739.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "000768.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "000786.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "000792.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "000807.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "000825.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "000830.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "000831.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "000878.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "000883.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "000893.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "000898.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "000921.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "000932.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "000938.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "000959.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "000960.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "000967.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "000977.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "000988.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "000997.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "000999.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "001286.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "001309.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "001386.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "001389.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "001391.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "001696.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "002001.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "002007.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "002008.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "002025.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "002028.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "002032.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "002044.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "002049.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "002050.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "002056.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "002064.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "002065.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "002074.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "002130.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "002138.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "002152.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "002153.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "002179.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "002185.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "002195.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "002202.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "002203.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "002223.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "002230.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "002236.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "002241.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "002252.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "002261.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "002262.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "002266.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "002271.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "002273.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "002281.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "002312.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "002335.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "002340.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "002353.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "002371.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "002384.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "002402.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "002407.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "002409.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "002410.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "002414.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "002415.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "002422.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "002429.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "002430.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "002432.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "002436.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "002460.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "002463.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "002465.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "002466.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "002475.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "002493.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "002508.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "002517.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "002532.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "002558.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "002583.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "002600.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "002601.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "002602.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "002603.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "002608.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "002624.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "002625.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "002648.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "002709.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "002738.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "002756.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "002773.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "002821.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "002837.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "002841.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "002851.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "002916.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "002920.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "002938.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "003021.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "003022.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "003031.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "003816.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "300001.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "300002.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "300003.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "300014.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "300015.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "300017.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "300024.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "300037.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "300054.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "300073.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "300115.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "300122.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "300124.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "300136.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "300140.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "300142.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "300207.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "300223.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "300274.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "300285.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "300308.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "300316.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "300339.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "300346.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "300383.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "300394.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "300395.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "300408.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "300413.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "300418.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "300433.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "300442.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "300450.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "300454.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "300476.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "300487.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "300496.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "300502.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "300558.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "300567.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "300604.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "300628.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "300661.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "300699.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "300718.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "300724.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "300748.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "300750.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "300751.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "300757.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "300759.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "300760.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "300763.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "300832.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "300866.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "300896.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "300957.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "301165.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "301200.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "301236.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "301269.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "301301.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "301308.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "301526.SZ",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "600004.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "600008.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "600009.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "600010.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "600011.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "600019.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "600021.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "600023.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "600025.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "600027.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "600029.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "600031.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "600032.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "600038.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "600050.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "600062.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "600085.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "600089.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "600098.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "600105.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "600111.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "600115.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "600118.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "600126.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "600131.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "600141.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "600150.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "600157.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "600160.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "600161.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "600176.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "600183.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "600196.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "600219.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "600221.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "600276.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "600282.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "600292.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "600295.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "600309.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "600312.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "600316.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "600329.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "600332.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "600346.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "600352.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "600362.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "600372.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "600378.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "600380.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "600392.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "600406.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "600426.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "600436.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "600438.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "600460.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "600482.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "600483.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "600486.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "600497.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "600499.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "600516.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "600521.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "600522.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "600535.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "600536.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "600549.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "600566.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "600570.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "600578.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "600582.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "600584.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "600585.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "600588.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "600595.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "600602.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "600642.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "600660.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "600674.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "600685.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "600690.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "600760.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "600763.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "600765.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "600795.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "600801.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "600808.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "600845.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "600862.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "600863.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "600875.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "600879.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "600885.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "600886.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "600893.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "600900.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "600905.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "600930.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "600941.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "600967.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "600989.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "600995.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "601012.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "601016.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "601021.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "601100.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "601106.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "601111.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "601112.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "601138.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "601156.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "601179.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "601212.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "601216.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "601233.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "601360.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "601399.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "601567.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "601600.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "601608.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "601615.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "601698.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "601717.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "601727.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "601728.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "601766.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "601865.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "601877.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "601985.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "601991.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "603000.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "603019.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "603087.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "603092.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "603129.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "603259.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "603260.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "603296.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "603298.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "603308.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "603338.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "603392.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "603444.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "603501.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "603529.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "603568.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "603606.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "603658.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "603699.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "603728.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "603766.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "603799.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "603858.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "603885.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "603893.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "603986.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "605117.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "688008.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "688009.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "688012.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "688017.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "688018.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "688036.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "688037.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "688041.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "688047.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "688052.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "688072.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "688082.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "688099.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "688111.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "688114.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "688120.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "688126.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "688166.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "688180.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "688183.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "688187.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "688188.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "688192.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "688200.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "688213.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "688223.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "688235.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "688256.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "688266.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "688271.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "688278.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "688297.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "688301.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "688303.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "688318.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "688331.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "688336.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "688343.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "688349.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "688361.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "688396.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "688411.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "688425.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "688472.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "688506.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "688520.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "688521.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "688561.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "688563.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "688568.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "688578.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "688599.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "688615.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "688617.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "688676.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "688692.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "688702.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "688772.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "688777.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "688819.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    },
+    {
+      "stock_code": "688981.SH",
+      "trade_date": "2026-11-27",
+      "rule_version": "tf-6e3c3cdbb681"
+    }
+  ]
+}

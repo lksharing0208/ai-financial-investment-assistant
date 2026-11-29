@@ -1,0 +1,85 @@
+{
+  "task_id": "TASK-20261124-SCREENER-V2",
+  "project": "ai-finance-investment-assistant",
+  "module": "all",
+  "goal": "按11月26日基线重构三仓选股",
+  "current_stage": "code-review",
+  "current_engine": "Gemini",
+  "next_engine": "GPT",
+  "updated_at": "2026-11-26T22:58:57",
+  "latest_stage_file": "/Users/xiaozhe/lksharing/ai-assistant/ai-finance-investment-assistant/ai-agent/dev-skills/handoff-packs/LATEST_CODE-REVIEW.md",
+  "archive_stage_file": "/Users/xiaozhe/lksharing/ai-assistant/ai-finance-investment-assistant/ai-agent/dev-skills/handoff-packs/TASK-20261124-SCREENER-V2/04-code-review.md",
+  "next_relay_prompt": "【双引擎:审代码】 TASK-20261124-SCREENER-V2 · GPT\n读取 .agents/handoff-packs/TASK-20261124-SCREENER-V2/04-code-review.md 和 .agents/handoff-packs/TASK-20261124-SCREENER-V2-state.json，核对任务号、当前阶段与真实源码。按 code-review 执行，输出 LATEST_FIX.md。设计审查通过再实现，需要修订则交回执行引擎；代码作者不得自评独立审查通过。",
+  "repo_baselines": {
+    "mcp-server-finance-data": "092c095",
+    "ai-finance-backend": "2b31727",
+    "ai-finance-frontend": "adadfc1",
+    "specs": "78aa64d"
+  },
+  "history": [
+    {
+      "timestamp": "2026-11-25T22:12:23",
+      "mode": "code-review",
+      "latest_file": "LATEST_CODE-REVIEW.md",
+      "archive_file": "TASK-20261124-SCREENER-V2/04-code-review.md"
+    },
+    {
+      "timestamp": "2026-11-25T22:38:01",
+      "mode": "code-review",
+      "latest_file": "LATEST_CODE-REVIEW.md",
+      "archive_file": "TASK-20261124-SCREENER-V2/04-code-review.md"
+    },
+    {
+      "timestamp": "2026-11-26T20:24:41",
+      "mode": "explore",
+      "latest_file": "LATEST_EXPLORE.md",
+      "archive_file": "TASK-20261124-SCREENER-V2/00-explore.md"
+    },
+    {
+      "timestamp": "2026-11-26T20:24:41",
+      "mode": "design",
+      "latest_file": "LATEST_DESIGN.md",
+      "archive_file": "TASK-20261124-SCREENER-V2/02-design.md"
+    },
+    {
+      "timestamp": "2026-11-26T20:58:05",
+      "mode": "design",
+      "latest_file": "LATEST_DESIGN.md",
+      "archive_file": "TASK-20261124-SCREENER-V2/02-design.md"
+    },
+    {
+      "timestamp": "2026-11-26T21:03:27",
+      "mode": "design-review",
+      "latest_file": "LATEST_DESIGN-REVIEW.md",
+      "archive_file": "TASK-20261124-SCREENER-V2/02b-design-review.md",
+      "note": "gemini self-review, not independent"
+    },
+    {
+      "timestamp": "2026-11-26T22:11:52",
+      "mode": "code-review",
+      "latest_file": "LATEST_CODE-REVIEW.md",
+      "archive_file": "TASK-20261124-SCREENER-V2/04-code-review.md"
+    },
+    {
+      "timestamp": "2026-11-26T22:29:22",
+      "mode": "fix",
+      "latest_file": "LATEST_FIX.md",
+      "archive_file": "TASK-20261124-SCREENER-V2/05-fix.md",
+      "note": "gemini self-review in current client, not independent; verdict=REVISE (6 P1, 2 P2, 1 P3)"
+    },
+    {
+      "timestamp": "2026-11-26T22:58:56",
+      "mode": "delivery",
+      "latest_file": "LATEST_DELIVERY.md",
+      "archive_file": "TASK-20261124-SCREENER-V2/06-delivery.md"
+    },
+    {
+      "timestamp": "2026-11-26T22:58:57",
+      "mode": "code-review",
+      "latest_file": "LATEST_CODE-REVIEW.md",
+      "archive_file": "TASK-20261124-SCREENER-V2/04-code-review.md"
+    }
+  ],
+  "execution_engine": "gemini",
+  "review_engine": "gpt"
+}
