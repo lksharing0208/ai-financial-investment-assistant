@@ -3,16 +3,16 @@
   "project": "ai-financial-investment-assistant",
   "module": "screener",
   "goal": "十五五核心板块候选池需求与界面演进",
-  "current_stage": "design-review",
+  "current_stage": "design-revision",
   "current_engine": "GPT",
-  "next_engine": "GPT",
+  "next_engine": "Gemini",
   "execution_engine": "gemini",
   "review_engine": "gpt",
-  "task_status": "WAITING_REVIEW",
+  "task_status": "WAITING_DESIGN_REVISION",
   "requires_human": true,
-  "latest_stage_file": "ai-agent/dev-skills/handoff-packs/LATEST_DESIGN.md",
-  "archive_stage_file": "ai-agent/dev-skills/handoff-packs/TASK-20261130-SCREENER/需求澄清与界面设计.md",
-  "next_relay_prompt": "# 下一阶段接力提示词\n\n【HYBRID / 独立设计审查】\n任务：TASK-20261130-SCREENER\n终端：Codex；建议选择当前终端可用的高思考强度模型（实际选项以终端为准）。\n读取项目 docs/screener/README.md 及全部链接、ai-agent/dev-skills/handoff-packs/TASK-20261130-SCREENER/需求澄清与界面设计.md、ai-agent/dev-skills/handoff-packs/TASK-20261130-SCREENER/人工门禁.md，核对四仓最新 main、Finance Domain 与工作台流程。重点审查：核心主题空池阻断、五组10分与平台独立参考、按事件冻结证据、活动集完整性、基本面边界、现有主键可行性、阶段参数缺失安全阻断、服务端分页和五页签。只审查设计，不修改业务代码，不确认待决阈值，不创建表或分支，不执行CI/CD。\n输出中文命名的《独立设计审查.md》，列出事实依据文件、问题级别、修订建议、待人工决定、结论（PASS/REVISE/BLOCKED）。提交审查产物后交人工冻结；通过并获授权才进入P3。保留必要英文任务/类名/接口标识和技术证据，不给文档、文件夹或界面附加发布编号。\n",
+  "latest_stage_file": "ai-agent/dev-skills/handoff-packs/LATEST_GATE.md",
+  "archive_stage_file": "ai-agent/dev-skills/handoff-packs/TASK-20261130-SCREENER/人工门禁.md",
+  "next_relay_prompt": "# 下一阶段接力提示词\n\n【HYBRID / 工程设计修订】  \n任务：TASK-20261130-SCREENER  \n执行引擎：Gemini。建议选终端可用的高推理模型及高思考档。修订稿交未参与该稿编写的 GPT 独立复审。\n\n读取项目 docs/screener/当前演进基线与人工裁定.md、docs/screener/独立设计审查.md、ai-agent/dev-skills/handoff-packs/TASK-20261130-SCREENER/人工门禁.md，以及规格仓 docs/十五五核心板块候选池工作台/README.md 及其关联文件。\n以 D01–D17 为业务基线，逐项回应 F01–F10，标明已解决的业务歧义、仍缺的源码或运行证据及关闭条件。重点提供干净 main 依赖来源、按目标日取主题、历史事件完整恢复及单活动并发约束、批次发布和受控修订、账户范围内稳定分页与五页签契约。保留未选择细则的待确认状态。仅修订工程设计并交独立复审，不实施、不执行 CI/CD；历史回放及样本外验证均通过后才可提请生产批准。\n",
   "history": [
     {
       "timestamp": "2026-11-30",
@@ -20,14 +20,28 @@
       "latest_file": "LATEST_DESIGN.md",
       "archive_file": "TASK-20261130-SCREENER/需求澄清与界面设计.md",
       "note": "平台独立结构参数已确认；其余人工门禁保留"
+    },
+    {
+      "timestamp": "2026-11-30",
+      "mode": "design-review",
+      "latest_file": "LATEST_DESIGN-REVIEW.md",
+      "archive_file": "TASK-20261130-SCREENER/独立设计审查.md",
+      "note": "REVISE；工程发现待关闭。"
+    },
+    {
+      "timestamp": "2026-11-30",
+      "mode": "human-gate",
+      "latest_file": "LATEST_GATE.md",
+      "archive_file": "TASK-20261130-SCREENER/人工门禁.md",
+      "note": "用户已确认 D01–D17，未选择事项仍待确认；下一步 Gemini 工程设计修订，不授权实施或生产。"
     }
   ],
-  "next_terminal": "Codex",
+  "next_terminal": "Gemini",
   "repo_baselines": {
     "ai-finance-front": "13b628aa50deb57d7077a6515c0ad92d2e399d05",
     "ai-finance-backend": "5b33ef1097d45179b0287cfa7ccff209deb61e51",
     "mcp-server-finance-data": "652248ce78918dc79116cf9a1f3a35c141b38b24",
-    "ai-finance-assistant": "fc8b3f5c56ad5c173bd1a08ed8beb230578104ce"
+    "ai-finance-assistant": "eb805e816ab4f31ad1db522f4710a1bbf51d3edd"
   },
   "previous_task_id": "TASK-20261124-SCREENER-V2"
 }

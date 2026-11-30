@@ -1,132 +1,99 @@
-# [Stage 2b 设计审查] DESIGN_REVIEW_PACK (`LATEST_DESIGN-REVIEW.md`)
+# 十五五核心板块候选池工作台 · 独立设计审查
 
-> **任务**：`TASK-20261124-SCREENER-V2` · 按 11 月 26 日基线重构三仓选股
-> **审查对象**：`.agents/handoff-packs/LATEST_DESIGN.md`（= `TASK-20261124-SCREENER-V2/02-design.md`，Gemini 于 2026-11-26 20:58 生成）
-> **审查引擎**：Gemini（应用户要求“使用 gemini 评审设计”）
-> **审查时间**：2026-11-26 21:05（Asia/Shanghai）
-> **基线**：MCP `092c095` / Backend `2b31727` / Frontend `adadfc1` / specs `78aa64d`（均含既有未提交改动）
+> 首轮审查留档。下文的“待人工裁定”和交接状态为审查当时的记录。后续已收到 D01–D17 人工裁定；当前任务请读取 docs/screener/当前演进基线与人工裁定.md 和本任务人工门禁。原审查结论及工程发现保留。
 
-> [!WARNING]
-> **独立性声明：同引擎自审，不算异构独立审查。**本设计由 Gemini（Engine G）编写，本次审查也由 Gemini 执行，不满足 `AGENTS.md` 中“G/C 异构交叉”的要求。本报告只能作为**作者自检**，不能作为设计门禁 PASS 的依据。进入实现前，需要 GPT（Engine C）独立审设计，或由用户明确书面豁免。
+任务 `TASK-20261130-SCREENER`　｜　2026-11-30（北京时间）　｜　HYBRID 独立设计审查
 
----
+**结论：REVISE（需修订）。流程已进入人工冻结环节，等待裁定；尚未冻结通过。** 四仓远端主分支已核实。限定十四主题发现、同日五组满分、平台独立参考、逐事件冻结突破证据和五页签分工均有明确依据。现有持久化契约仍无法证明重跑后每个事件都可独立恢复；干净主分支还缺少日终作业引用的模块。当前材料不足以签发实施任务。共 1 项阻断、8 项重大、1 项次要。
 
-## 结论
+## 主分支取证
 
-**REVISE**（设计需修订后再进入实现）
+逐仓读取 GitHub 的 `main` 提交，与本地 `HEAD` 和 `origin/main` 对齐，再检查已跟踪源码、迁移、配置及接口。仅将提交树内文件作为实现证据。
 
-## requires_human
-
-`true`。以下三项需要用户决策：
-1. 是否豁免异构独立审设计（见上方声明）；
-2. 未确认参数采用方案 A（严格 Fail-Closed，本轮不产出可执行买入）还是方案 B（由用户给出参数）。此项沿用自上一轮计划，仍未决；
-3. 现有账户的 `active_strategy_id`（存量为 `trend_following`）如何迁移。这属于交易配置变更（见 F5）。
-
----
-
-## Findings
-
-### F1 · P1 Major · 规则发布路径错误：中央规则覆盖本地文件，改动会被忽略或导致全链路 fail-closed
-- **设计位置**：Phase 1 “[NEW] `screening_v2.0.json` & [MODIFY] `strategy_trend-pullback-restart.json`”，以及“清理 `screening_rules.py` 对旧字段的硬性依赖”。
-- **证据**：
-  - [settings.py L215-L245](file:///Users/xiaozhe/lksharing/ai-assistant/ai-finance-investment-assistant/mcp-server-finance-data/src/mcp_server_finance_data/settings.py#L215-L245)：`RuleSet.load(kind, version=None)` 会先读 Backend 中央生效规则（`get_active_rule`），读到后直接返回，不读本地 JSON。
-  - [screening_rules.py L50-L72](file:///Users/xiaozhe/lksharing/ai-assistant/ai-finance-investment-assistant/mcp-server-finance-data/src/mcp_server_finance_data/application/screening/screening_rules.py#L50-L72)：中央规则必须包含 `relative_strength.stock_cross_section_top_fraction`、`require_industry_close_above_ema50`、`adx_direction.require_rising` 等字段，缺一个就抛 `ValueError`。
-  - Backend 侧存在 `app/services/strategy_rule_service.py` 和 `app/api/v1/strategy_rules.py`（中央规则发布入口），设计中没有提到。
-- **影响**：如果 Backend 存在生效的中央规则，只改本地 JSON 不会生效；如果在中央规则里删掉旧字段，`load_screening_config` 会报错，日批和候选池全部 fail-closed。
-- **建议**：
-  - 设计补充“规则发布路径”：本地归档文件与 Backend 中央规则各自如何发布、以什么新版本号发布、如何激活和回滚；
-  - 同步修改 `load_screening_config` 的必填字段校验，使之与 V2.0 字段集一致；
-  - 写明 Backend `strategy_rule_service` 的改动范围。
-- **置信度**：高（已读源码）。
-
-### F2 · P1 Major · 原地修改已发布规则文件，违反规则不可篡改的约束
-- **设计位置**：Phase 1 “[MODIFY] `config/rules/strategy_trend-pullback-restart.json`”。
-- **证据**：
-  - `RuleSet` 的版本号取自文件名（[settings.py L247-L276](file:///Users/xiaozhe/lksharing/ai-assistant/ai-finance-investment-assistant/mcp-server-finance-data/src/mcp_server_finance_data/settings.py#L247-L276)），`STRATEGY_RULE_VERSIONS` 把策略固定映射到 `"trend-pullback-restart"`（[strategy_config.py L21-L24](file:///Users/xiaozhe/lksharing/ai-assistant/ai-finance-investment-assistant/mcp-server-finance-data/src/mcp_server_finance_data/application/screening/strategy_config.py#L21-L24)）。
-  - `project-rules.md` §2 规定：规则文件发布后不得原地篡改历史语义。
-- **影响**：按版本名回放历史时会读到新内容和新 hash，历史评分/计划无法复现。
-- **另一处冲突**：`screening_v1.0.json` 的 payload 已经声明 `"version": "screening-v2.0"`。设计中新建的 `screening_v2.0.json` 必须使用另一个声明版本（例如 `screening-v2.1-baseline`），否则两个文件的 `shared_screening_version` 相同、内容不同。另外，`latest_version` 按字典序选最新文件，新文件会自动取代旧文件成为默认版本，设计需要说明这是有意为之。
-- **建议**：新建 `strategy_trend-pullback-restart-v2.1.json`（文件名和声明版本都用新值），更新 `STRATEGY_RULE_VERSIONS` 和所有显式写死版本名的 `rules.load("strategy", "trend-pullback-restart")` 调用（`strategy_engine.py` L354、`market_tools.py` L1806、`strategy_daily.py` L236 等）；旧文件保留不动，供历史回放使用。
-- **置信度**：高。
-
-### F3 · P1 Major · 交易计划价格尺度设计有误：用未复权序列算 ATR 会被除权扭曲
-- **设计位置**：Phase 1 “`S₀ = raw_signal_close - 2 * raw_atr14`；`chase_price_cap = raw_confirm_high + 0.5 * raw_atr14`”，以及“`evaluate_pullback_restart` 接收 `raw_bars`”。
-- **证据**：[core.py L70-L100](file:///Users/xiaozhe/lksharing/ai-assistant/ai-finance-investment-assistant/mcp-server-finance-data/src/mcp_server_finance_data/domain/indicators/core.py#L70-L100) 中，`prepare_qfq_bars` 把序列最后一根的复权因子归一为 1.0。因此，当序列截止到取证日 t 时，**前复权序列在 t 日的价格尺度就等于 t 日的未复权交易价**。
-- **影响**：
-  - 如果窗口内发生过除权，用未复权 OHLC 计算的 ATR14 会把除权跳空算进 TR，计划价位会出错。
-  - 确认日和执行日之间如果发生除权，确认日按当时尺度冻结的 `confirm_high`、`S`、`T` 会与执行日的实际价格尺度不一致。
-- **建议**：
-  - 计划价位统一用“截至 t 的前复权序列”计算（数值上就是 t 日的未复权价尺度），并记录 `price_scale_anchor_date = t`、`adj_factor_at_anchor`；
-  - Backend 预检时，如果执行日的复权因子与锚定日不同，一律 fail-closed（或经已确认的规则换算，并重新校验 2R）；
-  - ≥3 元最低价改为直接使用 t 日未复权收盘价，设计中要写明它与前复权 t 日收盘价等价的前提。
-- **置信度**：高。
-
-### F4 · P1 Major · Backend 实盘复核依赖的数据字段和规则来源未核实，部分规则基线没有定义
-- **设计位置**：Phase 2 第 2–3 点（涨跌停、跳空、停牌、交易日历有效期）。
-- **证据**：
-  - [market_tools.py L2092-L2300](file:///Users/xiaozhe/lksharing/ai-assistant/ai-finance-investment-assistant/mcp-server-finance-data/src/mcp_server_finance_data/application/market_data/market_tools.py#L2092-L2300) 中，`get_order_preflight` 目前不返回 `prev_close`、`board`、`is_suspended`、`limit_up/limit_down`、`market_trade_dates`。设计虽然列出这些字段，但没有核实数据库或数据源能否提供（UNKNOWN）。
-  - 基线 §6 只写了“Backend 校验跳空、涨跌停、停牌、T+1”，**没有给出跳空的定量规则**。
-  - 设计中的涨跌停“主板 ±10%、双创 ±20%”不完整：没有覆盖新股上市初期不设涨跌停、复牌首日、除权日以前收盘为基准等情形。
-- **影响**：如果 Backend 自行硬编码涨跌停公式，可能误判；跳空规则没有来源，如果设计时临时编造，违反“禁止臆造”。
-- **建议**：
-  - 涨跌停价优先由 MCP 从数据源返回权威 `limit_up`/`limit_down`；数据缺失时 fail-closed（禁止买入），不在 Backend 内推算；
-  - 跳空规则列为“待确认”。在用户确认之前，跳空检查只保留“拟成交价 ≤ 追价上限且 > 权威止损”这两条已有依据的约束，并在设计中明确写出；
-  - 先核实相关表或字段存在，再写进契约，未核实的标为 `UNKNOWN`。
-- **置信度**：高。
-
-### F5 · P1 Major · 切换默认生效策略会影响存量账户，需要人工门禁和迁移方案
-- **设计位置**：Phase 2 “默认生效策略统一切换为 `trend_pullback_restart`”。
-- **证据**：[strategy_operations.py L81-L88](file:///Users/xiaozhe/lksharing/ai-assistant/ai-finance-investment-assistant/ai-finance-backend/app/api/v1/strategy_operations.py#L81-L88) 中，买入策略必须等于账户配置的 `active_strategy_id`；`schemas/config.py` L38、`services/suggestions.py` 也都默认 `trend_following`。存量账户配置里很可能持久化了 `trend_following`。
-- **影响**：MCP 停止产出 `trend_following` 后，存量账户的所有买入都会被拒（fail-closed 方向安全，但会造成不可用）。如果静默把这些账户改成新策略，就等于未经确认修改了账户交易配置，触碰资金/账户红线。
-- **建议**：明确迁移策略：存量 `trend_following` 账户配置的处理方式（显式提示“策略已下线”并 fail-closed，或由用户确认后批量迁移）；修改默认值不得改写已持久化的配置；补充对应测试。此项需要用户决策。
-- **置信度**：中高。
-
-### F6 · P2 Minor（性能风险，可升级）· 删除动态池预筛后，在线请求可能超时
-- **设计位置**：Phase 1 “移除 `len(snap_rows) >= 100` 时按 EMA 排列预筛”。
-- **证据**：[market_tools.py L3256-L3280](file:///Users/xiaozhe/lksharing/ai-assistant/ai-finance-investment-assistant/mcp-server-finance-data/src/mcp_server_finance_data/application/market_data/market_tools.py#L3256-L3280) 中，删除预筛后每次请求都要对全市场约 5,000 只股票各查 600 根 K 线并重算；Backend 的 `fetch_trend_pullback_candidates` 超时只有 30 秒（[mcp_client.py L146](file:///Users/xiaozhe/lksharing/ai-assistant/ai-finance-investment-assistant/ai-finance-backend/app/services/mcp_client.py#L146)）。
-- **建议**：在线路径只读日批落盘结果（`persisted_daily_cache`），动态全扫仅在有参数覆盖时使用，并加超时和 `partial` 质量标记；预筛改用符合基线的证券池硬条件（未复权价、20 日均额、≥130 根），不再依赖当日 EMA 排列。
-- **置信度**：中。
-
-### F7 · P2 Minor · 旧入口消费者清单不完整
-- **证据**：仍引用 `trend_following` / `build_trend_pool` / `get_trend_pool` 的 MCP 文件还包括 `tools.py`、`report.py`、`stock_dimensions.py`、`daily_report.py`、`candidate_forward.py`（含迁移 `012_strategy_candidate_forward.sql`）、`watchlist.py`、`review_daily.py`、`toolsets/market_regime.py`、`toolsets/sectors.py`、`toolsets/indicators.py`、`registry.py`、`server.py`；另外还有 `scripts/daily_pipeline.py` 与 `infra/*.plist` 调度。
-- **影响**：`project-rules.md` §4 要求删除旧工具或调度前核查生产调度、外部消费者和历史依赖。设计只列了一部分。
-- **建议**：增加一张“旧入口处置表”，列出每个文件的处置方式（迁移 / 只读保留 / 下线），以及历史表 `strategy_candidate_forward` 的读取兼容方式。
-
-### F8 · P2 Minor · 日批活跃跟踪不按规则版本过滤，新旧版本状态会混用
-- **证据**：[strategy_daily.py L298-L307](file:///Users/xiaozhe/lksharing/ai-assistant/ai-finance-investment-assistant/mcp-server-finance-data/src/mcp_server_finance_data/jobs/strategy_daily.py#L298-L307) 中，`query_strategy_scores(limit=500)` 只按 `strategy_id` 过滤，不按 `rule_version` 过滤，也没有日期窗口。
-- **建议**：活跃跟踪按新的 `rule_version` 和最近 N 个市场交易日过滤；旧版本状态不得推进新版本状态机。
-
-### F9 · P3 Info · 测试清单缺少对既有失败测试的处置
-- **证据**：`实施检查点.md` 记录修改前 MCP 有 5 个测试失败，其中包括“旧测试仍要求回踩策略禁用”。
-- **建议**：任务卡中列出需要更新或删除的旧测试，以及更新理由。
-
----
-
-## 待确认事项（用户 / 独立审查方）
-
-| # | 事项 | 默认处理 |
+| 仓库 | 已核验的远端 main | 本次用途 |
 |---|---|---|
-| D1 | 方案 A / B（未确认参数与正式计划） | A：严格 Fail-Closed |
-| D2 | 存量 `trend_following` 账户配置迁移 | 不自动改写；提示下线并阻断买入 |
-| D3 | 跳空定量规则 | 列为待确认，不臆造 |
-| D4 | 是否豁免异构独立审设计 | 不豁免，建议交 GPT |
+| mcp-server-finance-data | `652248ce78918dc79116cf9a1f3a35c141b38b24` | 日终、实时查询分支、计算、仓储、物理键 |
+| ai-finance-backend | `5b33ef1097d45179b0287cfa7ccff209deb61e51` | 账户范围、查询转发、交易预检及记账边界 |
+| ai-finance-front | `13b628aa50deb57d7077a6515c0ad92d2e399d05` | 浏览器请求、列表、详情、操作入口 |
+| ai-finance-assistant（本地 specs） | `eb805e816ab4f31ad1db522f4710a1bbf51d3edd` | 当前六份规格。交接状态中的 `fc8b3f5` 是较早取证点 |
+| ai-financial-investment-assistant（当前工作区） | `e084812a69e6b782ee367a5a9a755fb3620fe9cb` | 设计与任务交接。其 specs 指针为 `371479e`，本次直接读取规格仓 main |
+| ai-software-workbench | `b6421ebc5b5d4130031e05672d7f293fbc81521e` | 独立审查流程、金融领域及中文交付约束 |
 
-## 设计覆盖情况
+## 分级问题与关闭条件
 
-| 维度 | 状态 |
-|---|---|
-| 职责边界（Front 只展示 / Backend 管风控 / MCP 管数据） | ✅ 覆盖 |
-| 时点与无未来函数（同日五组冻结、枢轴可知日、逐日前缀回放） | ✅ 覆盖 |
-| 缺失 fail-closed、禁止填零 | ✅ 覆盖 |
-| 规则版本发布与历史不可篡改 | ❌ F1 / F2 |
-| 价格尺度与除权 | ❌ F3 |
-| 实盘复核数据来源 | ⚠️ F4 |
-| 账户配置迁移 | ❌ F5 |
-| 事务、幂等、并发 | ✅ 沿用现有 `_lock_account`，设计一致 |
-| 性能与可用性 | ⚠️ F6 |
-| 旧入口下线核查 | ⚠️ F7 |
-| 测试映射 | ✅ 边界清单完整，需补 F9 |
+下表中的源码定位均对应上表提交。阻断项涉及可复现的主链路缺口；重大项须修订设计并复审。所有关闭条件均为后续验收要求，本次未执行运行验收。
 
-## 已落盘文件
-- `.agents/handoff-packs/LATEST_DESIGN-REVIEW.md`
-- `.agents/handoff-packs/TASK-20261124-SCREENER-V2/02b-design-review.md`
+| 编号／等级 | 设计位置与实际证据 | 影响 | 修订建议及关闭条件 |
+|---|---|---|---|
+| F01 阻断 | 《下一阶段实施任务》假定现有日终与查询入口可复用。MCP `jobs/__init__.py:12` 导入 `jobs.readiness`；`strategy_daily.py:352` 和 `market_tools.py:1821` 导入 `application.screening.fundamental_engine`。两个模块存在于本地未跟踪区，均不在已核验的 main 提交树内。 | 仅凭该提交无法解析这些项目内依赖；开发机上的文件会掩盖干净检出的缺口。由此无法证明已具备基本面或作业就绪保障。 | 在实施前置条件列明依赖归属、所需规则和可获取的受控来源。由责任方提供干净检出的加载及入口证据。不得以跳过基本面、复制未审文件或新增表作为本次裁决。 |
+| F02 重大 | 《需求与指标参数》《跨仓职责与接口契约》。十四个主题标识与 `domain/models.py:240` 一致。`repository.py:2367,2475` 按主题和规则删除再插入成员；查询可混合规则、无目标日。`strategy_daily.py:328` 按可选配置门禁；`universe.py:118` 显式代码走短路径。`market_tools.py:2217,4153` 的空名单可保留通用池，覆盖数也可取通用池数量。 | 非空并不能证明十四主题目录及目标日成员完整；后来写入或删除的成员可污染回放。手动指定标的、主题空池和历史事件会得到不同的准入口径。 | 新增发现须绑定目标交易日、可见截止、目录清单、成员来源及完整性；区分已核实无成员、缺目录、缺快照和有范围但无突破。前两类空／不可核验池均阻断发现，历史完整事件另行跟踪。显式代码只能与经资格校验的发现集合取交集。验收部分主题漏载、跨期换成分、上市日未知、去重保留多主题及空池无回退；无法重建的历史标明覆盖缺口。 |
+| F03 重大 | 《候选事件与状态机》《分阶段实施与验收计划》。`strategy_daily.py:310–347` 先取当前规则最近 500 条评分，再按状态取股票集合，查询异常当空集合，合并后再按今日主题裁剪；查询未约束到目标日以前。`strategy_engine.py:883` 以回踩上限加 3 根或 15 根搜突破。 | 旧终态之前的活动行可被重新选中；规则切换、退池、漏跑和超窗口又可能丢事件。历史回放还可能从未来记录选到跟踪标的。 | 两条作业路径分别记录完成度。跟踪由上一可信已发布截点恢复，按事件先选最新行，再排除终态，按原指纹解释。仅行情取数可按股票合并。验收超过 500／10000 件、漏跑数日、跨指纹、读库异常和空池仍可跟踪；事件数逐件对账。 |
+| F04 重大，阻断持久化方案冻结 | 《候选事件与状态机》建议按策略、股票、突破日、完整有效规则哈希生成事件 ID。实际 `009_strategy_score.sql:18`、`StrategyScoreRow`、`upsert_strategy_decision_atomic` 的键均为 `(stock_code, trade_date, strategy_id, rule_version)`。日终将规则键写为 `tf-` 加有效哈希前 12 位；完整哈希另存。事件 ID 不参与冲突判断。 | 例：甲事件在 D 日终结，同股乙事件也在 D 日突破。若规则相同，两条 D 日快照争用一行；单活动约束本身也不能排除同日交接。重跑用相同键更新 evidence，哈希 ID 稳定仍无法保证原证据不变。 | **有条件可行**：若负责人限定每个物理键每天最多一份事件快照，须明确终结日再入池、活动期新高和切规则的顺序。若需并存，详设须证明同一行能原子、无损表示多个事件且全部读者可按事件查询，否则继续阻断。前向验证表 strategy_candidate_forward 要求 plan_id、入场价、止损及目标价非空（012_strategy_candidate_forward.sql），无法直接承接只有技术证据的新突破。指标日快照只作当日输入，正式计划单独引用。两案均需定义首次冻结内容摘要、同键同内容幂等、异内容隔离待裁、并发保护及旧行缺 ID 的只读展示。以同日双事件和同日异内容重跑验证；禁止借用规则键伪造事件身份。 |
+| F05 重大 | 《统一指标参数与硬性评分》《当前演进基线与人工裁定》。引擎在 `strategy_engine.py:1154–1222` 按五组找突破，独立计算当前组，但每轮仍可从行情重新生成过去突破证据。`strategy_daily.py:414` 附近按本轮 target 取主题等资料。`strategy_config.py:81` 及 `RuleSet.load` 有动态规则来源；共享筛选配置要求 ADX 上升，而本策略 `require_adx_rising` 默认假且可配置。 | 动态配置、复权锚点、迟到行情、主题或指数修订均可改变再生成的证据。仅保存一个 10 分或 `computed_at` 无法证明昨日所见。 | 参数目录绑定实际有效内容与批准状态，固定 G2 增强为参考。首次冻结保存组内原始实测值及比较口径、窗口端点、标的与指数来源、复权锚点、输入修订、主题与规则指纹；以后引用原事件证据。回放验证回踩量比下降、除权及指数更正后，原突破日证据摘要保持一致。修订历史另行授权。 |
+| F06 重大 | 《候选事件与状态机》《统一指标参数与硬性评分》。`strategy_engine.py:887` 按多个配置非空判断转换条件，放量破位有独立失效分支；同文件 1127 行把历史再启动改为到期。`strategy_daily.py:375–396` 遇目标日无有效行情直接跳过。规格将再启动列为终态，止跌次一市场日最终缺报、停牌或未触发应到期。 | 已填的研究参数可能被理解为已批准；一般迟报、最终缺报、已触发和计划到期容易混为一种状态。跳过会导致历史活动集失联。 | 每个转换和失效分支列独立批准项与依赖，只阻断受影响转换，保留最近已证实阶段。定义按市场日历判定“最终”的证据、迟报补齐的受控回放及次一市场日的独立到期记录。保留 RESTART 发生日及终态，另记计划失效时间。验收普通缺报后恢复、次日停牌、再启动次日归档和无资金操作。 |
+| F07 重大 | 《需求与指标参数》的 `candidate_admitted` 公式及《下一阶段实施任务》按技术满分建候选；当前人工裁定仍保留基本面准入权。《候选事件与状态机》步骤 5 未列该待决项。`strategy_daily.py:328,447`、`market_tools.py:1827,2791`、`strategy_engine.py:1352` 将财务门禁、再启动、正式计划等作用在 eligible 或预检。Backend `strategy_operations.py:105–171` 含固定 3 日及日历不足时按工作日计数。 | 直接用 eligible 会漏掉已确认技术突破；用满分替代交易许可又会放宽现有风控。计划有效期及交易日历缺失时的授权语义未获本轮批准。 | 分别表达技术突破、正式入池裁定、基本面状态、计划状态、市场许可和账户预检。基本面缺失与失败分别展示；角色未裁前保留技术证据并标明待裁，不放宽现有门禁。确认计划有效期及日历权威性；未确认或交易要素不足阻断相关放行。复核以事件、正式计划、实价、时点及已授权账户绑定，价格或账户变化需重验。 |
+| F08 重大 | 《跨仓职责与接口契约》《UI与接口设计》。Backend GET 支持 `state_filter/fundamental_filter` 及两个数量上限，传账户配置覆盖至 MCP POST。规格示例另写 `state/fundamental_status`；响应样例无固定快照标识。`market_tools.py:2242–2325,2495–2514` 取评分最多 10000、候选内部最多 1000、再分别截取；有覆盖参数或无已存评分快照时可走动态计算。单证券写评分及计划是一笔事务，整批发布边界尚未定义。 | 页面刷新可能触发重新扫描，同一查询在分页途中读到半批或新规则。关注／持仓只在页内过滤会漏行，并使总数错误。 | 冻结一套跨层字段、指标过滤白名单／单位／空值、主题多选语义及旧字段映射。列表、总数、漏斗、独立详情／时间线均读取同一已完成批次；缺批返回原因。明确已有何种持久证据证明整批可见及失败重试可恢复。Backend 在分页前应用经鉴权的个人范围，游标绑定账户范围、筛选、排序、快照；同值以事件 ID 确定顺序，空值置末。校验换账户、过期游标、两页间重跑及同股不同事件；覆盖分母独立于页面条数。 |
+| F09 重大 | 《选股工作台交互与页面设计》《UI与接口设计》。Front `IndicatorScreenerView.vue:54,114,136,267,423,923` 默认仅看财务通过、按股票合并、静态主题回退、在返回集计数、取 100/500 条并可打开记账弹窗。`ScreenerCandidateDetail.vue:341,391,463` 有预检／记录、现行四页签和 3 日兜底。规格将 RESTART 列为终态，导航归档仅写失效与到期。 | 同股历史可能打开错误详情；无主题可显示正常目录，研究信号可导向记账；历史再启动可能从活动及归档两处都消失。 | 以事件 ID 绑定行、选择态、详情请求与缓存。五页签的证据归属见下表；交易按钮收敛到独立复核导航。明确“当日再启动”与“所有历史终态”的集合、去重和日期口径。验收同股两次突破、服务异常、无新增仍有活动、历史重启可检索，以及五页签切换无交易写入。 |
+| F10 次要 | 《统一指标参数与硬性评分》把最长窗口优先及半段均量 0.95 标为待验证，《下一阶段实施任务》部分条款直接写成验收取值。`kline_patterns.py:717` 对历史不足和已评估未命中均返回 detected=false。 | 展示层无法区分“未知”和“已检验未命中”，研究取值容易被误认为正式阈值。 | 固定输出命中、未命中、未知及原因，标注最长窗口、奇数窗分半与缩量证据的研究属性。五组全过且平台三态分别出现，技术结果必须一致；平台命中而 G5 未过仍拒绝。 |
+
+## 五组评分与平台核验
+
+日终由 MCP 在同一已收盘突破日计算，各组全过得 2 分，五组共 10 分。失败和缺失各记 0 分并保留不同原因。基础资格另核沪深 A 股、上市时长、风险警示、退市、未复权收盘至少 3 元、基础历史至少 130 根及交易日数据质量。MA250 展示不足不会单独阻断技术突破。
+
+| 组别 | 已确认边界 | 复审样例 |
+|---|---|---|
+| 趋势结构 | 收盘 > EMA20 > EMA50 > EMA200；EMA200 高于 20 根前，至少 220 根 | 219 根缺失；220 根才可判断，全组仍须满足 |
+| 趋势强度 | Wilder ADX14 ≥ 20 且 +DI14 > −DI14；三日增强仅参考 | ADX 等于 20 且 DI 满足，即使 ADX 未增强也通过 |
+| 量额 | 量比 ≥ 1.5、额比 ≥ 1.2；分母分别取此前 50、20 根；含当日 20 根均额 ≥ 1 亿元 | 三个等号均可通过；零分母或单位未知记缺失 |
+| 相对强度 | 对齐 000300.SH 起止日期，个股与指数价格比值收益 RS20 > 0、RS60 > 0.03 | RS60 恰好 3% 不通过；指数端点缺失记缺失 |
+| 突破质量 | 收盘严格超过此前 20 根最高 High，收盘位置 ≥ 0.60 | 收盘等于前高不通过；H=L 记缺失 |
+
+源码已有五组独立取证及突破日／当日两套结果。平台在五组通过后取突破日前 15–40 根有效日线，振幅上限 15%，主路径显式排除突破日。技术准入无需另过平台上沿。MACD、RSI、OBV、BOLL、周线与 K 线均无补分权；ATR 缺失阻断引用 ATR 的阶段或计划，历史突破证据继续有效。
+
+## 五页签读取契约
+
+| 页签 | 应读取的证据 | 验收重点 |
+|---|---|---|
+| 事件总览 | 指定事件的身份、突破日、最近确认阶段及当日评估状态 | 同股两事件可分别打开，缺报展示最后可信日 |
+| 突破日硬评分 | 首次冻结的五组实测值、阈值、窗口和指纹 | 切换日期或筛选后，原评分和明细保持一致 |
+| 当日指标参数 | 当前已收盘交易日的指标和已批准阶段检查 | 当日回踩量缩可单独展示；未配置标待确认 |
+| K 线与事件轨迹 | 同一事件的时点行情、独立平台证据、状态及原因 | 平台未知、历史终态、复权锚点可解释 |
+| 基本面与交易计划 | 截止日可知的披露、研究计划、市场门禁、账户复核状态 | 基本面默认全部；仅导航至独立交易复核，无正式计划不得显示可执行 |
+
+## 待人工冻结的事项
+
+| 责任方 | 需要记录的裁定 | 保留待定时的影响 |
+|---|---|---|
+| 策略／业务负责人 | 同股是否仅单活动事件、活动中新高是否另建、同日终结再入池、规则切换时旧事件如何延续；主题移出后能否进入交易复核 | 跟踪和原主题证据保留。涉及冲突的创建、再入池与交易资格继续阻断 |
+| 策略／数据负责人 | 基本面是入池条件还是后续门禁，披露缺失、失败、迟到如何处理；平台窗口择取及量缩只记研究取值的范围 | 技术五组可独立解释；正式准入和依赖财务的放行待裁 |
+| 真实业务负责人 | 回踩深度 5%–15% 已明确；前峰取法、观察 2–8 日、缩量 ≤0.8、支撑容差 0.5ATR、放量破位 ≥1.5、止跌阳线与收盘位置、再启动量额门槛 1.5／1.2 仍待裁 | 各项保留待确认；受影响的迁移、失效与计划不得自行生效 |
+| 风控／业务负责人 | 基础止损为信号收盘减 2×ATR14，追价距离 0.5×ATR14；确认 ATR 取值日、结构止损合成、独立目标来源、再启动计划有效期、权威日历及最早可执行时点 | 正式计划须满足 S<E<T 且 (T−E)/(E−S)≥2；缺必要输入保持阻断，不从拟成交价倒推目标，不改变账户风险预算 |
+| 数据／工程负责人 | 主分支依赖来源、目标日成员覆盖、数据最终截止、既有表的同键冲突与整批发布证据、历史修订／回放权限 | 已核实的历史可读；缺失批次、历史回填、正式发布继续关闭。工程现值不得替代业务批准 |
+
+## 核验边界与参考文件
+
+完成的是提交树、源码调用链、DDL／ORM、配置与书面契约的静态交叉核验。生产生效规则、实际数据库约束及内容、十四主题的逐日覆盖、迟到修订样本、PostgreSQL 并发行为、分页执行计划、界面运行效果、样本外回放及券商能力均未核验。未执行构建、测试、联调、CI/CD、部署、生产写入或真实交易。
+
+- **项目设计与裁定（全部十份）**　[01-四仓基线审计与差异.md](https://github.com/lksharing0208/ai-financial-investment-assistant/blob/e084812a69e6b782ee367a5a9a755fb3620fe9cb/docs/screener/01-%E5%9B%9B%E4%BB%93%E5%9F%BA%E7%BA%BF%E5%AE%A1%E8%AE%A1%E4%B8%8E%E5%B7%AE%E5%BC%82.md)、[02-选股模块产品需求与功能清单.md](https://github.com/lksharing0208/ai-financial-investment-assistant/blob/e084812a69e6b782ee367a5a9a755fb3620fe9cb/docs/screener/02-%E9%80%89%E8%82%A1%E6%A8%A1%E5%9D%97%E4%BA%A7%E5%93%81%E9%9C%80%E6%B1%82%E4%B8%8E%E5%8A%9F%E8%83%BD%E6%B8%85%E5%8D%95.md)、[03-策略规则与数据证据契约.md](https://github.com/lksharing0208/ai-financial-investment-assistant/blob/e084812a69e6b782ee367a5a9a755fb3620fe9cb/docs/screener/03-%E7%AD%96%E7%95%A5%E8%A7%84%E5%88%99%E4%B8%8E%E6%95%B0%E6%8D%AE%E8%AF%81%E6%8D%AE%E5%A5%91%E7%BA%A6.md)、[04-UIUX交互与页面设计.md](https://github.com/lksharing0208/ai-financial-investment-assistant/blob/e084812a69e6b782ee367a5a9a755fb3620fe9cb/docs/screener/04-UIUX%E4%BA%A4%E4%BA%92%E4%B8%8E%E9%A1%B5%E9%9D%A2%E8%AE%BE%E8%AE%A1.md)、[05-跨仓库架构与API契约建议.md](https://github.com/lksharing0208/ai-financial-investment-assistant/blob/e084812a69e6b782ee367a5a9a755fb3620fe9cb/docs/screener/05-%E8%B7%A8%E4%BB%93%E5%BA%93%E6%9E%B6%E6%9E%84%E4%B8%8EAPI%E5%A5%91%E7%BA%A6%E5%BB%BA%E8%AE%AE.md)、[06-分阶段实施与验收计划.md](https://github.com/lksharing0208/ai-financial-investment-assistant/blob/e084812a69e6b782ee367a5a9a755fb3620fe9cb/docs/screener/06-%E5%88%86%E9%98%B6%E6%AE%B5%E5%AE%9E%E6%96%BD%E4%B8%8E%E9%AA%8C%E6%94%B6%E8%AE%A1%E5%88%92.md)、[README.md](https://github.com/lksharing0208/ai-financial-investment-assistant/blob/e084812a69e6b782ee367a5a9a755fb3620fe9cb/docs/screener/README.md)、[参考基线文件.md](https://github.com/lksharing0208/ai-financial-investment-assistant/blob/e084812a69e6b782ee367a5a9a755fb3620fe9cb/docs/screener/%E5%8F%82%E8%80%83%E5%9F%BA%E7%BA%BF%E6%96%87%E4%BB%B6.md)、[当前演进基线与人工裁定.md](https://github.com/lksharing0208/ai-financial-investment-assistant/blob/e084812a69e6b782ee367a5a9a755fb3620fe9cb/docs/screener/%E5%BD%93%E5%89%8D%E6%BC%94%E8%BF%9B%E5%9F%BA%E7%BA%BF%E4%B8%8E%E4%BA%BA%E5%B7%A5%E8%A3%81%E5%AE%9A.md)、[统一指标参数与硬性评分.md](https://github.com/lksharing0208/ai-financial-investment-assistant/blob/e084812a69e6b782ee367a5a9a755fb3620fe9cb/docs/screener/%E7%BB%9F%E4%B8%80%E6%8C%87%E6%A0%87%E5%8F%82%E6%95%B0%E4%B8%8E%E7%A1%AC%E6%80%A7%E8%AF%84%E5%88%86.md)。
+- **规格仓当前工作台（全部六份）**　[README.md](https://github.com/lksharing0208/ai-finance-assistant/blob/eb805e816ab4f31ad1db522f4710a1bbf51d3edd/docs/%E5%8D%81%E4%BA%94%E4%BA%94%E6%A0%B8%E5%BF%83%E6%9D%BF%E5%9D%97%E5%80%99%E9%80%89%E6%B1%A0%E5%B7%A5%E4%BD%9C%E5%8F%B0/README.md)、[UI与接口设计.md](https://github.com/lksharing0208/ai-finance-assistant/blob/eb805e816ab4f31ad1db522f4710a1bbf51d3edd/docs/%E5%8D%81%E4%BA%94%E4%BA%94%E6%A0%B8%E5%BF%83%E6%9D%BF%E5%9D%97%E5%80%99%E9%80%89%E6%B1%A0%E5%B7%A5%E4%BD%9C%E5%8F%B0/UI%E4%B8%8E%E6%8E%A5%E5%8F%A3%E8%AE%BE%E8%AE%A1.md)、[下一阶段实施任务.md](https://github.com/lksharing0208/ai-finance-assistant/blob/eb805e816ab4f31ad1db522f4710a1bbf51d3edd/docs/%E5%8D%81%E4%BA%94%E4%BA%94%E6%A0%B8%E5%BF%83%E6%9D%BF%E5%9D%97%E5%80%99%E9%80%89%E6%B1%A0%E5%B7%A5%E4%BD%9C%E5%8F%B0/%E4%B8%8B%E4%B8%80%E9%98%B6%E6%AE%B5%E5%AE%9E%E6%96%BD%E4%BB%BB%E5%8A%A1.md)、[下一阶段接力提示词.md](https://github.com/lksharing0208/ai-finance-assistant/blob/eb805e816ab4f31ad1db522f4710a1bbf51d3edd/docs/%E5%8D%81%E4%BA%94%E4%BA%94%E6%A0%B8%E5%BF%83%E6%9D%BF%E5%9D%97%E5%80%99%E9%80%89%E6%B1%A0%E5%B7%A5%E4%BD%9C%E5%8F%B0/%E4%B8%8B%E4%B8%80%E9%98%B6%E6%AE%B5%E6%8E%A5%E5%8A%9B%E6%8F%90%E7%A4%BA%E8%AF%8D.md)、[候选事件与状态机.md](https://github.com/lksharing0208/ai-finance-assistant/blob/eb805e816ab4f31ad1db522f4710a1bbf51d3edd/docs/%E5%8D%81%E4%BA%94%E4%BA%94%E6%A0%B8%E5%BF%83%E6%9D%BF%E5%9D%97%E5%80%99%E9%80%89%E6%B1%A0%E5%B7%A5%E4%BD%9C%E5%8F%B0/%E5%80%99%E9%80%89%E4%BA%8B%E4%BB%B6%E4%B8%8E%E7%8A%B6%E6%80%81%E6%9C%BA.md)、[需求与指标参数.md](https://github.com/lksharing0208/ai-finance-assistant/blob/eb805e816ab4f31ad1db522f4710a1bbf51d3edd/docs/%E5%8D%81%E4%BA%94%E4%BA%94%E6%A0%B8%E5%BF%83%E6%9D%BF%E5%9D%97%E5%80%99%E9%80%89%E6%B1%A0%E5%B7%A5%E4%BD%9C%E5%8F%B0/%E9%9C%80%E6%B1%82%E4%B8%8E%E6%8C%87%E6%A0%87%E5%8F%82%E6%95%B0.md)。
+- **任务输入与当时的门禁**　[NEXT_PROMPT.md](https://github.com/lksharing0208/ai-financial-investment-assistant/blob/e084812a69e6b782ee367a5a9a755fb3620fe9cb/ai-agent/dev-skills/handoff-packs/NEXT_PROMPT.md)、[TASK-20261130-SCREENER-state.json](https://github.com/lksharing0208/ai-financial-investment-assistant/blob/e084812a69e6b782ee367a5a9a755fb3620fe9cb/ai-agent/dev-skills/handoff-packs/TASK-20261130-SCREENER-state.json)、[需求澄清与界面设计.md](https://github.com/lksharing0208/ai-financial-investment-assistant/blob/e084812a69e6b782ee367a5a9a755fb3620fe9cb/ai-agent/dev-skills/handoff-packs/TASK-20261130-SCREENER/%E9%9C%80%E6%B1%82%E6%BE%84%E6%B8%85%E4%B8%8E%E7%95%8C%E9%9D%A2%E8%AE%BE%E8%AE%A1.md)、[人工门禁.md](https://github.com/lksharing0208/ai-financial-investment-assistant/blob/e084812a69e6b782ee367a5a9a755fb3620fe9cb/ai-agent/dev-skills/handoff-packs/TASK-20261130-SCREENER/%E4%BA%BA%E5%B7%A5%E9%97%A8%E7%A6%81.md)、[下一阶段接力提示词.md](https://github.com/lksharing0208/ai-financial-investment-assistant/blob/e084812a69e6b782ee367a5a9a755fb3620fe9cb/ai-agent/dev-skills/handoff-packs/TASK-20261130-SCREENER/%E4%B8%8B%E4%B8%80%E9%98%B6%E6%AE%B5%E6%8E%A5%E5%8A%9B%E6%8F%90%E7%A4%BA%E8%AF%8D.md)。
+- **工作台约束**　[DOMAIN.md](https://github.com/lksharing0208/ai-software-workbench/blob/b6421ebc5b5d4130031e05672d7f293fbc81521e/verticals/finance/DOMAIN.md)、[基线演进与中文交付规范.md](https://github.com/lksharing0208/ai-software-workbench/blob/b6421ebc5b5d4130031e05672d7f293fbc81521e/verticals/finance/%E5%9F%BA%E7%BA%BF%E6%BC%94%E8%BF%9B%E4%B8%8E%E4%B8%AD%E6%96%87%E4%BA%A4%E4%BB%98%E8%A7%84%E8%8C%83.md)、[SKILL.md](https://github.com/lksharing0208/ai-software-workbench/blob/b6421ebc5b5d4130031e05672d7f293fbc81521e/skills/design-review/SKILL.md)。
+- **项目审查规范**　[QUALITY_REVIEW.md](https://github.com/lksharing0208/ai-financial-investment-assistant/blob/e084812a69e6b782ee367a5a9a755fb3620fe9cb/ai-agent/dev-skills/QUALITY_REVIEW.md)、[project-rules.md](https://github.com/lksharing0208/ai-financial-investment-assistant/blob/e084812a69e6b782ee367a5a9a755fb3620fe9cb/ai-agent/dev-skills/project-adapters/ai-finance-investment-assistant/project-rules.md)。
+- **MCP 范围、证据、规则和作业**　[__init__.py](https://github.com/lksharing0208/mcp-server-finance-data/blob/652248ce78918dc79116cf9a1f3a35c141b38b24/src/mcp_server_finance_data/jobs/__init__.py)、[strategy_daily.py](https://github.com/lksharing0208/mcp-server-finance-data/blob/652248ce78918dc79116cf9a1f3a35c141b38b24/src/mcp_server_finance_data/jobs/strategy_daily.py)、[universe.py](https://github.com/lksharing0208/mcp-server-finance-data/blob/652248ce78918dc79116cf9a1f3a35c141b38b24/src/mcp_server_finance_data/application/securities/universe.py)、[strategy_engine.py](https://github.com/lksharing0208/mcp-server-finance-data/blob/652248ce78918dc79116cf9a1f3a35c141b38b24/src/mcp_server_finance_data/application/screening/strategy_engine.py)、[strategy_config.py](https://github.com/lksharing0208/mcp-server-finance-data/blob/652248ce78918dc79116cf9a1f3a35c141b38b24/src/mcp_server_finance_data/application/screening/strategy_config.py)、[market_tools.py](https://github.com/lksharing0208/mcp-server-finance-data/blob/652248ce78918dc79116cf9a1f3a35c141b38b24/src/mcp_server_finance_data/application/market_data/market_tools.py)、[models.py](https://github.com/lksharing0208/mcp-server-finance-data/blob/652248ce78918dc79116cf9a1f3a35c141b38b24/src/mcp_server_finance_data/domain/models.py)、[core.py](https://github.com/lksharing0208/mcp-server-finance-data/blob/652248ce78918dc79116cf9a1f3a35c141b38b24/src/mcp_server_finance_data/domain/indicators/core.py)、[kline_patterns.py](https://github.com/lksharing0208/mcp-server-finance-data/blob/652248ce78918dc79116cf9a1f3a35c141b38b24/src/mcp_server_finance_data/domain/indicators/kline_patterns.py)、[settings.py](https://github.com/lksharing0208/mcp-server-finance-data/blob/652248ce78918dc79116cf9a1f3a35c141b38b24/src/mcp_server_finance_data/settings.py)、[strategy_trend-pullback-restart.json](https://github.com/lksharing0208/mcp-server-finance-data/blob/652248ce78918dc79116cf9a1f3a35c141b38b24/config/rules/strategy_trend-pullback-restart.json)、[screening_v1.0.json](https://github.com/lksharing0208/mcp-server-finance-data/blob/652248ce78918dc79116cf9a1f3a35c141b38b24/config/rules/screening_v1.0.json)。
+- **MCP 存储与迁移**　[repository.py](https://github.com/lksharing0208/mcp-server-finance-data/blob/652248ce78918dc79116cf9a1f3a35c141b38b24/src/mcp_server_finance_data/infrastructure/db/repository.py)、[models.py](https://github.com/lksharing0208/mcp-server-finance-data/blob/652248ce78918dc79116cf9a1f3a35c141b38b24/src/mcp_server_finance_data/infrastructure/db/models.py)、[003_theme.sql](https://github.com/lksharing0208/mcp-server-finance-data/blob/652248ce78918dc79116cf9a1f3a35c141b38b24/src/mcp_server_finance_data/infrastructure/db/migrations/003_theme.sql)、[009_strategy_score.sql](https://github.com/lksharing0208/mcp-server-finance-data/blob/652248ce78918dc79116cf9a1f3a35c141b38b24/src/mcp_server_finance_data/infrastructure/db/migrations/009_strategy_score.sql)、[012_strategy_candidate_forward.sql](https://github.com/lksharing0208/mcp-server-finance-data/blob/652248ce78918dc79116cf9a1f3a35c141b38b24/src/mcp_server_finance_data/infrastructure/db/migrations/012_strategy_candidate_forward.sql)、[0001_adopt_finance_schema.py](https://github.com/lksharing0208/mcp-server-finance-data/blob/652248ce78918dc79116cf9a1f3a35c141b38b24/migrations/versions/0001_adopt_finance_schema.py)。
+- **Backend 查询与交易边界**　[trend_pullback.py](https://github.com/lksharing0208/ai-finance-backend/blob/5b33ef1097d45179b0287cfa7ccff209deb61e51/app/api/v1/trend_pullback.py)、[mcp_client.py](https://github.com/lksharing0208/ai-finance-backend/blob/5b33ef1097d45179b0287cfa7ccff209deb61e51/app/services/mcp_client.py)、[strategy_operations.py](https://github.com/lksharing0208/ai-finance-backend/blob/5b33ef1097d45179b0287cfa7ccff209deb61e51/app/api/v1/strategy_operations.py)、[strategy_operation.py](https://github.com/lksharing0208/ai-finance-backend/blob/5b33ef1097d45179b0287cfa7ccff209deb61e51/app/services/strategy_operation.py)。
+- **Frontend 请求、列表与详情**　[types.ts](https://github.com/lksharing0208/ai-finance-front/blob/13b628aa50deb57d7077a6515c0ad92d2e399d05/src/api/types.ts)、[backend.ts](https://github.com/lksharing0208/ai-finance-front/blob/13b628aa50deb57d7077a6515c0ad92d2e399d05/src/api/backend.ts)、[IndicatorScreenerView.vue](https://github.com/lksharing0208/ai-finance-front/blob/13b628aa50deb57d7077a6515c0ad92d2e399d05/src/views/IndicatorScreenerView.vue)、[ScreenerCandidateDetail.vue](https://github.com/lksharing0208/ai-finance-front/blob/13b628aa50deb57d7077a6515c0ad92d2e399d05/src/components/ScreenerCandidateDetail.vue)、[PullbackCandidatePool.vue](https://github.com/lksharing0208/ai-finance-front/blob/13b628aa50deb57d7077a6515c0ad92d2e399d05/src/components/PullbackCandidatePool.vue)。
+- **历史对照，仅按本任务当前人工裁定解释**　[参数基线.md](https://github.com/lksharing0208/ai-finance-assistant/blob/eb805e816ab4f31ad1db522f4710a1bbf51d3edd/docs/TASK-20261124-SCREENER-V2/20261126-baseline/%E5%8F%82%E6%95%B0%E5%9F%BA%E7%BA%BF.md)、[LATEST_DESIGN.md](https://github.com/lksharing0208/ai-finance-assistant/blob/eb805e816ab4f31ad1db522f4710a1bbf51d3edd/docs/TASK-20261124-SCREENER-V2/LATEST_DESIGN.md)、[LATEST_IMPLEMENT.md](https://github.com/lksharing0208/ai-finance-assistant/blob/eb805e816ab4f31ad1db522f4710a1bbf51d3edd/docs/TASK-20261124-SCREENER-V2/LATEST_IMPLEMENT.md)、[LATEST_DELIVERY.md](https://github.com/lksharing0208/ai-finance-assistant/blob/eb805e816ab4f31ad1db522f4710a1bbf51d3edd/docs/TASK-20261124-SCREENER-V2/LATEST_DELIVERY.md)、[LATEST_GATE.md](https://github.com/lksharing0208/ai-finance-assistant/blob/eb805e816ab4f31ad1db522f4710a1bbf51d3edd/docs/TASK-20261124-SCREENER-V2/LATEST_GATE.md)。
+
+## 交接状态
+
+本报告记录任务已完成独立审查并等待人工冻结。当前工作区拒绝写入任务交接目录，任务归档副本、全局审查／门禁文件、接力指针及状态文件均未同步；原状态仍为 WAITING_REVIEW。恢复本任务时直接使用本报告及下方提示词。业务仓、数据库及分支未作变更。
+
+## 下一阶段接力提示词
+
+```markdown
+【HYBRID / 人工冻结】
+任务：TASK-20261130-SCREENER
+请业务、风控、数据和工程负责人直接读取 docs/screener/独立设计审查.md，按“待人工冻结的事项”逐项记录裁定、适用范围、依据或继续待定，并明确阻断项的责任人与关闭证据。将结果记入本任务目录的人工门禁.md。
+当前结论 REVISE，等待人工裁定。裁定只用于修订设计和独立复审；保留尚未裁定事项的阻断状态。代码实施需另行明确授权。
+```
