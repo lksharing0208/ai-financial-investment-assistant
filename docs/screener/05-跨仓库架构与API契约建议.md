@@ -37,7 +37,7 @@ MCP：行情、指标、形态、策略、候选和研究计划。Backend：用�
 新增接口前先查现有 API、Schema、模型、数据库和消费者。用户约束为不新建表、不做物理隔离；异步 Job 需优先评估复用既有模型/表，确实无法满足时再提交人工裁决。
 
 ## 5.4 候选响应语义
-批次包含 batch_id、trade_date、data_cutoff、market_timezone、indicator_config、strategy_id、rule_config/hash、quality_status、valid_until。覆盖包含 universe_total、evaluated、eligible、rejected、insufficient_data、error_count。候选包含 symbol、state、eligible、score/scale、score_groups、indicator_snapshot、patterns、state_events、failures、missing、quality_status、plan。分页包含 cursor/has_more。
+批次包含 batch_id、trade_date、data_cutoff、market_timezone、strategy_id、rule_hash、quality_status、valid_until。覆盖包含 universe_total、evaluated、eligible、rejected、insufficient_data、error_count。候选包含 symbol、state、eligible、score/scale、score_groups、indicator_snapshot、patterns、state_events、failures、missing、quality_status、plan。分页包含 cursor/has_more。
 
 单项 evidence 包含 key、status(PASS/FAIL/UNKNOWN/NOT_APPLICABLE/ERROR)、actual、operator、threshold、unit、sample_start/end、source、as_of、reason。此为语义建议，最终必须逐字段核对 MCP/Backend Schema 与 Front TypeScript 类型，不可照抄后声称已存在。
 
@@ -54,8 +54,8 @@ MCP：行情、指标、形态、策略、候选和研究计划。Backend：用�
 - Gateway 使用精确路径+HTTP 方法白名单；双凭证由 Backend 服务端生成，不透传客户端 Header。
 - MCP REST 仅允许受信任私网来源和独立内部凭证。
 - 用户态数据必须由 Backend Session/workspace/account 鉴权，不信任客户端 user_id/workspace_id。
-- MCP 计划是研究草案；Backend 必须对账户、市场和计划二次校验；提交时再校验价格、计划配置、有效期、现金、持仓和风险。
-- 不自动下单、不绕过 Backend 风控。
+- MCP 计划是研究草案；Backend 必须对账户、市场和计划二次校验；提交时再校验价格、计划内容、有效期、现金、持仓和风险。
+- 真实委托必须经过交易服务、Backend 风控预检和人工授权；不得绕过交易账本或直接从选股页面调用券商。
 
 ## 5.7 Front 类型建议
 统一 BatchMeta、Coverage、EvidenceItem、ScoreGroup、StateEvent、PlanDraft、RiskPreflight 类型。缺失值保留 null/UNKNOWN，不默认转 0/false/PASS。所有列表、详情、漏斗共享 batch_id 和 rule_hash。
