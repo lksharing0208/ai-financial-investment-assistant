@@ -5,7 +5,7 @@
   "goal": "十五五核心板块候选池需求与界面演进",
   "current_stage": "design-review",
   "current_engine": "GPT",
-  "next_engine": "Codex",
+  "next_engine": "GPT",
   "execution_engine": "gemini",
   "review_engine": "gpt",
   "task_status": "WAITING_REVIEW",
@@ -21,5 +21,13 @@
       "archive_file": "TASK-20261130-SCREENER/需求澄清与界面设计.md",
       "note": "平台独立结构参数已确认；其余人工门禁保留"
     }
-  ]
+  ],
+  "next_terminal": "Codex",
+  "repo_baselines": {
+    "ai-finance-front": "13b628aa50deb57d7077a6515c0ad92d2e399d05",
+    "ai-finance-backend": "5b33ef1097d45179b0287cfa7ccff209deb61e51",
+    "mcp-server-finance-data": "652248ce78918dc79116cf9a1f3a35c141b38b24",
+    "ai-finance-assistant": "fc8b3f5c56ad5c173bd1a08ed8beb230578104ce"
+  },
+  "previous_task_id": "TASK-20261124-SCREENER-V2"
 }

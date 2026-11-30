@@ -9,7 +9,7 @@ MCP 负责核心主题、行情与质量、统一指标、评分、事件状态�
 
 ## 接口
 复用 GET /api/v1/trend-pullback/candidates；Backend 通过现有 MCP 客户端调用 POST /api/strategy/trend-pullback/candidates。现有接口路径是代码事实，不做无故重命名。建议目标契约：
-请求：as_of, theme_id, layer, industry_code, state_filter, breakout_date_from/to, evaluation_status, fundamental_filter, keyword, metric_filters, watchlist_only, exclude_holdings, sort_by, cursor, page_size, include_archived。
+请求：as_of, theme_id, layer, industry_code, state_filter, breakout_date_from/to, evaluation_status, platform_status, fundamental_filter, keyword, metric_filters, watchlist_only, exclude_holdings, sort_by, cursor, page_size, include_archived。
 返回：固定查询快照标识、交易日、截止时间、覆盖与质量、今日新增/活动/归档事件统计、items、next_cursor、has_more。单事件包含 candidate_event_id, stock_code, themes, breakout_date, breakout_score, breakout_evidence, current_state, current_day_evaluation, fundamental, plan_status, plan_id, missing, failures。字段均为目标语义，需核验源码后冻结。
 完整集合先过滤排序再分页；游标绑定快照、日期、筛选和排序。未知/错误/未评估不可算作通过或拒绝；列表、详情、漏斗同源。
 市场或账户资格独立于策略阶段；保留既有账户预检/人工操作接口的真实语义。当前未证实券商接入，禁止新增真实交易能力或伪装订单；另行授权后实施。价格/账户/计划改变须重验；实际交易使用真实价格尺度、Decimal和事务幂等。
