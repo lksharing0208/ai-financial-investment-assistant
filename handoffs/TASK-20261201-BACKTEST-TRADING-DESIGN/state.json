@@ -10,8 +10,8 @@
   "mode": "HYBRID",
   "risk_level": "L3",
   "stage": "design_review",
-  "task_status": "WAITING_APPROVAL",
-  "gate_status": "waiting_review",
+  "task_status": "WAITING_INPUT",
+  "gate_status": "blocked",
   "working_branch": "main",
   "repos": {
     "primary": {
@@ -19,7 +19,7 @@
       "role": "orchestrator_and_design_specs",
       "branch": "main",
       "sha": "2aa425fd7ea1e593b3dbfd5780cde14e2de0a57d",
-      "observed_head_sha": "883bc4cc29ace8b67504750f412fa2fc878ebc67",
+      "observed_head_sha": "9173e8ac6a47ac6c06f0aca4cfff196aa17bcc79",
       "dirty": false,
       "source_scope": [
         "docs/screener/回测*",
@@ -108,14 +108,14 @@
     "本轮仅授权需求、数据库设计、DDL、契约和文档；未授权 ORM/Alembic、数据库升级、业务源码、CI/CD、生产回测或真实交易。"
   ],
   "last_hop": {
-    "client": "Codex",
-    "provider": null,
-    "model_profile": "Astra",
-    "runtime_model_id": null,
-    "identity_verified": false,
-    "verified_at": null,
-    "thinking": "High",
-    "summary": "完成回测数据库设计、事件回放资金模式、首笔入场风险与加权成本字段冻结并同步后端契约。"
+    "client": "ChatGPT Web",
+    "provider": "OpenAI",
+    "model_profile": "GPT-6.2",
+    "runtime_model_id": "GPT-6.2",
+    "identity_verified": true,
+    "verified_at": "2026-12-01T09:43:35.722Z",
+    "thinking": "UNKNOWN",
+    "summary": "完成五个核心仓库的静态设计/DDL Review，形成 F01-F12；正式独立评审门禁因原作者 runtime_model_id 未核验而保持 BLOCKED。"
   },
   "next_hop": {
     "client": "Antigravity",
@@ -124,8 +124,8 @@
     "runtime_model_id": null,
     "identity_verified": false,
     "verified_at": null,
-    "thinking": "High",
-    "goal": "独立审查回测数据库设计、DDL、资金模拟口径和四仓契约；输出 Findings 与放行/整改结论，不修改业务源码。"
+    "thinking": "UNKNOWN",
+    "goal": "核验 Antigravity 与 Codex/Astra 设计作者的实际 runtime_model_id；可证明独立后复核 reviews/r1.md 的 F01-F12。身份不明则保持 BLOCKED。只读复核，不修改源码、DDL、ORM、迁移或数据库。"
   },
   "writer_lease": {
     "status": "free",
@@ -144,7 +144,13 @@
     ],
     "excluded_reviewers": [
       "Codex/Astra"
-    ]
+    ],
+    "reviewer_models": [
+      "GPT-6.2"
+    ],
+    "independence_gate_status": "BLOCKED_AUTHOR_RUNTIME_MODEL_ID_UNVERIFIED",
+    "review_completed": true,
+    "review_result": "REVISE"
   },
   "authorization": {
     "authorized_actions": [
@@ -171,7 +177,7 @@
   "validation": {
     "status": "not_run",
     "checks": [],
-    "notes": "独立设计审查尚未执行；没有运行测试、迁移、CI/CD、生产回测或真实交易。"
+    "notes": "静态 Review 已执行并写入 reviews/r1.md；Front typecheck/build、Backend pytest/Alembic、MCP pytest/工具冒烟、数据库迁移、历史回测和样本外验证均未执行。正式独立 Review 门禁因作者 runtime_model_id 未核验而 BLOCKED。"
   },
   "retry_control": {
     "retry_count": 0,
@@ -181,9 +187,9 @@
   },
   "handoff": {
     "protocol_version": "1.1.0",
-    "state_revision": 8,
+    "state_revision": 9,
     "baseline_policy": "ignore_handoff_metadata_only",
-    "previous_state_sha": "81d01176fbfdb6af3e80499de421f21224019631",
+    "previous_state_sha": "f5b13347e6e6afa842c344e0e23849efda76e6d4",
     "initial_baselines": {
       "primary": "dcbb4c75112c25f5f82749f3745dae5b53728dfe",
       "backend": "6a784c4c0805c3ec6eef728e8e4a669f5a9966ae",
@@ -193,7 +199,7 @@
       "workbench": "e9b835d357e0211f7032d80c7e05b89204cc7f6c"
     },
     "rebaseline_reason": "因本轮统一接力规范与各项目 AGENTS/README 文档同步提交，已重新核验并更新 primary、front、backend、specs、workbench 的 main 基线；MCP 指向 mcp-server-finance-data，未修改该仓库，保留原基线。变更均为接力规范/项目协作文档，不涉及业务源码、数据库、交易规则或回测业务数据。 已同步更新任务实际引用的 mcp-server-finance-data 仓库接力入口，并重新记录其 main SHA；该仓库与 mcp-finance-data 保持区分。 编排仓库后续仅产生本任务 state.json 的接力元数据提交；按 baseline_policy=ignore_handoff_metadata_only，primary.sha 保持业务/规范文档基线，observed_head_sha 记录该元数据提交前的 HEAD，不将本次 state 自身提交循环纳入基线。",
-    "captured_at": "2026-12-01T09:19:00Z"
+    "captured_at": "2026-12-01T09:43:35.722Z"
   },
-  "updated_at": "2026-12-01T09:19:00Z"
+  "updated_at": "2026-12-01T09:43:35.722Z"
 }
