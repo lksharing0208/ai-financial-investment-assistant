@@ -1,0 +1,27 @@
+{
+  "task_id": "TASK-20261201-BACKTEST-TRADING-DESIGN",
+  "project": "ai-financial-investment-assistant",
+  "module": "backtest-and-live-trading",
+  "goal": "基于D01-D17设计单股/批量/组合回测及实盘交易闭环",
+  "current_stage": "design-review-pending",
+  "current_engine": "GPT",
+  "next_engine": "Codex",
+  "execution_engine": "codex",
+  "review_engine": "gpt",
+  "task_status": "WAITING_INDEPENDENT_DESIGN_REVIEW",
+  "requires_human": true,
+  "implementation_authorized": false,
+  "production_authorized": false,
+  "latest_stage_file": "ai-agent/dev-skills/handoff-packs/LATEST_BACKTEST_DESIGN.md",
+  "archive_stage_file": "ai-agent/dev-skills/handoff-packs/TASK-20261201-BACKTEST-TRADING-DESIGN/需求设计.md",
+  "next_relay_prompt": "# 下一阶段接力提示词\n\n【HYBRID / 回测与实盘交易独立设计审查】\n任务：TASK-20261201-BACKTEST-TRADING-DESIGN\n\n执行终端：Codex。使用当前可用高能力模型及高思考强度；独立审查应由未独立编写全部设计的引擎完成。\n\n读取：\n1. ai-financial-investment-assistant/docs/screener/README.md 及回测与实盘交易全部设计文件。\n2. ai-financial-investment-assistant/ai-agent/dev-skills/handoff-packs/TASK-20261201-BACKTEST-TRADING-DESIGN/需求设计.md、人工门禁.md。\n3. ai-finance-assistant/docs/十五五核心板块候选池工作台/README.md 及回测/交易规格。\n4. ai-software-workbench/verticals/finance/DOMAIN.md 与中文交付规范。\n5. 四仓最新 main 的回测、策略、成交、风险、账户、持仓、交易日志和前端页面真实源码。\n\n只做独立设计审查。重点检查 D01–D17 继承、历史PIT数据、回测时点、单股/批量/组合资金模拟、订单与交易回合、D12–D15入场计划、移动止损与2.5R目标待裁定、T+1和成交模型、实盘账本隔离、D16存储可行性、Backend三交易日与D15冲突、D17样本外验证。\n\n输出《独立设计审查.md》，逐项列明事实与文件路径、问题等级、修订建议、待人工裁定、存储阻断及关闭条件。不得修改业务源码、新增表、新建分支、执行CI/CD、运行生产回测或真实交易。\n",
+  "confirmed_business_baseline": "D01-D17 from TASK-20261130-SCREENER",
+  "repo_baselines": {
+    "ai-finance-front": "94a73de384f30b93b957897c911dba6b384d1777",
+    "ai-finance-backend": "94ee26a01ee2130a03865a1f26795cf7d4da7d81",
+    "mcp-server-finance-data": "561d4b6df5941e704e6565467d5877f3dc79e17a",
+    "ai-finance-assistant": "1c375797cd47a6ebca14bf4d26143826f1fa5cf6",
+    "ai-financial-investment-assistant": "4b090b8c80b7af18b5677d5ab110bc3bf36c6791",
+    "ai-software-workbench": "b6421ebc5b5d4130031e05672d7f293fbc81521e"
+  }
+}
