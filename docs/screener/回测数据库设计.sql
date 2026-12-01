@@ -317,7 +317,9 @@ CREATE TABLE backtest_trade (
         OR
         (status <> 'CLOSED' AND remaining_quantity > 0 AND closed_at IS NULL)
     ),
-    CONSTRAINT ck_bt_trade_holding CHECK (holding_sessions >= 0)
+    CONSTRAINT ck_bt_trade_holding CHECK (holding_sessions >= 0),
+    CONSTRAINT ck_bt_trade_risk CHECK (initial_risk_amount IS NULL OR initial_risk_amount >= 0),
+    CONSTRAINT ck_bt_trade_entry_price CHECK (avg_entry_price IS NULL OR avg_entry_price > 0)
 );
 CREATE INDEX ix_bt_trade_run_status ON backtest_trade(run_id, status);
 CREATE INDEX ix_bt_trade_symbol_open ON backtest_trade(run_symbol_id, first_entry_at);
@@ -437,7 +439,12 @@ CREATE TABLE backtest_stop_history (
     CONSTRAINT ck_bt_stop_status CHECK (status IN (
         'PROPOSED', 'ACTIVE', 'TRIGGERED', 'SUPERSEDED', 'REJECTED'
     )),
-    CONSTRAINT ck_bt_stop_price CHECK (new_stop_price > 0)
+    CONSTRAINT ck_bt_stop_price CHECK (new_stop_price > 0),
+    CONSTRAINT ck_bt_stop_never_down CHECK (
+        stop_kind NOT IN ('TRAILING', 'BREAKEVEN')
+        OR previous_stop_price IS NULL
+        OR new_stop_price >= previous_stop_price
+    )
 );
 CREATE INDEX ix_bt_stop_trade_effective ON backtest_stop_history(trade_id, effective_date);
 
@@ -470,6 +477,7 @@ CREATE TABLE backtest_equity_snapshot (
     CONSTRAINT ck_bt_equity_counts CHECK (
         open_position_count >= 0 AND stale_valuation_count >= 0 AND missing_symbol_count >= 0
     ),
+    CONSTRAINT ck_bt_equity_balance CHECK (total_equity = cash_balance + market_value),
     CONSTRAINT ck_bt_equity_exposure CHECK (
         exposure_ratio IS NULL OR exposure_ratio BETWEEN 0 AND 1
     ),
@@ -566,6 +574,9 @@ CREATE TABLE backtest_experiment_variant (
         REFERENCES backtest_run(id, workspace_id) ON DELETE RESTRICT
 );
 CREATE INDEX ix_bt_variant_experiment ON backtest_experiment_variant(experiment_id, is_baseline);
+CREATE UNIQUE INDEX uq_bt_variant_one_baseline
+    ON backtest_experiment_variant(experiment_id)
+    WHERE is_baseline = TRUE;
 
 CREATE TABLE backtest_parameter_suggestion (
     id VARCHAR(36) PRIMARY KEY,
