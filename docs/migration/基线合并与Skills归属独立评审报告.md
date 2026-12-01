@@ -55,3 +55,125 @@
 - [ ] **门禁 4（主线 A 单一真源）**：已移除基线残缺 `specs` gitlink，完成 `docs/screener/` 与 `specs/` 去重落盘，且全仓无 `ai-finance-frontend` 及废弃 `ngrok` 残留。
 - [ ] **门禁 5（Skills 分层与校验）**：已完成通用研发 Skills 退役、通用金融策略/缺失子域并入 `ai-software-workbench/verticals/finance/`，且统一校验脚本对工作台与项目配置全部通过。
 - [ ] **门禁 6（旧仓退役公告）**：已在 `ai-finance-assistant`、`ai-invest-assistant`、`mcp-finance-data` 首页 `README.md` 标注迁移目标地址并设为 GitHub Read-Only Archive。
+
+
+---
+
+## 7. GPT 交叉评审补充（2026-12-01）
+
+> 本节是对 Gemini 提供的迁移方案和原评审报告进行的第二视角交叉评审，不覆盖或改写原始评审记录。  
+> 评审范围：迁移拓扑、当前 main、Specs gitlink、Skills 归属、MCP 数据库迁移、回测任务门禁、用户既定执行约束。  
+> 结论：**CONDITIONAL PASS（仅认可目标架构方向）；NO-GO（不批准直接执行全量迁移）。**
+
+### 7.1 本次核验基线
+
+本次核验的五个目标仓库：
+
+| 仓库 | 当前 main SHA |
+|---|---|
+| ai-software-workbench | 3a437d24ce96543a765c4d585e2eb6775dd6430e |
+| ai-financial-investment-assistant | bc47cd481302ed9dfee01b9da496095bcef58554 |
+| ai-finance-front | 9a27153a384d983e417beffc4c30ce5242d8fd54 |
+| ai-finance-backend | b8783966264d65d1d71a1d31da52e2b5a3ddb18d |
+| mcp-server-finance-data | 6e97439ce0fbe0ff075c15c8463ada5ce88352df |
+
+三个迁移来源仓库：
+
+| 仓库 | 当前 main SHA | 当前是否归档 |
+|---|---|---|
+| ai-finance-assistant | de39ae1fbc876364ea36faa974eb7d49b279324a | 否 |
+| ai-invest-assistant | 1e4c6c55d58a57f8d19bf45e5cd1fea42e1fa633 | 否 |
+| mcp-finance-data | 46256211cf080c665571bb37b54d1bf96b91fb89 | 否 |
+
+原评审报告记录的 ai-financial-investment-assistant HEAD dab3edfa 已不是当前 main HEAD。当前 main 为 bc47cd48；两者之间有 6 个提交，包含迁移方案、迁移评审和任务接力记录变化。冻结任务基线与当前仓库 HEAD 必须分别记录，不得混用。
+
+### 7.2 GPT Findings
+
+#### G-01｜P0：原六仓矩阵不等于五仓目标架构
+
+证据：原方案“六仓现状与角色定位矩阵”未列出 ai-finance-front、ai-finance-backend，但当前任务 state 和五仓基线均将两者列为独立核心仓库。
+
+影响：迁移目标可能遗漏 Front/Backend 的独立职责、API 契约和部署配置，造成“总控仓吸收业务代码”或职责不清。
+
+裁定：目标拓扑明确为五个活跃仓库；另将 ai-finance-assistant、ai-invest-assistant、mcp-finance-data 列为三个迁移来源仓库。Front、Backend 不合并。
+
+#### G-02｜P0：MCP Alembic 迁移不能直接放行
+
+证据：当前 migrations/versions 只有 0001；0001 调用 init_schema；0001 downgrade 不可用；migrate.py 对非空数据库要求备份。当前 main 相比 93b6d6d 只有后续文档/协作文件变化，未看到新增 0002 migration。
+
+影响：已经登记 0001 的数据库不会重跑 0001，模型增量可能未应用；不同历史数据库状态可能得到不同结果。
+
+裁定：按空库、无版本历史库、已登记 0001 的数据库三类分别设计和验证；显式补齐 0002；执行真实恢复演练。生产迁移暂不放行。
+
+#### G-03｜P0：切流方案缺少可验证回退闭环
+
+证据：原方案提出备份、迁移、改配置、切换 launchd，但没有完整定义影子验证、只读切换、观察窗口、旧服务保留、Token 回退、数据库回退和触发条件。
+
+影响：即使 /readyz 返回 200，也不能证明业务数据、工具语义和调用方兼容；失败时可能无法快速恢复。
+
+裁定：新增工具兼容矩阵、影子请求、分阶段切换、旧服务保留和回退演练门禁。
+
+#### G-04｜P1：Specs gitlink 断链判断正确，但迁移必须有逐文件证据
+
+证据：specs gitlink 指向 1c375797；ai-finance-assistant 当前 main de39ae1f，比较结果 ahead_by=9；主项目根目录没有 .gitmodules。
+
+裁定：实体迁移后移除 gitlink；每个文件记录源/目标 SHA、路径和链接检查结果。历史 task state 中的旧仓库地址与 SHA 保留，不得回写历史证据。
+
+#### G-05｜P1：回测任务状态与原迁移方案描述不一致
+
+证据：当前 ACTIVE_TASK 指向 TASK-20261201-BACKTEST-TRADING-DESIGN；state 为 WAITING_INPUT、gate blocked、review REVISE、独立性门禁 BLOCKED_AUTHOR_RUNTIME_MODEL_ID_UNVERIFIED；F01–F12 尚未关闭。
+
+裁定：原文 WAITING_APPROVAL 更正为真实状态。回测文档可以作为待审设计资产迁移，但不得标为已批准实施基线；不得借本迁移任务修改回测 DDL、ORM、数据库或业务源码。
+
+#### G-06｜P1：D01–D17 与五组 10/10 评分必须分层表述
+
+证据：当前演进基线明确 D01–D17 是人工冻结业务裁定；五组硬指标同日全部通过才满足 10/10 技术准入；十四个核心主题限定证券池。
+
+裁定：不得写成“D01–D17 五组评分规则”。必须分别描述 14 个核心主题、17 项业务裁定、5 组硬指标和 10/10 准入。
+
+#### G-07｜P1：Skills 迁移需要完整映射，不能只证明数量覆盖
+
+证据：ai-invest-assistant 有 16 个 Skills、3 份 YAML 策略和 6 份模板；工作台当前有 18 个通用研发 Skills、12 个金融垂直 Skills。旧 dual-engine 的文件总线语义不等同于单个 ai-rd-workflow 文件。
+
+裁定：明确 16 个金融 Skills 的去向、8 个旧研发 Skills 的行为映射、YAML Schema、模板归属和路由回归；finance-backtest-review 作为项目级扩展处理，除非另行批准上移工作台。
+
+#### G-08｜P1：工作台接力安全问题关闭前不能退役旧流程
+
+证据：当前回测任务独立 Review r1.md 的 F09 指出 build_handoff.py 可能覆盖其他活动任务或同 task_id 历史产物；F10 指出 tracked/untracked Diff 缺少内容级敏感信息扫描。
+
+裁定：F09/F10 修复并通过本地负向测试之前，不得将工作台接力脚本设为唯一入口，不得清理旧流程的最后一条可恢复路径。
+
+#### G-09｜P1：分支、CI/CD 和仓库归档必须服从用户授权
+
+证据：用户既定项目约束为只在 main 工作、不新建分支、不执行 CI/CD；三个迁移来源仓当前均未归档。
+
+裁定：文档迁移在 main 串行提交；本轮不执行 CI/CD；旧仓归档必须在所有消费者、Issues、PR、发布物和迁移资产核验完成后，再由用户明确批准。GitHub Archive 会使仓库内容和协作对象只读，不能作为普通清理步骤。
+
+#### G-10｜P1：模块地图与插件/工作台 Skills 归属需要同步
+
+证据：当前 module-map.md 仍以 ai-finance-frontend 作为模块 ID/路径线索；工作台金融 Skills 为 12 个，而插件已有 13 个。
+
+裁定：将新任务默认模块 ID 和路径统一为 ai-finance-front；明确插件的 13 个 Skills = 工作台 12 个金融 Skills + 项目级 finance-backtest-review 扩展，避免来源数量和能力归属不一致。
+
+#### G-11｜P2：Specs 文档去重数量需精确表达
+
+证据：Blob SHA 核验发现 8 份同名文件一致，另有 1 份异名重复（回测与实盘参考基线.md 与 参考基线文件.md）；另有 6 份实质独有文档，README 内容不同。
+
+裁定：迁移时按 9 份重复内容、6 份独有文档、1 份需合并的 README 索引处理，不整目录覆盖。
+
+### 7.3 交叉评审后的最终裁定
+
+1. 保留五个目标活跃仓库、两条业务主线和一个上游工作台的架构方向。
+2. 原迁移方案修订为“五个目标仓库 + 三个迁移来源仓库”，不再遗漏 Front/Backend。
+3. Specs gitlink 迁移方向成立，但实体迁移和路径校验完成前不能移除来源依据。
+4. MCP 迁移仍是 P0 阻断；缺少 0002、数据库状态分类、恢复演练和完整切流回退证据。
+5. Skills 分层方向成立，但须完成 16 个金融 Skills、8 个研发 Skills 的逐项行为映射；工作台 F09/F10 关闭前不得退役旧接力流程。
+6. 当前回测任务仍为 WAITING_INPUT / REVISE / BLOCKED；本交叉评审不替代该任务的正式独立复审，也不解除其门禁。
+7. 只允许按用户约束在 main 串行更新文档；不新建分支、不执行 CI/CD、不修改生产数据库、不切换生产服务、不归档旧仓。
+
+### 7.4 本次未执行与下一步
+
+本次只读取 GitHub 文件、目录树、提交比较和任务状态；没有执行代码测试、构建、数据库连接、数据迁移、生产切流、CI/CD、部署或仓库归档。
+
+**唯一下一步：先确认修订后的五仓目标拓扑和三仓迁移来源边界；随后按 Phase 0 关闭 P0 迁移门禁。**
+
