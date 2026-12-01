@@ -1,0 +1,633 @@
+diff --git a/docs/screener/README.md b/docs/screener/README.md
+index 4901b04..f6a3f65 100644
+--- a/docs/screener/README.md
++++ b/docs/screener/README.md
+@@ -4,6 +4,9 @@
+ 
+ ## 选股与策略基线
+ - [当前演进基线与人工裁定](./当前演进基线与人工裁定.md)
++- [独立设计审查](./独立设计审查.md)
++- [工程设计修订](./工程设计修订.md)
++- [工程设计独立复审](./工程设计独立复审.md)
+ - [四仓基线审计与差异](./01-四仓基线审计与差异.md)
+ - [产品需求与功能清单](./02-选股模块产品需求与功能清单.md)
+ - [策略规则与证据契约](./03-策略规则与数据证据契约.md)
+diff --git "a/docs/screener/\345\267\245\347\250\213\350\256\276\350\256\241\344\277\256\350\256\242.md" "b/docs/screener/\345\267\245\347\250\213\350\256\276\350\256\241\344\277\256\350\256\242.md"
+new file mode 100644
+index 0000000..97f3ba5
+--- /dev/null
++++ "b/docs/screener/\345\267\245\347\250\213\350\256\276\350\256\241\344\277\256\350\256\242.md"
+@@ -0,0 +1,561 @@
++# 十五五核心板块候选池工作台 · 工程设计修订（第二轮复审回应版）
++
++任务：`TASK-20261130-SCREENER`　｜　修订时间：2026-12-01（北京时间，UTC+08:00）　｜　阶段：`HYBRID` 工程设计修订（仅修订工程设计，不修改四仓业务代码、不新增候选池业务表、不执行 DDL/迁移、不新建分支、不执行测试/构建/CI/CD/生产操作）
++
++- **本轮实际执行客户端与作者模型核验记录**：
++  - 客户端：`Antigravity`（桌面端）
++  - 供应商：`Google`
++  - 工作台逻辑模型角色（Profile）：`Carbon`
++  - 客户端界面核验模型标识（`runtime_model_id`）：`Gemini 4 Carbon`（由当前会话客户端模型选择事件于 `2026-12-01T19:59:24+08:00` 核验；更底层内部部署端点字符串客户端未单独暴露）
++  - 思考档位（`thinking`）：`High`（客户端界面已核验）
++  - 历史作者记录：需求与首轮材料含 `ChatGPT/Sol`（精确运行模型 ID 未核验）；上一版修订初稿署名 `Gemini`（精确运行模型 ID 未核验）；本轮修订稿由 `Antigravity / Gemini 4 Carbon (High)` 编写。
++  - **独立复审排除要求**：下一棒独立设计复审须交由**未参与需求/设计/本轮及前序修订稿编写的独立 GPT 模型**执行，并在复审时核验其真实 `runtime_model_id`。
++
++---
++
++## 一、修订范围、六仓核验基线与独立复审逐项回应索引
++
++本版以用户冻结的业务裁定 **D01–D17**（见 `handoffs/TASK-20261130-SCREENER/decisions/人工门禁.md` 与 `docs/screener/当前演进基线与人工裁定.md`）为唯一业务基线，严格遵循 `design-detail` 工程落地深度要求，逐项回应 `handoffs/TASK-20261130-SCREENER/reviews/工程设计独立复审.md` 的全部阻断项、重大项、次要项与文字枚举项。
++
++### 1.1 本轮实际核验的六仓 `main` 基线（CONFIRMED · 2026-12-01）
++
++仅以各仓 `main` 已跟踪提交树内的真实文件作为现有能力证据；本地未跟踪文件仅用于核查 F01 缺口归属，绝不视为已实现基线。
++
++| 仓库角色 | 仓库真实 URL | 分支 | 本轮核验完整 40 位 `HEAD` SHA | 工作区状态 | 本轮核验重点 |
++|---|---|---|---|---|---|
++| `primary`（编排与设计） | `https://github.com/lksharing0208/ai-financial-investment-assistant` | `main` | `ac7c8ec12b62de1a0738f31d3d8d1632dce0e3fe` | `dirty`（仅设计/接力文档） | `decisions/人工门禁.md`、`reviews/工程设计独立复审.md`、`当前演进基线与人工裁定.md`、项目 Adapter |
++| `mcp`（行情与策略数据） | `https://github.com/lksharing0208/mcp-server-finance-data` | `main` | `6e97439ce0fbe0ff075c15c8463ada5ce88352df` | `dirty`（含未跟踪 F01 待审文件，未动） | `models.py`、`repository.py`、`001_init.sql`、`009_strategy_score.sql`、`0001_adopt_finance_schema.py`、`strategy_daily.py`、`strategy_engine.py`、`screening_rules.py`、`universe.py`、`market_tools.py`、`settings.py` |
++| `backend`（账户/预检/代理） | `https://github.com/lksharing0208/ai-finance-backend` | `main` | `b8783966264d65d1d71a1d31da52e2b5a3ddb18d` | `clean` | `trend_pullback.py`、`strategy_operations.py`、`mcp_proxy.py`、`models/{account,position,strategy_operation,screener}.py` |
++| `front`（选股与复核界面） | `https://github.com/lksharing0208/ai-finance-front` | `main` | `9a27153a384d983e417beffc4c30ce5242d8fd54` | `clean` | `IndicatorScreenerView.vue`、`ScreenerCandidateDetail.vue`、`PullbackCandidatePool.vue`、`DashboardView.vue`、`SuggestionsView.vue` |
++| `specs`（产品规格） | `https://github.com/lksharing0208/ai-finance-assistant` | `main` | `de39ae1fbc876364ea36faa974eb7d49b279324a` | `clean` | `docs/十五五核心板块候选池工作台/` 全部候选事件、状态机、UI 与接口规格 |
++| `workbench`（协同接力协议） | `https://github.com/lksharing0208/ai-software-workbench` | `main` | `3a437d24ce96543a765c4d585e2eb6775dd6430e` | `dirty`（仅 `.idea/`） | 网页端与客户端协同接力规范、实操手册、`handoff-state.schema.json` |
++
++> **范围说明**：`specs` 目录近期新增的 `backtest_*` 专用表族仅属于独立回测任务（`TASK-20261201-BACKTEST-TRADING-DESIGN`）；候选事件日常发布链路继续严格受 **D16（复用现有数据表，不新增候选事件业务表）** 约束。
++
++### 1.2 独立复审发现逐项回应总表
++
++| 复审项 | 复审级别 | 上一版核心缺陷 | 本轮设计修正要点 | 对应章节 |
++|---|---|---|---|---|
++| **F04 受控修订与批次发布** | **P0 阻断设计** | 逐股原地将旧 `PUBLISHED` 行改为 `STAGING` 致旧批次缺行；崩溃清理误删在线行；`NO-OP` 保留旧批号与旧批 `SUPERSEDED` 冲突；全量相同重跑多发批次；未排除待裁漂移；漏掉直接查计划读者与跨日级联对账 | **彻底取消对 `strategy_score_daily` / `stock_trade_plan_daily` 的预提交逐股改写**：改以 `sync_job_run.summary` 作独立草稿载体准备全量差异，在**单一最终事务 `Tx-Publish`** 内持锁复核 `revision_seq`、写 `data_quality_log` 前像、切换在线评分行与 `TradePlanRow`、更新 `publish_manifest` 并切换批次状态；全量相同重跑记 `IDEMPOTENT_NOOP` 返回原 `run_id`；未授权漂移或待裁冲突记 `BLOCKED_DRIFT` 绝不发布；早日补写/终态变更强制按 `[d_0..d_max]` 全链路对账整体切换；旧无 ID 行同键冲突显式拒写 | **第二章（专章时序证明）**、第四章 F04 |
++| **F04 P2 审计列宽兼容** | P2 | `data_quality_log.issue_type` 为 `VARCHAR(24)`，拟写码长 25/26 超限 | 全部审计码收敛至 `≤22` 字符（如 `SNAP_REV_ARCHIVE` 16、`RULE_HASH_COLLISION` 19），完整枚举放入 `detail.issue_subtype`；证明审计成功与失败双分支均零原证据丢失 | 第二章 2.6 |
++| **F01 干净主分支前置** | P0 实施前置 | 未区分直接导入失败与未跟踪供数作业；未覆盖规则多级回退；未区分新库 `create_all` 与已在 `0001` 存量库缺增量迁移（及 `001_init.sql` 与 `models.py` 列宽差异） | 拆分四类缺口与可回退入口，明确各正式入口需核验实际规则来源、哈希、批准态、`null` 保留与缺失阻断；区分新库与存量 `0001` 升级路径（含 `strategy_rule_version.version` 16 vs 64 列宽核对）；维持 P-08a 硬前置门禁 | 第四章 F01 |
++| **F02 主题与证券历史资格** | P1 | 仅按 `effective_from <= as_of` 取最新 `created_at` 会命中次日回溯补录版；跨版本回退与 `matched_at IS NULL` 未封死；证券历史 ST/退市无法由今日名称重建 | 强制 `effective_from <= as_of` **且** `visible_at <= cutoff_ts` 双时点门禁 + `publish_complete=true` + 同截止冲突阻断；逐 14 主题核对数量与摘要，同版绑定 ETF；证券历史资格缺时点证据标 `ELIGIBILITY_UNKNOWN`（继续跟踪旧事件、阻断新发现与新开仓，严格区分“未知”与“已证实退池/ST”） | 第四章 F02 |
++| **F03 漏跑日补跑与发现** | P1 | 仅对已知活动事件补 `(last_date, target]`，漏跑日首次突破标的永久漏掉，空活动集无起点；`state`/`current_state` 不统一 | 改为从策略最后连续已发布市场日 $d_{\text{last}}$ 出发，对缺失市场日序列 $[d_1..d_k]$ **逐日依次执行「路径 A 恢复跟踪 → 路径 B 当日 PIT 发现（或显式阻断）→ 当日独立原子发布」**；重复活动异常股并入 `OccupiedCodes(d)` 抑制新建；统一 `current_state` | 第四章 F03 |
++| **F06 待裁与迟报状态机** | P1 | P-08e 未裁却默认签发 `RESTART`；支撑未知误归 `next_session_not_triggered`；止跌次日已落迟报行后无法仅靠缺失日搜索重放；缺同日优先级与终局凭证定义 | **收回 P-08e 默认放行条款**：仅在 `close > chase_cap` 分支挂起为 `PENDING_RULE_CONFIRMATION(P-08e)`（既不发争议 `RESTART`/计划，也不判实测失败）；支撑未知同理挂起；按 `sync_failed_item` 迟报解决事件定位原评估日触发 `[d_0..d_max]` 级联重放，绝不在更晚交易日补发触发；明确终局凭证契约与同日优先级（已确认 `INVALID` 最高） | 第四章 F06 |
++| **F07 双时点计划与预检** | P1 | MCP `get_order_preflight` 动态重算、允许覆盖、主题无日期；未覆盖撤销计划残留与确认日-信号日间除权尺度统一 | 新增 MCP 只读权威取证契约：在同一 `REPEATABLE READ` 会话内同时校验①信号日已发布事件与未撤销 `OFFICIAL` 计划、②执行日 `next_open_date` 唯一下一市场日与执行日当天 PIT 主题在池/证券资格/市场门禁；Backend 在预检和提交双阶段复核；确认日与信号日间除权须凭双源一致复权因子精确折算，无法核实直接阻断 | 第四章 F07 |
++| **F08 关注隔离与分页范围** | P1 | P-08c 未定却放行 `watchlist_only=true` 并误标 `WORKSPACE_SHARED`（实际 `WatchlistItemRow` 无 `workspace_id`）；空包含集易被忽略过滤 | **收回 P-08c 默认放行条款**：P-08c 未获批及未实现真实范围证明前，请求 `watchlist_only=true` 直接返回 `409 WATCHLIST_FILTER_UNAVAILABLE`，界面禁用该开关，其余筛选正常可用；空包含集 `[]` 强制返 0 行；列表、统计、详情同验 `(workspace_id, account_id)` 与 `snapshot_id`，旧快照失效整体返 `409` | 第四章 F08 |
++| **F05 冻结证据可找回性** | P2 | 未说明行情/基准修订与同名规则覆盖后如何复现原所见；规则摘要与动态主题边界需澄清 | 行情/指数改写前在 `data_quality_log` 记 `BAR_REV_ARCHIVE`，`frozen_breakout` 固化输入切片哈希与实测值；规则按 `≤16` 字符内容寻址键不可变注册，`origin_effective_rule_hash` 仅含策略+共享筛选哈希（排除动态主题版本）；补充两个完整复现实例 | 第四章 F05 |
++| **F09 跨页契约与复用入口** | P2 | 前端详情缓存仅按事件 ID；参数目录入口、历史归档跨批取法、`ARCHIVE` 与 `include_archived` 优先级未定；`PullbackCandidatePool` / `DashboardView` / `SuggestionsView` 仍按股票键与三日兜底录入 | 缓存键升级为 `(snapshot_id, as_of, account_id, candidate_event_id)`；明确 `PARAMETERS` 读取契约与跨批归档截止快照集语义；定义 `view` 与 `include_archived` 严格优先级；补齐 `PullbackCandidatePool`、`DashboardView` 只读化及 `SuggestionsView` 按 `(event_id, plan_id)` 核验失配回退只读契约 | 第四章 F09 |
++| **P3 主题覆盖状态枚举** | P3 | 称“四态”却将 `SNAPSHOT_UNAVAILABLE / PIT_GAP` 并格 | 拆分为二态门禁 `theme_gate_state (READY | BLOCKED)` + **五值明确枚举 `theme_coverage_code`**，精确区分系统不可用、历史无时点覆盖、目录不全、空成员与正常零突破 | 第四章 F02 |
++| **F10 平台整理 & D17** | 通过 / 门禁关闭 | 设计层面已认可，运行未验证 | 保持平台三态独立参考（P-07 研究口径）与 D17 两项前置验证门禁关闭 | 第四章 F10、第六章 |
++
++---
++
++## 二、F04 核心证明专章：复用既有表的草稿隔离与单事务原子切换读写时序
++
++本章直接回应复审 P0 阻断项：在 **D16 不新增候选池业务数据表** 的硬约束下，彻底消除“发布前原地改写在线行导致旧批次缺行、崩溃清理误删在线行、`NO-OP` 行在旧批次 `SUPERSEDED` 后失联、全量相同重跑重复发批、待裁漂移冒充新结果、以及 `stock_trade_plan_daily` 残留已撤销计划”的全部缺陷。
++
++### 2.1 既有表职责与状态字段精化契约（零新增表、零列宽越界）
++
++| 既有表（`models.py`） | 物理主键（保持不变） | 本方案角色与关键字段不变量 |
++|---|---|---|
++| `sync_job_run` (`SyncJobRunRow`) | `run_id VARCHAR(64)` | **唯一批次可见性权威源与独立草稿载体**。<br>• `status VARCHAR(24)` 精确枚举（均 ≤16 字符）：`RUNNING`（计算中）、`STAGED`（草稿已封存待切）、`PUBLISHED`（当前某交易日唯一在线生效批次）、`SUPERSEDED`（已被新受控修订批次整体替代）、`IDEMPOTENT_NOOP`（全量同内容重跑，复用原 `PUBLISHED` 批次）、`BLOCKED_DRIFT`（发现未授权漂移/待裁冲突，拒写在线表）、`LOCK_CONFLICT`（未获作业锁退出）、`FAILED`（异常中止）。<br>• `summary JSONB`：提交前承载 `staged_delta`（待写/待替/待撤评分行与计划行草稿，绝不提前污染在线表）；提交时固化 `publish_manifest`（逐项定位该批次全部在线成员）。 |
++| `strategy_score_daily` (`StrategyScoreRow`) | `(stock_code, trade_date, strategy_id, rule_version)` | **仅存已提交在线事件快照与历史已撤销留档行，永不写入 `STAGING` 半成品！**<br>• `evidence->>'publish_state'` 仅允许二值：`'PUBLISHED'`（当前有效在线行）或 `'REVOKED'`（经授权受控修订撤销但永久留档行，不再进入在线结果集）。<br>• `evidence->>'origin_publish_batch_id'`：首次发布该行的 `run_id`（`NO-OP` 时保持不变）。<br>• `evidence->>'latest_publish_batch_id'`：最近一次变更该行的 `run_id`（首次等于 `origin_publish_batch_id`，仅在发生实质替换/撤销时更新）。<br>• `evidence->>'revision_seq'`：整数，首次为 `1`，每次实质受控修订 `+1`。 |
++| `stock_trade_plan_daily` (`TradePlanRow`) | `plan_id VARCHAR(64)` | **仅存正式交易计划（`OFFICIAL`）及其已替代/已撤销历史留档，永不预写草稿计划！**<br>• `plan_id = SHA256(candidate_event_id + "|" + trade_date + "|rev|" + str(revision_seq))[:32]`（32 字符 ≤64），`plan_seq = revision_seq`。<br>• `market_state VARCHAR(16)`：在线有效计划为 `'BREAKOUT'`（≤16）；被新修订计划替代时置为 `'SUPERSEDED'`（10 字符）；计划随修订被取消（如转阻断/到期）时置为 `'REVOKED'`（7 字符）。<br>• `recalc_reason VARCHAR(64)`：在线为 `'PUBLISHED:' \|\| run_id[:48]`；替代为 `'SUPERSEDED_BY:' \|\| new_plan_id`（46 字符）；撤销为 `'REVOKED_IN:' \|\| run_id[:50]`。<br>• `allocation JSONB`：记录 `{"plan_publish_state": "PUBLISHED" \| "SUPERSEDED" \| "REVOKED", "candidate_event_id": ..., "publish_batch_id": ..., "origin_rule_hash": ..., "plan_valid_trade_date": ...}`。 |
++| `data_quality_log` (`QualityLogRow`) | `id BIGSERIAL` | **不可变追加前像归档与漂移/冲突审计表**。<br>• `issue_type VARCHAR(24)` 严格使用 ≤22 字符稳定短码（详见 2.6 节），`detail JSONB` 保存完整前像（含评分行与关联 `TradePlanRow` 完整 JSON）或漂移比对详情。 |
++
++### 2.2 连接与锁拓扑（明确持有者、生命周期与回滚隔离）
++
++单次作业进程显式分离三条数据库连接职责，杜绝锁误放与审计随业务回滚丢失：
++
++1. **`Conn-Lock`（专用会话锁连接，独立于业务事务池）**：
++   - 作业启动时建立独立长连接，执行 `SELECT pg_try_advisory_lock(hashtextextended('strategy_daily:' || :strategy_id, 0))`。
++   - **持有与释放**：在整个评估、草稿准备与 `Tx-Publish` 期间由 `Conn-Lock` 独占持有，不受业务事务或审计事务 `COMMIT / ROLLBACK` 影响；仅在作业主流程 `finally` 块显式执行 `pg_advisory_unlock` 并关闭连接。若进程崩溃（`SIGKILL` / 断电 / 容器退出），PostgreSQL 后端会话断开时内核自动立即释放该咨询锁，无死锁残留。
++2. **`Conn-Audit`（独立短事务审计连接）**：
++   - 专用于写入 `sync_job_run` 生命周期状态（`RUNNING / STAGED / IDEMPOTENT_NOOP / BLOCKED_DRIFT / FAILED`）及被拒写时的 `data_quality_log`（如 `SNAP_DRIFT_PENDING`、`ACTIVE_EVENT_CONFLICT`、`LEGACY_PK_COLLISION`）。独立 `COMMIT`，绝不被业务回滚吞没。
++3. **`Conn-Publish`（最终单事务原子发布连接 `Tx-Publish`）**：
++   - 仅当整批（或跨日级联全区间）评估完成、零未授权漂移、零待裁阻断冲突时开启**唯一一次写库事务 `Tx-Publish`**。
++   - 在 `Tx-Publish` 内按 `ORDER BY strategy_id ASC, stock_code ASC, trade_date ASC` 固定字典序获取事务级锁 `SELECT pg_advisory_xact_lock(hashtextextended('candidate_event:' || :strategy_id || ':' || :stock_code, 0))`（严格固定加锁顺序，从数学上消除交叉死锁），完成版本复核、前像归档、在线行与计划切换、批次状态翻转后一次性 `COMMIT`。
++4. **`Conn-Read`（所有在线读接口与恢复流式读连接）**：
++   - 所有 MCP 读入口（列表+统计、详情、预检、历史恢复、计划查询）必须在**同一个 `REPEATABLE READ READ ONLY` 数据库事务**内完成批次状态读取与行读取，利用 PostgreSQL MVCC 快照消除跨语句微秒级撕裂。
++
++### 2.3 `publish_manifest` 逐项定位契约与在线读谓词
++
++每个 `status = 'PUBLISHED'` 的 `sync_job_run(run_id = S, trade_date = D)` 在 `summary.publish_manifest` 中写入完整清单：
++
++```json
++{
++  "snapshot_id": "scr-20261130-bbbb",
++  "strategy_id": "trend_pullback_restart",
++  "trade_date": "2026-11-30",
++  "supersedes_run_id": "scr-20261130-aaaa",
++  "manifest_digest": "<SHA256 of canonical active_entries>",
++  "universe_denominator": 612,
++  "theme_snapshot_ver": "th-261130-01",
++  "counts": {
++    "active_online_rows": 2,
++    "created": 0,
++    "retained_noop": 1,
++    "replaced": 1,
++    "revoked": 0
++  },
++  "entries": [
++    {
++      "candidate_event_id": "E_A",
++      "stock_code": "000001.SZ",
++      "trade_date": "2026-11-30",
++      "rule_version": "tf-a1b2c3d4e5f6",
++      "action": "REPLACED",
++      "revision_seq": 2,
++      "day_snapshot_digest": "h_A2",
++      "origin_publish_batch_id": "scr-20261130-aaaa",
++      "latest_publish_batch_id": "scr-20261130-bbbb",
++      "plan_status": "BLOCKED_FUNDAMENTAL",
++      "plan_id": null,
++      "revoked_plan_id": "P_A1",
++      "archived_audit_log_id": 9001
++    },
++    {
++      "candidate_event_id": "E_B",
++      "stock_code": "300750.SZ",
++      "trade_date": "2026-11-30",
++      "rule_version": "tf-a1b2c3d4e5f6",
++      "action": "RETAINED_NOOP",
++      "revision_seq": 1,
++      "day_snapshot_digest": "h_B1",
++      "origin_publish_batch_id": "scr-20261130-aaaa",
++      "latest_publish_batch_id": "scr-20261130-aaaa",
++      "plan_status": "OFFICIAL",
++      "plan_id": "P_B1",
++      "revoked_plan_id": null,
++      "archived_audit_log_id": null
++    }
++  ]
++}
++```
++
++**关键读规则（彻底解决 `NO-OP` 与 `SUPERSEDED` 冲突）**：
++1. **解析目标快照**：
++   - 未传 `snapshot_id`：查 `sync_job_run` 中 `job_name = :job AND trade_date = :D AND status = 'PUBLISHED'` 的唯一在线批次 `S_cur`。
++   - 显式传入 `snapshot_id = S_req`：在同一 `REPEATABLE READ` 事务首句查 `sync_job_run(run_id = S_req)`。若 `S_req.status != 'PUBLISHED'`（例如已被置为 `'SUPERSEDED'`），**立即整批返回 HTTP `409 SNAPSHOT_SUPERSEDED`**（携带 `latest_snapshot_id = S_cur.run_id`），绝不返回残缺行！
++2. **读取在线评分行**：
++   - 查 `strategy_score_daily` 条件为 `strategy_id = :sid AND trade_date = :D AND (evidence->>'candidate_event_id') IS NOT NULL AND (evidence->>'publish_state') = 'PUBLISHED'`（**注意：不按 `evidence->>'publish_batch_id' = S_cur.run_id` 过滤！** 因此 `B` 行保留 `origin_publish_batch_id = 甲` 且 `publish_state = 'PUBLISHED'` 时天然完整命中；被撤销的 `D` 行因 `publish_state = 'REVOKED'` 天然排除），并与 `S_cur.publish_manifest` 对账行数及 `(candidate_event_id, revision_seq)`（若出现极端库表不一致，fail-closed 返 `503 MANIFEST_INTEGRITY_ERROR`）。
++3. **读取正式交易计划（覆盖全部直接查计划入口）**：
++   - 对 `repository.py:1042-1101` 的 `query_latest_plan(strategy=True)`、`query_latest_strategy_plan`、`query_strategy_plan_for_rule`、`query_plans_for_date` 及新增 `query_published_event_plan(plan_id, candidate_event_id)` **统一增加过滤谓词**：
++     ```sql
++     COALESCE(stock_trade_plan_daily.allocation->>'plan_publish_state', 'PUBLISHED') = 'PUBLISHED'
++     AND stock_trade_plan_daily.market_state NOT IN ('REVOKED', 'SUPERSEDED')
++     ```
++   - 旧无 `allocation.plan_publish_state` 的历史行经 `COALESCE` 平滑兼容；任何被替代（`SUPERSEDED`）或被撤销（`REVOKED`）的计划在 `Tx-Publish` 提交瞬间对 `daily_report`、`watchlist`、`stock_dimensions`、`review_daily`、`get_order_preflight` 等所有读者同步失效，且物理行与 `data_quality_log` 前像完整保留。
++
++### 2.4 逐步读写时序证明（覆盖提交前、崩溃、重试、同内容重跑、未授权拒写与受控修订成功）
++
++**初始基线状态（`T0`）**：
++交易日 `D = 2026-11-30` 已发布批次 **甲**（`run_id = M1`，`status = 'PUBLISHED'`）。
++- `strategy_score_daily` 含两行在线记录：
++  - `A(v1)`：`candidate_event_id = E_A, revision_seq = 1, publish_state = 'PUBLISHED', digest = h_A1, plan_id = P_A1`；
++  - `B(v1)`：`candidate_event_id = E_B, revision_seq = 1, publish_state = 'PUBLISHED', digest = h_B1, plan_id = P_B1`。
++- `stock_trade_plan_daily` 含两行有效计划：`P_A1 (PUBLISHED)`、`P_B1 (PUBLISHED)`。
++
++现在启动授权受控修订作业 **乙**（`run_id = M2`）：目标将 `A` 修订为 `A(v2)`（`digest = h_A2`，且原计划 `P_A1` 因财务重评未过被**撤销**），`B` 保持不变（`NO-OP`）。
++
++| 时序阶段 | 写者（乙 / 重试乙'）数据库动作 | 列表查询 (`candidates`) | 事件详情 (`event-detail`) | 顶部统计与漏斗 (`stats`) | 次日历史活动恢复 (`iter_active_events`) | 直接计划读取 (`query_*_plan` / 预检) |
++|---|---|---|---|---|---|---|
++| **T1：乙启动并评估中** | `Conn-Lock` 获咨询锁；`Conn-Audit` 插入 `sync_job_run(M2, status='RUNNING')` 并提交；只读计算 `A(v2), B(v1)`，将差异草稿写入 `M2.summary.staged_delta`（置 `M2.status='STAGED'`）。**`strategy_score_daily` 与 `stock_trade_plan_daily` 零写入！** | 定位唯一 `PUBLISHED` 批次 `M1` → 完整返回 **`{A(v1), B(v1)}`**（无论新查还是持 `snapshot_id=M1` 翻页） | 持 `snapshot_id=M1` 读 `E_A` 得 **`A(v1)+P_A1`**，读 `E_B` 得 **`B(v1)+P_B1`** | 完整统计 `M1` 的 `{A(v1), B(v1)}` | 按 `PUBLISHED` 集合读 `D` 日最新行得 `{A(v1), B(v1)}` | 读到 **`P_A1, P_B1`**（零草稿泄露） |
++| **T2a：乙在评估中或 `Tx-Publish` 提交前崩溃** | 进程异常退出 → PostgreSQL 自动回滚未提交 `Tx-Publish` 并释放 `Conn-Lock`；在线表零改动，`M1` 仍为 `'PUBLISHED'`，`M2` 留 `'RUNNING'/'STAGED'`。 | 仍定位 `M1` (`PUBLISHED`) → **完整返回 `{A(v1), B(v1)}`，绝不缺 `A`！** | 读 `E_A` 仍得 **`A(v1)+P_A1`**，读 `E_B` 仍得 **`B(v1)+P_B1`** | 仍精确等于 `M1` 统计 | 仍完整读到 `{A(v1), B(v1)}` | 仍读到 **`P_A1, P_B1`** |
++| **T2b：重试作业乙' (`M3`) 启动清理并重跑（提交前）** | `M3` 获 `Conn-Lock` → 将僵尸 `M2` 更新为 `status='FAILED'`（**无需删除 `strategy_score_daily` 或 `stock_trade_plan_daily` 任何行！**）→ 重新生成 `M3.summary.staged_delta`。 | 切换前始终定位 `M1` (`PUBLISHED`) → **完整返回 `{A(v1), B(v1)}`** | 始终完整返回 **`A(v1)+P_A1`** 与 **`B(v1)+P_B1`** | 始终等于 `M1` 统计 | 始终读到 `{A(v1), B(v1)}` | 始终读到 **`P_A1, P_B1`** |
++| **T3：`Tx-Publish` 单事务原子提交瞬间** | 在 `Conn-Publish` 单一事务内：<br>1) 锁 `A` 并 `SELECT FOR UPDATE` 复核 `A.revision_seq == 1` 且 `digest == h_A1`；<br>2) 向 `data_quality_log` 插入 `SNAP_REV_ARCHIVE`（含 `A(v1)` 与 `P_A1` 完整前像），获 `log_id=9001`；<br>3) 更新 `A` 为 `revision_seq=2, digest=h_A2, latest_publish_batch_id=M3, publish_state='PUBLISHED', plan_id=null`；**`B(v1)` 保持原行零修改（`NO-OP`）**；<br>4) 更新 `P_A1` 为 `market_state='REVOKED', allocation.plan_publish_state='REVOKED'`；<br>5) 更新 `M1.status='SUPERSEDED'`，`M3.status='PUBLISHED'` 并写入含 `E_A(v2), E_B(v1)` 的 `publish_manifest` → **`COMMIT`！** | • 新请求（未传 `snapshot_id`）读 `M3` → **原子返回 `{A(v2), B(v1)}`**（`B` 因 `publish_state='PUBLISHED'` 完整保留！）；<br>• 持旧游标 `snapshot_id=M1` 翻页 → 检出 `M1.status='SUPERSEDED'` → **整体返回 `409 SNAPSHOT_SUPERSEDED`**（零混页） | • 持 `snapshot_id=M3` 读 `E_A` 得 `A(v2)`（计划阻断）、读 `E_B` 得 `B(v1)+P_B1`；<br>• 持旧 `snapshot_id=M1` → **整体返回 `409 SNAPSHOT_SUPERSEDED`** | 读 `M3` 完整统计 `{A(v2), B(v1)}`（`OFFICIAL` 计划数由 2 变为 1） | 读 `D` 日最新 `PUBLISHED` 行得 **`{A(v2), B(v1)}`** | 仅读到 **`P_B1`**；查 `P_A1` 或对 `A` 预检立即拦截（`PLAN_REVOKED`）！ |
++| **分支对照 1：全量相同输入重跑（丙 `M4`）** | 对账发现全集 `{A(v2), B(v1)}` 与 `M3.publish_manifest` 摘要完全一致 → **不开启 `Tx-Publish`**，不改在线行与 `M3`；在 `Conn-Audit` 记 `M4.status='IDEMPOTENT_NOOP', canonical_run_id=M3`，返回 `snapshot_id=M3` | 继续读唯一 `PUBLISHED` 批次 `M3`（不会产生第二个已发布批次，旧游标 `M3` 继续无感翻页） | 命中同一 `M3` | `M3` 不变 | `{A(v2), B(v1)}` 不变 | `P_B1` 不变 |
++| **分支对照 2：无授权重跑遇漂移或含待裁差异（丁 `M5`）** | 检出差异且无 `revision_auth_id`（或存在未裁规则门禁破坏完整性）→ **中止 `Tx-Publish`**；`Conn-Audit` 写 `data_quality_log(SNAP_DRIFT_PENDING)` 并将 `M5` 置为 `BLOCKED_DRIFT`；`M3` 保持 `'PUBLISHED'` | 继续一致读取 `M3` 的 **`{A(v2), B(v1)}`**（待裁批次绝不冒充已发布结果；`meta` 附告警标记） | 继续一致读取 `M3` | `M3` 不变 | `{A(v2), B(v1)}` 不变 | `P_B1` 不变 |
++
++> **MVCC 边界说明**：若某只读请求 `Tx-Read` 在 `T3` 提交前 1ms 已开启 `REPEATABLE READ` 事务，则该次请求内的批次检查、列表、统计与计划查询全部看到一致的 `M1` 快照 `{A(v1), B(v1), P_A1, P_B1}`；`T3` 提交后开启的任何新事务若携带 `snapshot_id=M1` 统一收到 `409 SNAPSHOT_SUPERSEDED`，若不带 `snapshot_id` 统一看到 `M3` 快照 `{A(v2), B(v1), P_B1}`。全过程不存在任何时刻读到“只有 `B` 没有 `A`”或“新评分配旧撤销计划”的中间态。
++
++### 2.5 跨日物理约束、早日补写级联对账与旧无 ID 行冲突处理
++
++1. **同日唯一索引 + 跨日锁内校验协同**：
++   - 数据库部分唯一索引 `uq_strategy_score_one_published_event_per_day` 物理封死同股、同交易日、同策略出现两条 `publish_state = 'PUBLISHED'` 事件行（跨不同 `rule_version` 亦不可绕过）。
++   - 跨日单活动唯一（D01/D02）由 F03 顺序恢复 + `Tx-Publish` 内 `pg_advisory_xact_lock('candidate_event:' || strategy_id || ':' || stock_code)` 持锁复核共同保证：任何写者在落盘 `(stock_code, d)` 前，在锁内检查 `trade_date <= d` 的最新 `PUBLISHED` 事件状态及 `trade_date > d` 是否已有后续已发布记录。
++2. **早日补写或终态变更的全区间级联对账（修正“仅修订突破日才回放”的遗漏）**：
++   - 设当前策略最新已发布市场日为 $d_{\max}$。凡针对早日 $d_0 < d_{\max}$ 补写遗漏事件、重放迟报或修订任意字段（尤其是改变终态、突破位、前峰、止跌确认高点或事件存续期），均可能使同股同策略在 $(d_0, d_{\max}]$ 已发布的后续阶段快照、正式计划乃至后续新建事件失效（例如 $d_0$ 由 `INVALID` 改回 `PULLBACK`，则 $d_0$ 之后原新建的第二事件违反 D01 必须撤销）。
++   - **强制规则**：
++     - 未携带跨日级联修订授权（`revision_auth_id` + `allow_cascade_replay=True`；F06 迟报自动重放须携带系统受控补偿凭证 `compensate_auth` 且仅限原评估日 `PROVISIONAL_DELAY` 行）时，一旦检出 $(d_0, d_{\max}]$ 存在同股同策略已发布行，立即在 `Conn-Audit` 记录 `CASCADE_REPLAY_BLOCK` 并拒绝写入；
++     - 获授权执行时，在锁内从最早受影响日 $d_0$ 起，按市场交易日历逐日重算该 `(stock_code, strategy_id)` 直至 $d_{\max}$ 的完整事件链，逐日归类 `CREATED / RETAINED_NOOP / REPLACED / REVOKED` 及关联 `TradePlanRow` 的 `PUBLISHED / SUPERSEDED / REVOKED`（若某历史已成交人工记录已引用被撤计划，保留后端真实账本不变并在 `data_quality_log` 发 `POST_TRADE_PLAN_DRIFT` 人工复核告警），最终在**同一个 `Tx-Publish` 事务**内同步归档前像、切换 `[d_0..d_max]` 全部受影响行与对应日期的 `sync_job_run` 清单。任一日对账失败则整段回滚。
++3. **旧历史无 `candidate_event_id` 行的同键冲突规则**：
++   - 若待写入物理主键 `(stock_code, trade_date, strategy_id, rule_version)` 在 `strategy_score_daily` 中已存在一行且 `evidence->>'candidate_event_id' IS NULL`：**严禁进入普通受控修订覆盖旧行！** 立即回滚写事务，在 `Conn-Audit` 记录 `LEGACY_PK_COLLISION`（19 字符）并阻断该批次发布，须经单独的历史数据迁移授权归档后方可处理。
++
++### 2.6 `data_quality_log.issue_type VARCHAR(24)` 精确兼容短码表与双分支保真证明
++
++核实 `001_init.sql:92` 与 `models.py:351` 中 `QualityLogRow.issue_type` 均为 `VARCHAR(24)`。本设计全部审计码严格限制在 **≤22 字符**（无需为此改动 `001_init.sql` 历史表列宽），完整语义放入 `detail.issue_subtype`：
++
++| `issue_type` 落库短码 | 字符数 | `detail.issue_subtype` 完整语义 | 写入连接与原证据保真证明 |
++|---|---|---|---|
++| `SNAP_REV_ARCHIVE` | 16 | `SNAPSHOT_REVISION_ARCHIVE` | 在 `Tx-Publish` 内**先于**在线行 `UPDATE` 执行 `INSERT ... RETURNING id`：成功则前像与新行同事务持久化；失败则 `Tx-Publish` 整体回滚，原在线行与原计划比特级未动。 |
++| `SNAP_DRIFT_PENDING` | 18 | `SNAPSHOT_DRIFT_PENDING` | 在线行根本不写；通过独立 `Conn-Audit` 提交漂移提案。即便 `Conn-Audit` 写库失败，原在线已发布行与计划亦零改动，作业以非零错误退出。 |
++| `RULE_HASH_COLLISION` | 19 | `RULE_HASH_PREFIX_COLLISION` | 同上：写前拦截，原在线行不写，`Conn-Audit` 独立落库。 |
++| `LEGACY_PK_COLLISION` | 19 | `LEGACY_ROW_PK_COLLISION` | 同上：拒覆写无 ID 历史行，`Conn-Audit` 独立落库。 |
++| `ACTIVE_EVENT_CONFLICT` | 21 | `CROSS_RULE_ACTIVE_EVENT_CONFLICT` | 同上：事务回滚后由 `Conn-Audit` 独立记录冲突双方事件 ID。 |
++| `DUPLICATE_ACTIVE_EVENT` | 22 | `HISTORICAL_DUPLICATE_ACTIVE_EVENT` | 恢复阶段检出异常重复活动行时由 `Conn-Audit` 落库，冻结该股并加入当日抑制集。 |
++| `CASCADE_REPLAY_BLOCK` | 20 | `UNAPPROVED_CASCADE_REPLAY_BLOCKED` | 早日补写影响后续已发布日且无级联授权时阻断并记录。 |
++| `BAR_REV_ARCHIVE` | 15 | `MARKET_BAR_REVISION_ARCHIVE` | 行情/指数同步覆盖既有 `(code, trade_date)` 异值前，在同一同步事务内先归档旧 K 线。 |
++| `FINALITY_CONFLICT` | 17 | `MARKET_DATA_FINALITY_CONFLICT` | 批次终局标记与单股失败队列冲突时 fail-closed 记录。 |
++| `POST_TRADE_PLAN_DRIFT` | 21 | `POST_TRADE_REFERENCED_PLAN_REVISED` | 受控级联修订涉及已有历史操作引用的计划时告警人工复核（绝不改后端成交账本）。 |
++
++---
++
++## 三、D01–D17 冻结裁定与工程映射总览
++
++（在上一版映射基础上对齐本轮全部修正：D01–D17 业务规则零改动；收回 P-08c 与 P-08e 的未批默认放行条款。）
++
++| 裁定 | 已冻结业务规则 | 核心工程落点（本轮定稿） |
++|---|---|---|
++| D01–D02 | 同股同策略最多一个活动事件（跨规则不绕开）；活动期新高只观察，终结当日不再入池 | 路径 A 跨规则全量恢复 + 异常多活动股并入抑制集 `OccupiedCodes(d)` + `pg_advisory_xact_lock` + 同日 `PUBLISHED` 部分唯一索引 |
++| D03 | 历史事件沿用原冻结规则与主题证据；退池继续跟踪、阻断新增开仓 | `origin_effective_rule_hash` 不可变绑定；信号日与执行日双时点核验主题在池，退池/未知阻断计划与开仓 |
++| D04 | 基本面不影响技术入池；正式计划须有当时可知且通过的基本面证据 | 五层状态解耦；PIT `pub_date/announce_date <= as_of`；基本面失败或未知阻断 `OFFICIAL` 计划 |
++| D05 | 突破前 15–40 根有效日线、振幅 ≤15% 平台仅独立参考，不评分不否决 | `platform_structure` 三态（`CONFIRMED / NOT_CONFIRMED / UNKNOWN`），移除 `PLATFORM` 候选状态 |
++| D06–D10 | 回踩 5%–15%（`[breakout_date, eval_date-1]` 前峰）、第 2–8 市场日、量比 ≤0.8、固定突破位支撑 0.5ATR、三类分原因失效、止跌三条件冻结高点与 ATR | 逐分支门禁；已确认 `INVALID` 同日最高优先级；P-01..P-04 未确认仅挂起依赖分支，严禁借用 1.5 或套用确认日 ATR |
++| D11, D13 | 仅止跌次一市场日评估再启动（`C > confirm_high`、量比 ≥1.5、额比 ≥1.2）；追价上限 `confirm_high + 0.5×confirm_day_ATR14` | 唯一原评估日不顺延；**P-08e 未确认前，D11 满足但超追价上限的分支挂起为 `PENDING_RULE_CONFIRMATION`，不签发争议 `RESTART` 或计划，也不判 `next_session_not_triggered`** |
++| D12, D14, D15 | 基础止损 `signal_close - 2×ATR14`、结构止损超风险距离放弃；冻结参考价 `P` 与 `2.5R` 固定目标 `T`、实价 `E` 重验 `RR ≥ 2`；仅下一市场日有效 | P-05/P-06 未确认前阻断 `OFFICIAL` 计划；MCP+Backend 双阶段复核权威已发布计划、执行日 `next_open_date`、`Decimal` 重验 `RR ≥ 2` 与除权尺度 |
++| D16 | 复用现有数据表，按事件和交易日幂等发布；保留历史证据，修订受控 | `sync_job_run` 草稿隔离 + `Tx-Publish` 单事务切换 + `publish_manifest` + `data_quality_log` 24 字符内短码前像归档 |
++| D17 | 历史逐日回放和样本外验证均通过后，才可申请人工批准生产启用 | 两项验证均 `not_run`，实施授权与生产批准分别门禁 |
++
++---
++
++## 四、F01–F10 逐项详细工程设计（按 `design-detail` 落地标准）
++
++### F01（P0 实施硬前置）：分清直接缺失依赖、供数作业、多级可回退规则入口与存量库迁移链
++
++#### 1. 源码事实精确分层（CONFIRMED · `mcp@6e97439`）
++1. **直接导入失败（缺失模块）**：
++   - `jobs/__init__.py:12-17` 顶层导入 `mcp_server_finance_data.jobs.readiness`，该文件不在提交树内，导入 `mcp_server_finance_data.jobs` 即抛 `ModuleNotFoundError`；
++   - `jobs/strategy_daily.py:352`、`application/market_data/market_tools.py:1821, 2811` 运行期导入 `application.screening.fundamental_engine.evaluate_fundamental_baseline`，该文件不在提交树内。
++2. **未跟踪供数作业（与导入失败严格区分）**：
++   - 本地未跟踪的 `jobs/sync_financials_pit.py` 不被 `jobs/__init__.py` 直接导入，属于为 `stock_financial_pit` / `stock_earnings_forecast_pit` 供数的独立批处理作业，需独立审查其 PIT 披露日口径、数据源白名单与幂等性后受控合入。
++3. **规则加载断链与多级静默回退（禁止把“导入不报错”当成规则验证）**：
++   - `settings.py:234-312` 按「Backend 中心规则 → 本地库 `strategy_rule_version` → 本地文件 `config/rules/{kind}_{version}.json`」三级回退；干净检出且无库记录时，`rule_for_strategy(default_rules(), "trend_pullback_restart")` 请求 `v2.2` 因 `settings.py:296` 对应文件缺失而失败；
++   - `screening_rules.py:144-148` 在 `screening_v2.0.json` 缺失时**静默回退到已跟踪的 `screening_v1.0.json`**（该文件载荷内部却声明 `"version": "screening-v2.0"` 且含 `"require_rising": true`）；
++   - `strategy_engine.py:471-475` 直接调用时另有 `v2.1` 及内置默认配置回退。
++4. **新库初始化 vs 存量 `0001` 库迁移断链（及 SQL/ORM 列宽差异）**：
++   - 提交树内仅有 `migrations/versions/0001_adopt_finance_schema.py`（调用 `init_schema` -> `Base.metadata.create_all`）。因此空库首次初始化会根据当前 `models.py` 建表，但**已处于 `alembic_version = '0001'` 的存量数据库缺乏后续显式 Alembic `0002/0003` 升级链**（本地 `014/015.sql`、`0002/0003.py` 均未跟踪）；
++   - 同时核实列宽不一致：`001_init.sql:99-100` 定义 `strategy_rule_version(rule_type VARCHAR(24), version VARCHAR(16))`，而 `models.py:359-360` 定义 `String(32)` 与 `String(64)` 且新增了 `status / bound_* / params_json` 列。
++
++#### 2. 工程设计契约与关闭条件（P-08a 硬前置）
++1. **四类依赖受控合入责任矩阵**：
++   - `jobs/readiness.py`（MCP 工程负责人）：接入 `Conn-Lock` PostgreSQL 咨询锁与十四主题 `theme_coverage_code` 就绪检查；
++   - `fundamental_engine.py` + `sync_financials_pit.py`（数据与策略负责人）：锁定 `pub_date <= as_of`、`announce_date <= as_of`，拒绝 `synthetic / pit_baseline / mock` 数据源，缺失一律返回 `MISSING`；
++   - 受控规则集与消除危险回退（策略与工程负责人）：在 `config/rules/` 受控合入正式规则文件，移除 `screening_rules.py:144-148` 向 `screening_v1.0.json` 的静默跨文件回退及 `strategy_engine.py` 未审内置回退；规则 JSON 中 P-01..P-06 必须显式为 `null`；所有 `strategy_rule_version.version` 编码统一控制在 `≤16` 字符以兼容存量 `VARCHAR(16)`；
++   - 存量库迁移链（数据与工程负责人）：先只读核查目标环境 `alembic_version` 与 `information_schema.columns` 现状（不凭空断言生产缺表），经人工 DDL 授权并完成备份/回滚演练后，合入幂等 `0002/0003` 迁移补齐存量库缺失表列及列宽对齐。
++2. **F01 关闭验收标准**：
++   - 基于 `git archive` 导出的零未跟踪干净目录，逐一调用 `run_strategy_daily`、`get_trend_pullback_candidates`、`verify_published_plan_preflight`、`evaluate_pullback_restart` 四个正式入口，打印并断言实际加载的 `{source_uri, rule_type, version, content_hash, approval_status, null_pending_keys}` 与受控清单比特级一致，且缺规则/缺共享筛选文件时 100% fail-closed 阻断；
++   - 验证全新空库 `alembic upgrade head` 与模拟旧 `0001` 存量库 `alembic upgrade head` 两条路径后的表、列、约束与 `models.py` 完全一致。
++
++---
++
++### F02（P1）：主题快照双时点可见性（`effective_from` + `visible_at`）、五值覆盖枚举与证券历史资格取证
++
++#### 1. 双时点不可变主题快照模型（封死事后回溯补录污染）
++复用 `theme_info`、`theme_stock`、`theme_etf_map`、`stock_theme_etf_map` 与 `strategy_rule_version(rule_type='theme', version=V_theme)`（`V_theme` 格式 `th-YYMMDD-NN`，12 字符 `≤16`）：
++
++1. **写入不可变性**：
++   - 新增 `register_immutable_theme_snapshot(...)` 替代原地覆写的 `replace_theme_stocks` / `replace_stock_theme_etf_map`：若 `V_theme` 已存在于 `strategy_rule_version(rule_type='theme')`，禁止任何覆盖更新或删插（抛 `THEME_SNAPSHOT_IMMUTABLE`）。
++   - `strategy_rule_version` 登记：
++     - `effective_from: DATE`（业务生效起始交易日）；
++     - `content_hash: CHAR(64)`（14 主题目录 + 排序后全量成员 + 同版 ETF 映射的规范化 SHA-256）；
++     - `params_json`:
++       ```json
++       {
++         "publish_complete": true,
++         "effective_to": null,
++         "visible_at": "2026-11-30T16:10:00+08:00",
++         "retroactive_backfill": false,
++         "source": "shiwuwu_curated_seed",
++         "themes": {
++           "semiconductor": {"member_count": 68, "member_sha256": "...", "etf_codes": ["512480.SH"]}
++         }
++       }
++       ```
++     - 写入完成全部 14 主题的 `theme_info`、`theme_stock`（每行必填 `matched_at <= effective_from`）、`theme_etf_map`、`stock_theme_etf_map` 后，最后一步才在同事务内写入 `publish_complete = true`。
++2. **双时点解析谓词 `resolve_core_theme_universe(as_of: date, visible_cutoff_ts: datetime)`**：
++   - 计算默认可见截止 `visible_cutoff_ts`：历史回放或日终收盘评估 `as_of` 时，默认截止为 `as_of 23:59:59+08:00`（严禁晚于该评估日收盘批次截止时点）；
++   - 查询 `strategy_rule_version` 条件**同时满足**：
++     1. `rule_type = 'theme'` AND `status IN ('active', 'archived')`
++     2. `params_json->>'publish_complete' = 'true'`
++     3. `effective_from <= :as_of` AND `(params_json->>'effective_to' IS NULL OR :as_of <= (params_json->>'effective_to')::date)`
++     4. **`(params_json->>'visible_at')::timestamptz <= :visible_cutoff_ts` AND `created_at <= :visible_cutoff_ts`**（次日补录一版 `effective_from = 昨日` 但 `visible_at / created_at = 今日` 的快照时，重放昨日因不满足条件 4 自动排除，绝不产生未来泄露；仅当人工传入授权 `override_theme_snapshot_ver` 执行 F04 受控修订时才允许显式指定并留痕）。
++   - **同截止冲突阻断**：按 `effective_from DESC, (params_json->>'visible_at')::timestamptz DESC` 排序后，若顶层存在 `≥2` 条满足条件且拥有相同 `(effective_from, visible_at)` 但 `content_hash` 不同的快照，立即阻断并返回 `SNAPSHOT_UNAVAILABLE (reason='AMBIGUOUS_SAME_CUTOFF_SNAPSHOT')`。
++   - **逐主题核验与同版 ETF 关联**：逐一比对 14 个核心主题的实查成员数与 `member_sha256`；`stock_theme_etf_links` 强制绑定同一 `rule_version = V_theme` 且要求 `theme_stock.matched_at IS NOT NULL AND matched_at <= as_of`，**删除 `repository.py:2661-2666` 与 `2706-2708` 全部跨版本回退及 `matched_at IS NULL` 放行分支**。
++
++#### 2. 五值明确主题覆盖枚举（闭环 P3 文字与枚举歧义）
++返回两个正交字段，供后端门禁与前端横幅精确区分：
++- `theme_gate_state`: `"READY" | "BLOCKED"`
++- `theme_coverage_code`（**五值互斥枚举**）：
++  1. `COMPLETE`（`READY`）：唯一有效快照、14 主题逐项哈希与数量核对通过、合格去重股票数 `> 0`（此时若当日 `today_new_breakouts == 0`，界面展示“十四个核心主题覆盖完整，今日无满足 10/10 的新增突破”）；
++  2. `PIT_GAP`（`BLOCKED`）：查询正常，但截至 `(as_of, visible_cutoff_ts)` 不存在满足双时点条件的受控快照（历史无可靠覆盖区间，对应 P-08d）；
++  3. `SNAPSHOT_UNAVAILABLE`（`BLOCKED`）：表缺失、SQL 异常、`publish_complete != true` 或同截止多版冲突（基础设施/数据同步异常）；
++  4. `CATALOG_INCOMPLETE`（`BLOCKED`）：快照内不足 14 个核心主题、含退役主题或任一单主题成员哈希/数量与登记清单失配（含历史中段单主题部分漏载）；
++  5. `EMPTY_MEMBERS`（`BLOCKED`）：目录齐全但去重合格成员数为 0，或任一主题出现未声明为空的 0 成员。
++
++#### 3. 证券历史资格（ST / 退市 / 上市满 130 市场日）时点取证规则
++核实 `models.py:28-40` 中 `SecurityRow`（`securities`）仅按 `stock_code` 覆盖最新 `stock_name` 与 `list_status`：
++1. **上市与退市时点校验（无论显式传入 `codes` 与否一律强制执行）**：
++   - `_cutoff_date(repository, as_of, 130)` 日历不足返回 `None` → 抛就绪阻断异常；
++   - `list_date IS NULL` → 记 `ELIGIBILITY_UNKNOWN` 剔除；`list_date > cutoff` → 剔除；
++   - `delist_date IS NOT NULL AND delist_date <= as_of` → 记 `CONFIRMED_DELISTED` 剔除；若 `list_status IN ('delisted', 'terminated', 'inactive')` 但 `delist_date IS NULL`（无法知道在 `as_of` 时是否已退市）→ 记 `ELIGIBILITY_UNKNOWN` fail-closed 阻断！
++2. **历史 ST / 风险警示时点取证（严禁由今日名称倒推历史）**：
++   - **当日实时收盘运行**（`as_of == latest_synced_trade_date` 且 `SecurityRow.updated_at::date == as_of`）：使用当日已同步 `SecurityRow` 名称及状态，并将当日每只主题成员的 `{stock_name_as_of, is_st_as_of, list_status_as_of}` 随当日主题/发布清单固化存证；
++   - **历史日期回放/补跑（`as_of < current_sync_date`）**：**禁止**直接用当前 `SecurityRow.stock_name` 推断 `as_of` 是否 ST！按优先级读取时点证据：① 与 `as_of` 同日采集固化的 `theme_stock(rule_version=V_theme, matched_at=as_of).stock_name` 或独立证据库 `SecurityStatusHistoryRow(as_of)`；② 若该股在 `as_of` 缺少时点名称/ST 状态证据，将其标为 `security_eligibility_status = "ELIGIBILITY_UNKNOWN"`：
++     - 对**路径 B（当日新增发现）**与**交易计划/执行日开仓（F07）**：fail-closed 阻断（不入新池、不开新仓）；
++     - 对**路径 A（已有历史活动事件跟踪）**：继续跟踪阶段状态机，并在事件快照明确区分 `eligibility_current = "UNKNOWN"`（历史资格证据缺失）与 `"CONFIRMED_REMOVED"`（已证实移出主题池或已证实 ST/退市）。
++
++#### 4. F02 关闭验收用例
++必须通过自动化测试验证：① 次日回溯补录前日 `effective_from` 快照在重放前日时被 `visible_at` 拦截；② 历史中段某日单主题部分漏载检出 `CATALOG_INCOMPLETE`；③ 股票由正常更名 `*ST` 及摘帽两向回放不串用今日名称，缺历史状态证据时标 `ELIGIBILITY_UNKNOWN` 阻断新发现与新开仓但保留旧事件跟踪；④ 同日同截止两版冲突阻断；⑤ 空池与显式传入非主题/次新/未知上市日代码全部阻断。生产可靠覆盖起始日待 P-08d 实库取证关闭。
++
++---
++
++### F03（P1）：按连续市场日逐日恢复跟踪与逐日 PIT 新增发现（闭环漏跑日新突破遗漏）
++
++#### 1. 市场日外层推进循环（取代“仅按已知事件补日”）
++1. **定位连续可信起点**：
++   - 查询 `sync_job_run` 中 `job_name = 'strategy_daily_trend_pullback_restart'` 且 `status = 'PUBLISHED'` 的最新连续市场交易日 $d_{\text{last}}$（核对权威 `trade_calendar(exchange='SH', is_open=True)` 自首个启用基线日 $d_{\text{boot}}$ 起无未发布空洞；冷启动首日须显式传入受控参数 `bootstrap_start_date = target`）。
++   - 取待处理有序开市日序列 $M = [d_1, d_2, \dots, d_k] = \{d \in \text{trade\_calendar} \mid d_{\text{last}} < d \le \text{target}, \text{is\_open}=\text{True}\}$。
++2. **对每个市场日 $d \in [d_1, \dots, d_k]$ 依次执行完整闭环**：
++   - **步骤 1（锁定 $d$ 日 PIT 输入截点）**：所有行情、指数、PIT 财报/快报与双时点主题快照严格截断至 `<= d`（`visible_cutoff_ts = d 23:59:59+08:00`）。
++   - **步骤 2（路径 A：流式恢复 $< d$ 全部活动事件，空集亦可正常起步）**：
++     - 在 `REPEATABLE READ` 会话内执行游标分块查询 `iter_active_events_before(strategy_id, before_date=d, batch_size=1000)`：
++       1) 先过滤 `strategy_id = :sid AND trade_date < :d AND (evidence->>'candidate_event_id') IS NOT NULL AND (evidence->>'publish_state') = 'PUBLISHED'`；
++       2) **先按 `candidate_event_id` 分区取 `trade_date DESC, (evidence->>'revision_seq')::int DESC` 的第 1 行**（每个事件截至 $< d$ 的最新已发布快照）；
++       3) **再在外层过滤** `COALESCE(evidence->>'current_state', evidence->>'state') IN ('BREAKOUT', 'PULLBACK', 'STOP_FALL')`，按 `candidate_event_id ASC` 游标翻完所有页（零截断；任何读库异常直接中止当日及后续日期并记 `FAILED`）。
++       - **即使周一活动事件集合为空（0 行），周二漏跑后在周三补跑时，外层循环仍会正常进入 $d_1 = \text{周二}$ 的步骤 3（路径 B），完整发现周二首次突破的股票甲，并在 $d_2 = \text{周三}$ 的步骤 2 自动恢复股票甲推进周三状态！**
++     - **异常重复活动事件抑制**：若内存中检出同一 `(stock_code, strategy_id)` 存在 `≥2` 个活动 `candidate_event_id`，立即记 `DUPLICATE_ACTIVE_EVENT`，冻结这些事件的推进，**并将该 `stock_code` 强制加入当日 `OccupiedCodes(d)` 抑制集**，严禁路径 B 在该异常未解除前再建新事件。
++     - 对每条正常活动事件按冻结 `origin_effective_rule_hash` 注入原状态推进 $d$ 日状态机（绝不依赖 15 根回看重搜；退池或停牌/迟报均按规生成 $d$ 日快照）。
++   - **步骤 3（路径 B：执行 $d$ 日 PIT 新增突破发现或记录显式阻断）**：
++     - 构建当日抑制集：
++       ```text
++       OccupiedCodes(d) =
++         {路径 A 在 d 日评估后仍处于活动态的 stock_code}
++         ∪ {路径 A 在 d 日当天转入 RESTART / INVALID / EXPIRED 终态的 stock_code}
++         ∪ {路径 A 在 d 日检出重复活动异常的 stock_code}
++       ```
++     - 若 $d$ 日 `theme_gate_state == 'READY'`（`COMPLETE`），对 `EligibleThemeCodes(d) \ OccupiedCodes(d)` 执行 $d$ 日单日五组 10/10 评估，命中者创建新 `BREAKOUT` 事件；若 `theme_gate_state == 'BLOCKED'`，在 $d$ 日 `sync_job_run.summary` 显式记录 `discovery_status = 'BLOCKED'` 与 `theme_coverage_code`（路径 A 跟踪结果仍正常进入步骤 4 发布）。
++   - **步骤 4（按第二章协议执行 $d$ 日独立原子 `Tx-Publish(d)` 对账落盘）**：只有 $d_i$ 成功发布（或幂等确认为 `IDEMPOTENT_NOOP`），才允许推进 $d_{i+1}$；任一日失败立即停机。
++3. **统一状态字段命名**：写入 `strategy_score_daily.evidence` 时统一以 `current_state` 为权威键，并同步写入同名镜像值 `state = current_state` 兼容旧读取方；所有内部 SQL 与序列化统一读取 `COALESCE(evidence->>'current_state', evidence->>'state')`。
++
++#### 2. F03 关闭验收用例
++覆盖：① 周一 0 活动事件 + 周二整批漏跑 + 甲股仅周二 10/10 突破、周三进入回踩或终结 → 周三补跑后周二与周三批次均完整发布且甲股无遗漏；② 跨规则切换、退池继续跟踪、异常双活动股进入 `OccupiedCodes` 抑制新建；③ 已发布日期幂等重放返回 `IDEMPOTENT_NOOP`；④ 10,000+ 活动事件多页游标遍历零丢行零重行及 PostgreSQL `EXPLAIN ANALYZE` 证据。
++
++---
++
++### F05（P2）：五组突破冻结证据、输入切片可复现引用与规则版本不可变解析
++
++1. **原规则束不可变注册与摘要边界（动态主题更新绝不改变事件身份）**：
++   - `strategy_rule_version` 采用内容寻址短版本键（均 `≤16` 字符）：策略规则 `s22-{hash[:11]}`、共享筛选 `c20-{hash[:11]}`、基本面规则 `f20-{hash[:11]}`、主题快照 `th-YYMMDD-NN`。`upsert_rule_versions` 升级为 `register_rule_version_immutable`：同 `(rule_type, version)` 若 `content_hash` 已存在且相同则 `NO-OP`，若不同则抛 `RULE_IMMUTABILITY_VIOLATION` 严禁覆盖 `params_json`！
++   - **摘要构成边界**：
++     - `origin_effective_rule_hash = SHA256(strategy_rule_hash + "|" + shared_screening_rule_hash)`：仅此二项进入 `candidate_event_id`，后续主题快照轮换（`th-*`）或财务规则升级**绝不改变事件身份**；
++     - `breakout_evidence_digest`：覆盖突破日五组实测值/阈值/窗口、未复权突破价与 `adj_factor_at_breakout`、原主题归属与 `theme_snapshot_ref`、`origin_effective_rule_hash` 及 `input_slice_ref`；
++     - `trend_pullback_restart` 引擎强制锁定 `require_adx_rising = False`，三日 ADX 变化仅入参考字段 `adx_rising_3d_ref`。
++2. **行情与基准修订前像留存及可找回引用（`input_slice_ref`）**：
++   - `stock_kline_daily` 与 `index_kline_daily` 主键为 `(code, trade_date)`。同步/补偿作业在覆写已有交易日且数值或 `adj_factor` 变化时，必须同事务向 `data_quality_log` 追加 `BAR_REV_ARCHIVE`（保存修订前完整行、`fetched_at` 与新同步 `run_id`）。
++   - `frozen_breakout.input_slice_ref` 固化：`{stock_window_start, stock_window_end, stock_bars_sha256, breakout_bar_raw, benchmark_code: "000300.SH", benchmark_bars_sha256, captured_in_run_id}`。
++3. **两个可复现性验证实例**：
++   - **实例 A（同日/次日更正个股行情或沪深 300 收盘价）**：首次日终批次按更正前行情计算出 RS60 并发布，其原始 K 线与指数窗口哈希固化在 `input_slice_ref`，更正行情同步时旧值被记入 `data_quality_log(BAR_REV_ARCHIVE)`，凭 `(input_slice_ref + BAR_REV_ARCHIVE)` 可 100% 还原当时所见原值；随后自动重跑检出 `day_snapshot_digest` 变化，触发 `BLOCKED_DRIFT` 记 `SNAP_DRIFT_PENDING` 不覆盖原突破证据；唯有人工核准传入 `revision_auth_id` + `allow_breakout_revision=True` + `allow_cascade_replay=True` 时，才将原快照归档入 `SNAP_REV_ARCHIVE` 并生成带新 `input_slice_ref` 的 `revision_seq=2` 及后续日期级联对账。
++   - **实例 B（同名本地规则文件内容被修改）**：若有人修改本地规则 JSON 载荷而未改名，计算出的 `content_hash` 改变，系统拒绝覆写原 `s22-{old_hash[:11]}` 记录并生成新键 `s22-{new_hash[:11]}`（未批准则被 F01 入口门禁拦截）；已存活动事件按自身冻结的 `origin_strategy_rule_ver = s22-{old_hash[:11]}` 直接从 `strategy_rule_version.params_json` 精确取回原规则参数，不受新规则干扰。
++
++---
++
++### F06（P1）：分分支门禁、P-08e 待裁挂起、数据终局凭证、同日优先级与按原评估日重放迟报
++
++#### 1. 收回 P-08e 默认执行条款，建立止跌次一市场日六分支互斥真值表
++设止跌确认日为 $d_{\text{sf}}$，权威 `trade_calendar` 解析出的**唯一**再启动评估日为 $d_{\text{next}} = \text{next\_open\_date}(d_{\text{sf}})$（永久写入 `event_dates.restart_eval_date = d_{\text{next}}`）。在 $d_{\text{next}}$ 当日按以下严格优先级与互斥条件裁决：
++
++| 优先级 | 命中条件（仅在 $d == d_{\text{next}}$ 评估） | 事件 `current_state` | `day_eval_status` / 原因码 | 正式计划状态 |
++|---|---|---|---|---|
++| **1（最高）** | 已确认结构失效命中（如当日低点致 `retracement > 0.15`） | `INVALID`（终态） | `CONFIRMED` / `retracement_exceeded` | `NOT_APPLICABLE` |
++| **2** | 明确停牌（`is_suspended == True`） | `EXPIRED`（终态） | `CONFIRMED` / `next_session_suspended` | `NOT_APPLICABLE` |
++| **3** | 行情终局凭证为 `FINAL` 且该股为 `CONFIRMED_MISSING` | `EXPIRED`（终态） | `CONFIRMED` / `next_session_final_missing` | `NOT_APPLICABLE` |
++| **4** | 行情或指标未达终局（`PROVISIONAL`、`sync_failed_item=PENDING` 或 `FINALITY_CONFLICT`） | 保持 `STOP_FALL`（活动挂起） | `DATA_MISSING` / `PROVISIONAL_DELAY`（锁死 `pending_unique_eval_date = d_next`） | `BLOCKED_DATA_MISSING` |
++| **5** | 行情齐备，且 D11 任一已冻结硬条件**被证实不满足**（`C <= confirm_high` 或 `vr50 < 1.5` 或 `ar20 < 1.2`） | `EXPIRED`（终态） | `CONFIRMED` / `next_session_not_triggered` | `NOT_APPLICABLE` |
++| **6a（待裁挂起）** | D11 三项量价均满足，但当日价格跌入需依赖 **P-01 / P-03** 才能判定支撑是否完整的区间（如 `L < breakout_level` 或 `C < breakout_level`），或确认日与信号日间除权因子无法核实 | **保持 `STOP_FALL`（待裁挂起，绝不判 `not_triggered` 亦不发 `RESTART`！）** | `PENDING_RULE_CONFIRMATION`（记录 `pending_rule_ids=['P-01','P-03']` 及全部实测读数） | `BLOCKED_PENDING_RULE` |
++| **6b（P-08e 待裁挂起）** | D11 三项量价均满足且支撑已证实完整（`L >= breakout_level` 且 `C >= breakout_level`），但 **`C > chase_cap` 且 P-08e 尚未裁定** | **保持 `STOP_FALL`（待裁挂起，收回默认签发 `RESTART` 条款，亦不判实测失败！）** | `PENDING_RULE_CONFIRMATION`（记录 `pending_rule_ids=['P-08e']` 及 `C, chase_cap` 实测值） | `BLOCKED_PENDING_RULE` |
++| **6c（无争议触发）** | D11 三项量价均满足、支撑已证实完整，且 **`C <= chase_cap`**（P-08e 两种选法结论完全一致！） | `RESTART`（终态永久留档） | `CONFIRMED` / `restart_confirmed` | 受 D04 / D03 / P-05 / P-06 独立门禁控制 |
++
++> **跨阶段同日通用优先级定律**：对任意活动评估日 $d$，当同一根 K 线同时触发已确认失效条件与正向转换条件时，恒执行 **`已确认 INVALID > 止跌次日唯一窗口裁决 > 第 8 市场日观察期届满 EXPIRED > 正向阶段晋升（BREAKOUT→PULLBACK→STOP_FALL） > 维持原阶段`**。P-04 放量破位删除 `1.5` 回退保持挂起；P-01 未确认阻断 `BREAKOUT → PULLBACK`；P-02 未确认阻断 `PULLBACK → STOP_FALL`。
++
++#### 2. 数据终局凭证契约与迟报按原交易日重放时序
++1. **数据终局凭证（`finality_certificate`）**：
++   - 行情主同步作业（收盘初跑）在 `sync_job_run(job_name='sync_daily_market', trade_date=d).summary.finality_certificate` 写入 `finality_state = 'PROVISIONAL'`；晚间补偿核验作业（`sync_compensate_market`，主备源比对与重试截止窗口结束后）写入 `finality_state = 'FINAL'`、`cutoff_at`、`confirmed_missing_codes` 与 `unresolved_codes`，并将单股 `sync_failed_item(item_scope='stock_kline', item_code, trade_date=d)` 更新为 `RESOLVED` 或 `CONFIRMED_MISSING`。
++   - **冲突保护**：若批次标为 `FINAL` 但某股在 `sync_failed_item` 仍为 `PENDING` 或主备源复权/收盘价冲突，强制按 `DATA_MISSING (FINALITY_CONFLICT)` fail-closed 处理，记 `FINALITY_CONFLICT` 审计日志，绝不误判 `EXPIRED`。
++2. **迟报跨日挂起与按原评估日重放（解决“已落迟报行后跟踪日期前移”问题）**：
++   - 若 $d_{\text{next}}$（如周二）已发布一行 `PROVISIONAL_DELAY`，而周三（$d_{\text{next}}+1$）日终作业运行时周二行情仍未补齐：路径 A 识别 `pending_unique_eval_date == 周二 < 周三`，在周三落盘 `day_eval_status = 'AWAITING_PRIOR_DELAYED_BAR'`（保持挂起，**严禁用周三行情补评再启动或签发周四计划**）。
++   - 当补偿作业将 `sync_failed_item(item_code=X, trade_date=周二)` 置为 `RESOLVED`（或变为 `FINAL + CONFIRMED_MISSING`）时，补偿调度**不依赖 F03 缺失日期搜索**，而是直接按 `(stock_code=X, replay_from_date=周二)` 触发第二章 2.5 节的**受控级联重放**：先用周二补齐行情重评 `(X, 周二)` 唯一窗口，再级联对账并撤销/替换 `(X, 周三 .. d_max)` 的挂起行与关联计划，于单一 `Tx-Publish` 原子切换。若重放完成时已晚于 `next_open_date(周二)` 收盘，即便周二技术状态重评为 `RESTART`，其计划状态亦直接定格为 `PLAN_EXPIRED`，绝不事后补发可执行开仓资格。
++
++---
++
++### F07（P1）：信号日已发布计划与执行日时点资格双证据预检及除权尺度统一
++
++#### 1. MCP 权威计划预检取证接口契约
++新增/收敛 MCP 内部 REST 端点 `POST /api/strategy/trend-pullback/order-preflight`（由 `verify_published_plan_preflight` 实现，供 Backend 预检与提交复核调用，彻底替代为该策略调用动态重算的 `get_order_preflight`）：
++
++- **请求体（禁止传入 `strategy_overrides`）**：
++  `{candidate_event_id: str, plan_id: str, signal_date: date, execution_date: date, snapshot_id: str | None}`
++- **单 `REPEATABLE READ READ ONLY` 事务双时点核验**：
++  1. **第一份证据：信号日（`signal_date`）权威已发布快照与计划**：
++     - 核验 `sync_job_run` 存在 `signal_date` 的 `status = 'PUBLISHED'` 批次 `B_sig`（若传 `snapshot_id` 须等于 `B_sig.run_id`，否则返 `409 SNAPSHOT_SUPERSEDED`）；
++     - 核验 `strategy_score_daily` 中该事件行 `publish_state == 'PUBLISHED'`、`current_state == 'RESTART'`、`plan_status == 'OFFICIAL'`、`evidence->>'plan_id' == plan_id`，且与 `B_sig.publish_manifest` 一致；
++     - 核验 `stock_trade_plan_daily` 中 `plan_id` 行 `allocation->>'plan_publish_state' == 'PUBLISHED'`、`market_state NOT IN ('REVOKED', 'SUPERSEDED')`、`allocation->>'candidate_event_id' == candidate_event_id`（同股旧事件计划、已撤销或已替代计划全部在此拦截！）。
++  2. **D15 市场交易日历硬校验**：
++     - 查 `trade_calendar(exchange='SH')` 得 `d_valid = next_open_date(signal_date)`；若 `d_valid IS NULL`（节假日/跨年日历未同步缺行）或 `execution_date != d_valid`，立即返回 `can_execute = False, block_code = 'INVALID_EXECUTION_SESSION'`。
++  3. **第二份证据：执行日（`execution_date`）当时可见资格与除权核验**：
++     - 调用 `resolve_core_theme_universe(as_of=execution_date, visible_cutoff_ts=exec_cutoff)`：若 `theme_coverage_code != 'COMPLETE'` → 阻断（`EXEC_THEME_UNKNOWN`）；若该股在 `execution_date` 已不在十四核心主题池内 → 阻断（`REMOVED_FROM_CORE_THEME`，兑现 D03）；
++     - 核验 `execution_date` 证券资格（ST/退市/未知资格/当日停牌均阻断）；
++     - 核验 `execution_date` 正式市场环境门禁 `market_gate.can_open == True` 且 `is_official == True`；
++     - **三锚点除权尺度统一校验（确认日 $d_{\text{sf}}$ → 信号日 $d_{\text{sig}}$ → 执行日 $d_{\text{exec}}$）**：
++       - **确认日与信号日间除权**：若 `adj_factor(d_sig) != adj_factor(d_sf)`，仅当两日复权因子均非空为正且经主备源一致核验无冲突时，按精确 `Decimal` 比例 $k = \text{adj\_factor}(d_{\text{sf}}) / \text{adj\_factor}(d_{\text{sig}})$ 将 `confirm_high` 与 `confirm_day_atr14` 统一折算至信号日真实未复权价格尺度（并在 `evidence.ex_div_scale_bridge` 留存双因子与折算前后值）；若缺因子或双源不一致，在信号日即阻断依赖项（不签发 `OFFICIAL` 计划，记 `EX_DIV_SCALE_UNVERIFIED`）；
++       - **信号日与执行日间除权**：若 `adj_factor(d_exec) != adj_factor(d_sig)`（或执行日复权因子未知），预检直接阻断执行（`EX_DIV_AFTER_SIGNAL`）。
++
++#### 2. Backend 预检与人工成交记账双阶段复核契约（`strategy_operations.py`）
++- **删除** `strategy_operations.py:115-144, 467-473` 中的 `strategy_overrides` 透传、3 个交易日窗口及 `weekday() < 5` 工作日兜底。
++- 在 `POST /api/v1/operations/preflight` **与** `POST /api/v1/operations`（提交落账前）执行完全相同的确定性复核：
++  1. 服务端鉴权解析 `(user.workspace_id, account.id)`；
++  2. 转换 `occurred_at` 至 `Asia/Shanghai` 得 `execution_day`：要求 `execution_day == plan_valid_trade_date` 且 `occurred_at >= signal_date 15:00:00+08:00`（兼容 `plan_valid_trade_date` 当日盘后回补录入该日真实成交，同时封死信号日盘中提前买入及跨日超期回补）；
++  3. 调用上述 MCP `order-preflight` 取回冻结 `(S, P, R, T, chase_cap, origin_rule_hash, plan_valid_trade_date)`，核验请求 `(candidate_event_id, plan_id, rule_hash)` 完全一致；
++  4. 使用 `Decimal` 校验实价 `E` 与股数 `shares`：报价步长 `0.01`、`shares >= 100` 且为 `100` 整数倍、`S < E < T`、`E <= chase_cap`、**`(T - E) >= Decimal('2') * (E - S)`**（`RR == 2.0` 放行，`RR < 2.0` 阻断，固定目标 `T` 绝不随 `E` 重算！），叠加涨跌停、账户可用现金、单票仓位上限与组合总开放风险门禁。
++
++---
++
++### F08（P1）：P-08c 未决期禁用关注筛选、账户范围分页前强制过滤与全接口同范围校验
++
++#### 1. 收回 P-08c 默认放行条款（严禁把实例全局表伪装为工作空间隔离）
++- **核实事实**：MCP `WatchlistItemRow`（`models.py:745-756`）主键仅为 `(list_name, item_code)`，无 `workspace_id` 或 `account_id`；Backend `mcp_proxy.py:89-118` 以统一内部服务凭证转发请求，不同工作空间访问同一 MCP 实例时会读写同一张全局表，因此上一版标注 `WORKSPACE_SHARED` 在多工作空间场景下失实。
++- **P-08c 未获产品与安全负责人书面裁定及范围证明前的强制阻断设计**：
++  1. 当客户端请求 `GET /api/v1/trend-pullback/candidates` 携带 `watchlist_only=true` 时，Backend **在调用 MCP 前直接拒绝并返回 HTTP `409 WATCHLIST_FILTER_UNAVAILABLE`**：
++     ```json
++     {
++       "code": "WATCHLIST_FILTER_UNAVAILABLE",
++       "pending_decision": "P-08c",
++       "message": "关注清单尚未具备经核验的工作空间或账户隔离归属证据（P-08c 待裁定），当前禁用仅看关注筛选；其余筛选条件正常可用。"
++     }
++     ```
++  2. 正常请求（`watchlist_only=false` 或未传）照常返回，并在 `meta.capabilities.watchlist_filter` 输出 `{"enabled": false, "reason_code": "PENDING_P08C_ISOLATION"}`，前端据此置灰“仅看关注”开关并展示原因提示。
++  3. **后续开启前置条件**：若未来裁定采用账户/工作空间私有关注，须在 Backend 库按 `(workspace_id, account_id)` 建关注归属并经安全审查；若裁定在物理单租户工作空间内共享，须提供部署独占证明或为表补齐 `workspace_id` 强过滤，并在界面如实披露真实共享范围。
++
++#### 2. 持仓排除、空集语义、游标签名与全接口一致性
++1. **已鉴权持仓范围与空包含集零行铁律**：
++   - Backend 通过 `resolve_account(session, user, account_id)` 强制校验 `account.workspace_id == user.workspace_id`（越权直接返 `403`）。
++   - `exclude_holdings=true` 时，Backend 查询 `Position` 表中 `workspace_id == user.workspace_id AND account_id == account.id AND closed_at IS NULL` 的 `stock_code` 集合（若 Backend 读库异常则直接返 `503`，**严禁忽略过滤降级放行**），传入 MCP `exclude_stock_codes` 在分页与筛选统计前过滤。
++   - **空集显式语义**：MCP 内部参数 `include_stock_codes: list[str] | None` 严格区分 `None`（未启用包含过滤）与 `[]`（启用包含过滤但集合为空）；**当 `include_stock_codes == []` 时必须直接返回 0 行（`items=[], total_matching_events=0`）**，严禁写成 `if include_stock_codes:` 漏掉 `WHERE` 条件！
++2. **列表、统计、详情同验范围与旧快照 `409`**：
++   - 列表、顶部统计、发现漏斗、参数目录与 `GET /api/v1/trend-pullback/events/{candidate_event_id}` 均强制校验同一 `(user.workspace_id, account.id)` 权限与同一 `snapshot_id`；
++   - 游标载荷经 Backend HMAC-SHA256 签名绑定 `(workspace_id, account_id, snapshot_id, as_of, view, include_archived, filter_digest, holdings_set_digest, sort_by, last_sort_tuple, last_event_id)`（排序空值一律 `NULLS LAST`，决胜键 `candidate_event_id ASC`）：
++     - 跨工作空间/跨账户使用游标 → `403 CURSOR_SCOPE_MISMATCH`；
++     - 篡改签名或改筛选/排序参数 → `400 CURSOR_INVALID`；
++     - 账户持仓集合变化致范围摘要漂移 → `409 ACCOUNT_SCOPE_CHANGED`；
++     - 目标 `snapshot_id` 已被置为 `SUPERSEDED` 或不完整 → 列表、翻页、详情、统计**整体返回 `409 SNAPSHOT_SUPERSEDED`**（若在翻页间同日没有替代旧批次，而更晚交易日发布了新批次，原 `as_of` 的 `snapshot_id` 仍为 `PUBLISHED` 可一致读完，仅在 `meta` 提示最新交易日）。
++
++---
++
++### F09（P2）：跨页面读取/缓存契约、归档跨批取法与复用组件交易收口
++
++1. **前端详情缓存复合键（消除同事件跨日串读旧阶段）**：
++   - `IndicatorScreenerView` 与 `ScreenerCandidateDetail` 缓存键固定为：
++     `cacheKey = "${snapshot_id}|${as_of}|${account_id}|${candidate_event_id}"`。
++   - 同一事件由回踩跨日变为止跌（`as_of` 与 `snapshot_id` 均变化）、同日发生受控修订（`snapshot_id` 变化）或切换交易账户（`account_id` 变化）时，必然重新向服务端请求对应快照详情，绝不命中旧阶段缓存。
++2. **第六视图 `PARAMETERS`（指标参数目录）读取契约**：
++   - `GET /api/v1/trend-pullback/candidates` 支持 `view=PARAMETERS`（同时在普通视图 `meta.rule_bundle_summary` 返回摘要，并提供等价只读端点 `GET /api/v1/trend-pullback/parameters?as_of=...&snapshot_id=...`）：直接从目标 `snapshot_id` 绑定的 `strategy_rule_version` 快照返回五组硬指标参数、阶段转换已确认参数、D05 平台研究参数（标 `RESEARCH_UNCONFIRMED`）以及 `P-01..P-07` 待确认项及当前阻断行为，前端零硬编码。
++3. **历史终态归档（`ARCHIVE`）跨批截止快照取法与 `include_archived` 优先级**：
++   - **跨批归档取法**：历史交易日已进入 `RESTART / INVALID / EXPIRED` 终态的事件不会在后续交易日重复写行。因此截至 `(as_of, snapshot_id)` 读取归档集合时，不能仅过滤 `latest_publish_batch_id == snapshot_id`！正确 SQL 语义为：在 `REPEATABLE READ` 会话内，取 `trade_date == as_of` 的指定 `snapshot_id` 有效行 **并集** `trade_date < as_of` 各日当前唯一 `status = 'PUBLISHED'`（且若锁历史回放时点则满足批次发布不晚于目标快照）的 `strategy_score_daily(publish_state='PUBLISHED')` 行，按 `candidate_event_id` 分区取 `trade_date DESC, revision_seq DESC` 第 1 行，筛出 `current_state IN ('RESTART', 'INVALID', 'EXPIRED')`（支持按终态类型、终态日期区间、主题与股票关键词检索）。
++   - **`view` 与 `include_archived` 确定性优先级表**：
++     - `view = ARCHIVE`：始终返回截至 `as_of` 的全部终态事件集合（忽略 `include_archived=false`）；
++     - `view = ACTIVE_ALL` 且 `include_archived = false`（默认）：返回 `as_of` 未终结活动事件（`BREAKOUT / PULLBACK / STOP_FALL`）∪ 当日触发的 `RESTART`（顶部统计卡严格将“活动事件数”与“今日再启动终态数”分列）；
++     - `view = ACTIVE_ALL` 且 `include_archived = true`：返回上述集合 ∪ 截至 `as_of` 的历史终态归档集合；
++     - `view IN (TODAY_BREAKOUT, PULLBACK, STOP_FALL_RESTART)` 且显式传 `include_archived = true`：直接返回 **`400 INVALID_FILTER_COMBINATION`**（专项阶段视图与历史终态混开语义冲突，显式拒收不猜测）。
++4. **复用组件（`PullbackCandidatePool.vue`、`DashboardView.vue`）与路由接收方（`SuggestionsView.vue`）完整收口契约**：
++   - **`PullbackCandidatePool.vue`（`src/components/PullbackCandidatePool.vue`）**：
++     - 第 142 行列表 `:key` 由 `item.stock_code` 改为 `item.candidate_event_id`（兼容历史无 ID 行 `legacy:...`）；
++     - 第 124 行删除“动态全市场扫描”文案；第 211 行删除 `item.trade_plan?.plan_valid_sessions ?? 3` 三日兜底，改为展示服务端 `plan_valid_trade_date`（单日有效）或未签发/阻断原因；
++     - 第 230 行最近操作匹配由 `latestOperation.get(item.stock_code)` 改为按 `plan_id`（次选绑定 `candidate_event_id`）精确关联，防止同股历史旧事件操作误挂到新事件；
++     - 第 235 行**删除 `emit('operate', item)` 录入操作按钮**，改为纯只读导航：始终提供“事件详情”（跳转 `/screener?event_id=...&snapshot_id=...&as_of=...`），且仅当 `plan_status === 'OFFICIAL'` 且 `plan_id` 非空时展示“前往交易复核”路由链接（`/suggestions?event_id=...&plan_id=...&snapshot_id=...&as_of=...&account_id=...`）。
++   - **`DashboardView.vue`（`src/views/DashboardView.vue:904-923`）**：
++     - 移除 `<PullbackCandidatePool>` 上的 `@operate="openOperation"` 事件监听及候选池买入弹窗调用，确保仪表盘候选卡片与选股工作台一样**零交易写入**。
++   - **`SuggestionsView.vue`（`src/views/SuggestionsView.vue` 路由接收与失配回退只读契约）**：
++     - 解析路由参数 `{event_id, plan_id, snapshot_id, as_of, account_id}`；删除第 254、363 行硬编码的 `plan_valid_sessions: 3`；
++     - 接收页向 Backend 请求当前账户今日建议与 `POST /api/v1/operations/preflight` 核实 `(event_id, plan_id, snapshot_id, account_id)`：**严禁按 `stock_code` 模糊匹配替代事件或绑定同股其他计划！**
++     - **失配降级只读保护**：凡遇①未找到精确匹配的 `(event_id, plan_id)`、②`snapshot_id` 已 `SUPERSEDED`、③计划已撤销/过期（非 `plan_valid_trade_date` 当日）或 `plan_status != 'OFFICIAL'`、④执行日退池或市场/账户预检未通过，`SuggestionsView.vue` 必须保持 `operationDialogOpen = false`，禁用“加入今日提交”与“录入操作”按钮，以只读阻断卡片展示服务端精确原因及“返回候选事件详情”链接。
++
++---
++
++### F10（通过 · 运行待验）：平台整理独立结构三态与研究口径隔离
++
++保持上一版已获复审通过的设计契约：`detect_platform_consolidation` 仅用突破前 15–40 根有效日线、振幅 `≤15%`，输出 `CONFIRMED / NOT_CONFIRMED / UNKNOWN` + `reason_code` + `research_methodology(approval_status='RESEARCH_UNCONFIRMED')`；移除 `state = 'PLATFORM'`；三态均不加分、不否决五组 10/10 技术入池。
++
++---
++
++### 4.1 跨仓预计变更文件与数据库增量 DDL 清单（供后续实施授权阶段核对）
++
++1. **增量索引 DDL 草案（仅在既有 `strategy_score_daily` 表创建索引，零新建业务表，属 P-08b 须人工批准后执行）**：
++   ```sql
++   -- 1. 同股同日同策略最多一条在线 PUBLISHED 事件行（跨 rule_version 物理兜底）
++   CREATE UNIQUE INDEX CONCURRENTLY IF NOT EXISTS uq_strategy_score_one_published_event_per_day
++     ON strategy_score_daily (stock_code, trade_date, strategy_id)
++     WHERE (evidence->>'candidate_event_id') IS NOT NULL
++       AND (evidence->>'publish_state') = 'PUBLISHED';
++
++   -- 2. 按事件取截至目标日前最新已发布行（支撑 F03 流式恢复与 F09 跨批归档）
++   CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_strategy_score_event_latest
++     ON strategy_score_daily (
++       strategy_id,
++       (evidence->>'candidate_event_id'),
++       trade_date DESC,
++       (((evidence->>'revision_seq'))::int) DESC
++     )
++     WHERE (evidence->>'candidate_event_id') IS NOT NULL
++       AND (evidence->>'publish_state') = 'PUBLISHED';
++
++   -- 3. 按策略与交易日扫描在线已发布候选集（支撑 F08 列表与统计）
++   CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_strategy_score_published_day
++     ON strategy_score_daily (strategy_id, trade_date DESC, stock_code)
++     WHERE (evidence->>'candidate_event_id') IS NOT NULL
++       AND (evidence->>'publish_state') = 'PUBLISHED';
++   ```
++   - **回滚方案**：3 条均为纯二级索引（不改表列与历史数据），回滚仅需 `DROP INDEX CONCURRENTLY IF EXISTS ...`。
++2. **预计受影响文件范围（实施顺序严格遵循 `mcp → backend → front → specs`）**：
++   - `mcp-server-finance-data`：（前置 F01）`jobs/readiness.py`、`application/screening/fundamental_engine.py`、`jobs/sync_financials_pit.py`、`config/rules/*`、`migrations/versions/0002..0004*.py`；（候选池改造）`infrastructure/db/repository.py`、`application/securities/universe.py`、`application/screening/{screening_rules,strategy_config,strategy_engine}.py`、`domain/indicators/kline_patterns.py`、`jobs/strategy_daily.py`、`application/market_data/market_tools.py`、`interfaces/rest/app.py`。
++   - `ai-finance-backend`：`app/api/v1/trend_pullback.py`、`app/api/v1/strategy_operations.py`、`app/services/mcp_client.py`、`app/schemas/screener.py`（或对应响应模型）。
++   - `ai-finance-front`：`src/views/IndicatorScreenerView.vue`、`src/components/ScreenerCandidateDetail.vue`、`src/components/PullbackCandidatePool.vue`、`src/views/DashboardView.vue`、`src/views/SuggestionsView.vue`、`src/api/{backend,types}.ts`。
++   - `specs`（`ai-finance-assistant`）：独立复审 `PASS` 后同步 `docs/十五五核心板块候选池工作台/` 下契约细节。
++
++---
++
++## 五、人工冻结与待确认门禁清单（严禁模型代签或预设放行）
++
++本轮已**彻底收回 P-08c 与 P-08e 的默认放行执行条款**；所有未确认条目均严格执行 fail-closed 阻断：
++
++| 项 | 责任方 | 待确认内容 | 未确认期间的强制阻断行为（本轮已固化入设计） |
++|---|---|---|---|
++| P-01 | 业务 / 策略 | D08 支撑容差 `0.5×ATR14` 的 ATR 取证锚定日 | 暂停依赖容差的 `BREAKOUT → PULLBACK`、支撑破坏及支撑完整性判定（D13 确认日 ATR 绝不外推） |
++| P-02 | 业务 / 策略 | D10 止跌“价格恢复”精确量化谓词 | 保留 `PULLBACK` 与阳线/收盘位置实测读数，暂停确认 `STOP_FALL` |
++| P-03 | 业务 / 策略 | D09 支撑破坏的价格与确认方式 | 暂停支撑破坏失效分支及依赖该判定的支撑完整性分支，保留已证实回撤失效分支 |
++| P-04 | 业务 / 策略 | D09 放量破位具体量比与价格判据 | 删除借用再启动量比 `1.5` 的回退逻辑，暂停该失效分支 |
++| P-05 | 风控 / 业务 | D12 结构止损取价及允许风险距离比较口径 | 仅展示基础止损 `S0` 参考读数，阻断签发 `OFFICIAL` 正式计划 |
++| P-06 | 风控 / 业务 | D14 冻结参考价 `P` 的权威取价来源 | 阻断签发 `OFFICIAL` 正式计划；固定目标 `T` 绝不随拟入场价 `E` 移动 |
++| P-07 | 策略 / 研究 | D05 平台多窗口择取、奇数窗分半与 `0.95` 缩量系数 | 保留 `RESEARCH_UNCONFIRMED` 研究标记，三态均不计分、不阻断技术入池 |
++| P-08a | 数据 / 工程 | F01 四类依赖受控来源、责任归属、审查合入与存量迁移核对 | **P0 实施前置未关闭，禁止签发业务代码实施任务** |
++| P-08b | 数据 / 审计 | 既有表增量索引 DDL 授权及 `data_quality_log` 短码前像归档认可 | 未获批准前不执行 DDL，受控修订执行入口保持关闭 |
++| **P-08c** | **产品 / 安全** | **关注筛选可接受的隔离范围及真实归属证明** | **已收回默认放行：请求 `watchlist_only=true` 直接返回 `409 WATCHLIST_FILTER_UNAVAILABLE`，界面置灰禁用；其余已授权筛选正常可用** |
++| P-08d | 数据负责人 | 生产库可靠历史主题快照与证券历史资格覆盖起点及缺口盘点 | 无双时点覆盖证据日期一律记 `PIT_GAP` / `ELIGIBILITY_UNKNOWN`，阻断当日新发现与新开仓 |
++| **P-08e** | **策略 / 业务** | **D13 追价上限是否同时否决 D11 技术 `RESTART` 终态** | **已收回默认签发：仅在 D11 满足且 `C > chase_cap` 分支挂起为 `PENDING_RULE_CONFIRMATION(P-08e)`，不签发有争议的 `RESTART` 或计划，也不误判为 `next_session_not_triggered`** |
++
++---
++
++## 六、D17 生产启用门禁、未核验项与下一棒接力状态
++
++1. **D17 验证门禁（当前状态：`not_run`，生产启用关闭）**：
++   - ① 历史逐日前缀回放（按 `trade_calendar` 逐日严格截断行情、指数、PIT 财务与双时点主题/证券资格证据，验证无泄露与冻结摘要一致）与 ② 独立样本外区间验证（与参数研究严格隔离，计入 A 股 T+1、涨跌停、停牌、滑点、费用、0.01 步长与流动性约束）**均尚未执行**。
++   - **实施授权**（需独立设计复审 `PASS` + F01 前置关闭 + 人工实施授权）与 **生产启用批准**（需实施验证完成 + D17 两项全部通过 + 人工生产批准）严格分离记录，不得互相替代。
++2. **未核验项（`UNKNOWN`，严禁假定已满足）**：
++   - 生产 PostgreSQL 当前实际表/列宽（特别是 `strategy_rule_version.version` 16 vs 64）、`alembic_version`、历史重复活动行、历史主题与证券状态覆盖起点；
++   - 生产 Backend `strategy_rule` 中心表当前生效载荷与同步补偿作业 `FINAL` 终局截点配置；
++   - PostgreSQL 真实并发咨询锁、单事务切换耗时及万级事件分页 `EXPLAIN ANALYZE` 实测；
++   - 测试、构建、打包、DDL、跨仓联调、CI/CD 及 D17 两项验证（本轮全部 `not_run`）。
++3. **当前状态与唯一后续动作**：
++   - 阶段状态：`design_review`（已完成第二轮工程设计修订，等待独立复审）；
++   - `requires_human`：`true`；
++   - **唯一 `next_action`**：交由**未参与需求/设计/前序及本轮修订稿（排除 `ChatGPT/Sol` 与 `Antigravity / Gemini 4 Carbon`）的独立 GPT 模型**，只读核验 `docs/screener/工程设计修订.md`、`handoffs/TASK-20261130-SCREENER/` 状态包及各仓 `main` 真实源码，出具新一轮独立设计复审结论（追加至 `handoffs/TASK-20261130-SCREENER/reviews/`，不覆盖历史复审记录）。
+diff --git "a/handoffs/TASK-20261130-SCREENER/artifacts/\345\267\245\347\250\213\350\256\276\350\256\241\344\277\256\350\256\242\346\221\230\350\246\201.md" "b/handoffs/TASK-20261130-SCREENER/artifacts/\345\267\245\347\250\213\350\256\276\350\256\241\344\277\256\350\256\242\346\221\230\350\246\201.md"
+new file mode 100644
+index 0000000..536d4c4
+--- /dev/null
++++ "b/handoffs/TASK-20261130-SCREENER/artifacts/\345\267\245\347\250\213\350\256\276\350\256\241\344\277\256\350\256\242\346\221\230\350\246\201.md"
+@@ -0,0 +1,46 @@
++# 工程设计修订摘要（第二轮复审回应版）
++
++任务：`TASK-20261130-SCREENER`　｜　日期：2026-12-01（北京时间，UTC+08:00）
++本轮执行客户端与作者模型：`Antigravity` · `Gemini 4 Carbon`（思考档位：`High`，于 `2026-12-01T19:59:24+08:00` 由会话客户端模型选择核验）
++下一棒目标：交由**未参与需求/设计/前序及本轮修订稿编写的独立 GPT 模型**（核验真实 `runtime_model_id`）执行只读独立设计复审。
++
++完整修订设计正文见：`docs/screener/工程设计修订.md`。
++
++---
++
++## 一、本轮修订核心闭环摘要
++
++1. **严格遵守本棒授权边界**：仅修订工程设计与更新 `handoffs/TASK-20261130-SCREENER/` 交接归档；未修改任何业务仓库源码，未新建分支，未执行 DDL/迁移/测试/构建/CI/CD/生产操作，未在旧式 `ai-agent/dev-skills/handoff-packs/` 写入任何全局快照，未改动指向回测任务的 `handoffs/ACTIVE_TASK.json`。
++2. **闭环 F04 P0 阻断项（复用既有表的逐步读写时序证明）**：
++   - **取消预提交改写在线行**：评估期间仅在 `sync_job_run.summary.staged_delta` 准备差异草稿，`strategy_score_daily` 与 `stock_trade_plan_daily` 在最终提交前**零写入、零 `STAGING` 半成品**；若中途崩溃或重试，无需删除任何在线行，上一 `PUBLISHED` 批次全成员与正式计划 100% 原样可读。
++   - **单事务原子切换（`Tx-Publish`）与 `publish_manifest` 成员定位**：在单一事务内持锁复核 `revision_seq`、先向 `data_quality_log` 写入 ≤22 字符短码 `SNAP_REV_ARCHIVE` 前像、更新替换/撤销行、同步将已替代或撤销的 `TradePlanRow` 置为 `SUPERSEDED / REVOKED`（升级全部 `query_*_plan` 读者过滤）、保留 `NO-OP` 行不变（在线查询按 `publish_state='PUBLISHED'` + `publish_manifest` 对账，彻底消除 `NO-OP` 保留旧批号与旧批 `SUPERSEDED` 的冲突），并原子翻转批次状态；读者统一在单 `REPEATABLE READ READ ONLY` 会话内读取，持已 `SUPERSEDED` 旧 `snapshot_id` 请求整体返回 `409 SNAPSHOT_SUPERSEDED`。
++   - **全量同内容幂等、未授权拒写与早日级联对账**：全量相同重跑记 `IDEMPOTENT_NOOP` 并返回原 `run_id`（不发第二批）；未授权漂移或待裁冲突记 `BLOCKED_DRIFT` 绝不发布；早日补写或终态变更强制按 `[d_0..d_max]` 全区间对账同股后续事件、计划与批次后整体切换；旧无 ID 历史行同物理键冲突显式拒写（`LEGACY_PK_COLLISION`）。
++3. **补齐漏跑日新增发现、双时点可见性、双证据预检与跨页收口**：
++   - **F03 连续市场日循环**：从策略最后连续已发布市场日出发，对缺失日序列逐日执行「路径 A 恢复跟踪 → 路径 B 当日 PIT 发现（或显式阻断）→ 当日独立发布」，消除漏跑日新突破遗漏与空活动集无起点问题；异常多活动股并入 `OccupiedCodes(d)` 抑制新建；统一 `current_state`。
++   - **F02 双时点可见性与五值枚举**：同时约束 `effective_from <= as_of` 与 `visible_at / created_at <= cutoff_ts` + `publish_complete=true` + 同截止冲突阻断；逐 14 主题核对摘要并同版关联 ETF；证券历史资格缺时点证据标 `ELIGIBILITY_UNKNOWN`（继续跟踪旧事件、阻断新发现与新开仓）；拆分为 `theme_gate_state` + 五值枚举 `theme_coverage_code`。
++   - **F06 / P-08e 待裁挂起与迟报按原日重放**：**收回 P-08e 默认签发条款**，仅在 D11 满足且 `C > chase_cap` 分支挂起为 `PENDING_RULE_CONFIRMATION(P-08e)`（支撑未知同理挂起），既不签发争议 `RESTART`/计划，也不误判为 `next_session_not_triggered`；明确已确认 `INVALID` 同日最高优先级与 `finality_certificate` 冲突保护；迟报到数按 `sync_failed_item` 原交易日触发 `[d_0..d_max]` 受控级联重放。
++   - **F07 双时点预检与除权尺度**：MCP 单 `REPEATABLE READ` 会话同时核验信号日已发布未撤计划与执行日 `next_open_date` / 当日 PIT 主题在池 / 市场门禁；确认日与信号日间除权凭主备一致复权因子按 `Decimal` 折算，无法核实则阻断；Backend 预检与提交双阶段复核。
++   - **F08 / P-08c 禁用关注筛选**：**收回 P-08c 默认放行与 `WORKSPACE_SHARED` 失实标签**，未获批及未实现真实隔离证明前请求 `watchlist_only=true` 直接返回 `409 WATCHLIST_FILTER_UNAVAILABLE`，其余筛选可用；`include_stock_codes == []` 强制返 0 行；列表、统计、详情同验 `(workspace_id, account_id)` 与 `snapshot_id`。
++   - **F05 & F09**：补充 `BAR_REV_ARCHIVE` + `input_slice_ref` 与 `≤16` 字符不可变规则键复现实例；前端详情缓存键改为 `(snapshot_id, as_of, account_id, candidate_event_id)`；明确 `PARAMETERS` 读取契约、跨批归档截止快照集语义与 `view`/`include_archived` 优先级；补齐 `PullbackCandidatePool.vue`、`DashboardView.vue` 去录入只读化及 `SuggestionsView.vue` 按 `(event_id, plan_id)` 核验失配回退只读契约。
++
++---
++
++## 二、复审项响应状态速览
++
++| 复审项 | 本轮设计响应结论 | 运行/前置门禁状态 |
++|---|---|---|
++| F04 受控修订、批次发布与 P2 审计列宽 | **设计层面已重构闭环（附 T0–T3 逐步读写时序表与双分支审计证明）** | 待独立复审；P-08b 索引 DDL 与归档批准未关 |
++| F01 干净主分支四类缺口与迁移链 | **已区分导入缺失、供数作业、回退入口与存量 `0001` 迁移** | **P0 实施前置（P-08a）未关，禁止进入代码实施** |
++| F02 双时点主题、五值枚举与证券历史资格 | **已补齐双时点截止、冲突阻断、同版 ETF 与历史资格未知隔离** | 待独立复审；P-08d 生产覆盖起点待取证 |
++| F03 连续市场日补跑与漏跑日发现 | **已改为按连续市场日逐日恢复+发现+发布，异常股入抑制集** | 待独立复审与万级事件 `EXPLAIN ANALYZE` 实测 |
++| F06 待裁挂起、终局凭证与迟报重放 | **已收回 P-08e 默认条款，补齐六分支真值表、同日优先级与原日重放** | P-01..P-04、P-08e 待业务裁定 |
++| F07 双时点计划取证与除权折算 | **已补齐 MCP 权威计划取证、执行日资格二次校验与三锚点除权规则** | P-05、P-06 待风控/业务裁定 |
++| F08 P-08c 阻断、空集零行与同范围校验 | **已收回 P-08c 默认放行（返 `409`），补齐空集零行与全接口同范围校验** | P-08c 待产品/安全裁定 |
++| F05 & F09 冻结复现、跨页契约与复用入口 | **已补齐两例复现证明、复合缓存键、归档跨批取法与三组件收口契约** | 待独立复审与实施阶段联调 |
++| F10 平台三态 & D17 生产验证门禁 | **保持通过设计与 D17 双验证门禁关闭** | P-07 属研究口径；D17 两项 `not_run` |
++
++---
++
++## 三、下一阶段接力提示词位置
++
++见同任务目录权威接力文件：`handoffs/TASK-20261130-SCREENER/next-prompt.md`。
