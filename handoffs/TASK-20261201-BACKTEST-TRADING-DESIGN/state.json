@@ -18,8 +18,8 @@
       "url": "https://github.com/lksharing0208/ai-financial-investment-assistant",
       "role": "orchestrator_and_design_specs",
       "branch": "main",
-      "sha": "a705ae8c786bac9c46b399a612e16d360c30a1f1",
-      "observed_head_sha": "a705ae8c786bac9c46b399a612e16d360c30a1f1",
+      "sha": "903d7483796750b808c00fa206edb731f4c9c452",
+      "observed_head_sha": "903d7483796750b808c00fa206edb731f4c9c452",
       "dirty": false,
       "source_scope": [
         "docs/screener/回测*",
@@ -80,8 +80,8 @@
       "url": "https://github.com/lksharing0208/ai-software-workbench",
       "role": "handoff_protocol",
       "branch": "main",
-      "sha": "c3f548c5f20a2bc1b6576ec0e0f6d7bb6052296d",
-      "observed_head_sha": "c3f548c5f20a2bc1b6576ec0e0f6d7bb6052296d",
+      "sha": "e20d16ca505c27ec168b90043e89afd8256b57b5",
+      "observed_head_sha": "e20d16ca505c27ec168b90043e89afd8256b57b5",
       "dirty": false,
       "source_scope": [
         "docs/网页端与客户端协同接力规范.md",
@@ -181,9 +181,9 @@
   },
   "handoff": {
     "protocol_version": "1.1.0",
-    "state_revision": 3,
+    "state_revision": 4,
     "baseline_policy": "ignore_handoff_metadata_only",
-    "previous_state_sha": "a90d9416226a0ef1a7d4541907c6529c5455b450",
+    "previous_state_sha": "53928fa8ea571933636e7010f2061cd6add18a74",
     "initial_baselines": {
       "primary": "dcbb4c75112c25f5f82749f3745dae5b53728dfe",
       "backend": "6a784c4c0805c3ec6eef728e8e4a669f5a9966ae",
@@ -192,8 +192,8 @@
       "specs": "0e8573afc6246dcafc94ae83bef6da6b584aaa5c",
       "workbench": "e9b835d357e0211f7032d80c7e05b89204cc7f6c"
     },
-    "rebaseline_reason": "跨客户端接力协议和项目 AGENTS/Specs 指针已同步到各仓库 main；比较原基线至当前 HEAD，变更仅涉及文档、规则、handoffs 元数据和历史任务清理，没有业务源码改动。",
-    "captured_at": "2026-12-01T08:36:00Z"
+    "rebaseline_reason": "工作台生成器已修复为按仓库拆分可复核 Diff，并修复本地日志路径泄露风险；金融编排仓库已同步生成器入口和目录说明。比较结果仅涉及接力文档/脚本与 handoffs 元数据，没有业务源码改动。",
+    "captured_at": "2026-12-01T08:42:00Z"
   },
-  "updated_at": "2026-12-01T08:36:00Z"
+  "updated_at": "2026-12-01T08:42:00Z"
 }

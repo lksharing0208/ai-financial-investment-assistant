@@ -9,9 +9,10 @@
 1. handoffs/ACTIVE_TASK.json
 2. handoffs/TASK-20261201-BACKTEST-TRADING-DESIGN/state.json
 3. handoffs/TASK-20261201-BACKTEST-TRADING-DESIGN/evidence-bundle.md
-4. artifacts/需求设计.md 与 decisions/人工门禁.md
-5. docs/screener/回测与策略验证需求.md、回测数据库设计.md、回测数据库设计.sql、回测与实盘数据契约.md、交易模拟规则与订单记录.md
-6. docs/screener/当前演进基线与人工裁定.md
+4. 如存在，读取 diffs/<repo>.patch；当前设计阶段无业务代码 Diff
+5. artifacts/需求设计.md 与 decisions/人工门禁.md
+6. docs/screener/回测与策略验证需求.md、回测数据库设计.md、回测数据库设计.sql、回测与实盘数据契约.md、交易模拟规则与订单记录.md
+7. docs/screener/当前演进基线与人工裁定.md
 
 ## 唯一目标
 独立审查回测数据库设计、DDL、资金模拟口径和四仓契约；输出 P0/P1/P2/P3 Findings 及 approved / rejected / blocked 结论。报告写入 reviews/r1.md。
