@@ -1,0 +1,16 @@
+{
+  "active_task_id": "TASK-20261201-BACKTEST-TRADING-DESIGN",
+  "state_path": "handoffs/TASK-20261201-BACKTEST-TRADING-DESIGN/state.json",
+  "evidence_bundle_path": "handoffs/TASK-20261201-BACKTEST-TRADING-DESIGN/evidence-bundle.md",
+  "next_prompt_path": "handoffs/TASK-20261201-BACKTEST-TRADING-DESIGN/next-prompt.md",
+  "mode": "HYBRID",
+  "risk_level": "L3",
+  "stage": "design_review",
+  "next_hop": {
+    "client": "Antigravity",
+    "model": "Carbon",
+    "thinking": "High",
+    "goal": "基于冻结后的回测数据库与资金模拟口径，完成独立设计审查并确认进入研发实施规划"
+  },
+  "updated_at": "2026-12-01T08:20:00Z"
+}

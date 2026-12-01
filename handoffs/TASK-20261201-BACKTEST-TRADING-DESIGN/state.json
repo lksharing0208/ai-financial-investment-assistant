@@ -1,0 +1,69 @@
+{
+  "schema_version": "1.0.0",
+  "task_id": "TASK-20261201-BACKTEST-TRADING-DESIGN",
+  "title": "核心主题策略回测与实盘交易工作台设计及四仓契约对齐",
+  "vertical_domain": "finance",
+  "mode": "HYBRID",
+  "risk_level": "L3",
+  "stage": "design_review",
+  "gate_status": "waiting_review",
+  "working_branch": "main",
+  "repos": {
+    "primary": {
+      "url": "https://github.com/lksharing0208/ai-financial-investment-assistant",
+      "branch": "main",
+      "sha": "dcbb4c75112c25f5f82749f3745dae5b53728dfe",
+      "dirty": false
+    },
+    "backend": {
+      "url": "https://github.com/lksharing0208/ai-finance-backend",
+      "branch": "main",
+      "sha": "6a784c4c0805c3ec6eef728e8e4a669f5a9966ae",
+      "dirty": false
+    },
+    "front": {
+      "url": "https://github.com/lksharing0208/ai-finance-front",
+      "branch": "main",
+      "sha": "94a73de384f30b93b957897c911dba6b384d1777",
+      "dirty": false
+    },
+    "mcp": {
+      "url": "https://github.com/lksharing0208/mcp-server-finance-data",
+      "branch": "main",
+      "sha": "561d4b6df5941e704e6565467d5877f3dc79e17a",
+      "dirty": false
+    }
+  },
+  "artifacts": {
+    "plan_doc_path": "docs/screener/回测与策略验证需求.md",
+    "frozen_decisions_path": "docs/screener/当前演进基线与人工裁定.md",
+    "evidence_bundle_path": "handoffs/TASK-20261201-BACKTEST-TRADING-DESIGN/evidence-bundle.md",
+    "test_report_path": null,
+    "next_prompt_path": "handoffs/TASK-20261201-BACKTEST-TRADING-DESIGN/next-prompt.md"
+  },
+  "frozen_decisions": [
+    "已冻结首笔入场风险与加权成本字段（dcbb4c7 / 后端 6a784c4 同步完成）",
+    "已完善事件回放与资金模拟模式兼容及成交回合约束",
+    "已新增回测专用数据库设计与 PostgreSQL DDL（docs/screener/回测数据库设计.sql）",
+    "旧交接目录 review-handoffs/ 与 ai-agent/dev-skills/handoff-packs/ 冻结归档，统一收口至 handoffs/"
+  ],
+  "retry_control": {
+    "retry_count": 0,
+    "max_retries": 3,
+    "last_error_signature": null,
+    "model_escalation_level": 0
+  },
+  "last_hop": {
+    "client": "Codex",
+    "model": "Astra",
+    "thinking": "High",
+    "summary": "完成回测数据库设计、事件回放资金模式、首笔入场风险与加权成本字段冻结并同步后端契约"
+  },
+  "next_hop": {
+    "client": "Antigravity",
+    "model": "Carbon",
+    "thinking": "High",
+    "goal": "基于冻结后的回测数据库与资金模拟口径，完成独立设计审查并确认进入研发实施规划"
+  },
+  "updated_at": "2026-12-01T08:20:00Z"
+}
