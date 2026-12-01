@@ -18,8 +18,8 @@
       "url": "https://github.com/lksharing0208/ai-financial-investment-assistant",
       "role": "orchestrator_and_design_specs",
       "branch": "main",
-      "sha": "1815943a1495c71d22df725199121e2bac8845d0",
-      "observed_head_sha": "1815943a1495c71d22df725199121e2bac8845d0",
+      "sha": "2aa425fd7ea1e593b3dbfd5780cde14e2de0a57d",
+      "observed_head_sha": "2aa425fd7ea1e593b3dbfd5780cde14e2de0a57d",
       "dirty": false,
       "source_scope": [
         "docs/screener/回测*",
@@ -31,8 +31,8 @@
       "url": "https://github.com/lksharing0208/ai-finance-backend",
       "role": "backend",
       "branch": "main",
-      "sha": "5285e87e2a3d60d761caa8b88be116c231cfb7a9",
-      "observed_head_sha": "5285e87e2a3d60d761caa8b88be116c231cfb7a9",
+      "sha": "b8783966264d65d1d71a1d31da52e2b5a3ddb18d",
+      "observed_head_sha": "b8783966264d65d1d71a1d31da52e2b5a3ddb18d",
       "dirty": false,
       "source_scope": [
         "backtest",
@@ -44,8 +44,8 @@
       "url": "https://github.com/lksharing0208/ai-finance-front",
       "role": "front",
       "branch": "main",
-      "sha": "e44d5e066f1625327ddb86643168f8d87dc17c41",
-      "observed_head_sha": "e44d5e066f1625327ddb86643168f8d87dc17c41",
+      "sha": "9a27153a384d983e417beffc4c30ce5242d8fd54",
+      "observed_head_sha": "9a27153a384d983e417beffc4c30ce5242d8fd54",
       "dirty": false,
       "source_scope": [
         "src/",
@@ -69,8 +69,8 @@
       "url": "https://github.com/lksharing0208/ai-finance-assistant",
       "role": "product_specs",
       "branch": "main",
-      "sha": "968cbad1372b363435cd47993f513f8f158ef85f",
-      "observed_head_sha": "968cbad1372b363435cd47993f513f8f158ef85f",
+      "sha": "de39ae1fbc876364ea36faa974eb7d49b279324a",
+      "observed_head_sha": "de39ae1fbc876364ea36faa974eb7d49b279324a",
       "dirty": false,
       "source_scope": [
         "docs/"
@@ -80,8 +80,8 @@
       "url": "https://github.com/lksharing0208/ai-software-workbench",
       "role": "handoff_protocol",
       "branch": "main",
-      "sha": "e20d16ca505c27ec168b90043e89afd8256b57b5",
-      "observed_head_sha": "e20d16ca505c27ec168b90043e89afd8256b57b5",
+      "sha": "3a437d24ce96543a765c4d585e2eb6775dd6430e",
+      "observed_head_sha": "3a437d24ce96543a765c4d585e2eb6775dd6430e",
       "dirty": false,
       "source_scope": [
         "docs/网页端与客户端协同接力规范.md",
@@ -181,9 +181,9 @@
   },
   "handoff": {
     "protocol_version": "1.1.0",
-    "state_revision": 5,
+    "state_revision": 6,
     "baseline_policy": "ignore_handoff_metadata_only",
-    "previous_state_sha": "91f73507c4aabc2f07ac0a05f51569767d6ba672",
+    "previous_state_sha": "81a9128c730fc26b7cf822fd92ce1cdf76ac4243",
     "initial_baselines": {
       "primary": "dcbb4c75112c25f5f82749f3745dae5b53728dfe",
       "backend": "6a784c4c0805c3ec6eef728e8e4a669f5a9966ae",
@@ -192,8 +192,8 @@
       "specs": "0e8573afc6246dcafc94ae83bef6da6b584aaa5c",
       "workbench": "e9b835d357e0211f7032d80c7e05b89204cc7f6c"
     },
-    "rebaseline_reason": "金融研发接力入口与生成器使用说明已统一为 bash 调用；当前主干差异仅涉及接力文档/脚本与 handoffs 元数据，无业务源码改动。",
-    "captured_at": "2026-12-01T08:46:00Z"
+    "rebaseline_reason": "因本轮统一接力规范与各项目 AGENTS/README 文档同步提交，已重新核验并更新 primary、front、backend、specs、workbench 的 main 基线；MCP 指向 mcp-server-finance-data，未修改该仓库，保留原基线。变更均为接力规范/项目协作文档，不涉及业务源码、数据库、交易规则或回测业务数据。",
+    "captured_at": "2026-12-01T09:17:00Z"
   },
-  "updated_at": "2026-12-01T08:46:00Z"
+  "updated_at": "2026-12-01T09:17:00Z"
 }
