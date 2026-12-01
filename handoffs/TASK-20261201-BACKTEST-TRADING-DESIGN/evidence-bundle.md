@@ -1,59 +1,60 @@
 # Evidence Bundle：TASK-20261201-BACKTEST-TRADING-DESIGN
 
-重基线时间：2026-12-01 16:46（UTC+08:00）
-阶段：design_review；模式：HYBRID；风险：L3
-上一棒：Codex / Astra（High；实际 runtime_model_id 未核验）
+更新时间：2026-12-01T09:43:35.722Z
+阶段：design_review
+任务状态：WAITING_INPUT
+Review 结论：REVISE
+独立评审门禁：BLOCKED（设计作者 Codex/Astra 的 runtime_model_id 未核验）
 
-## 当前仓库基线（已重核）
+## 1. 五个核心仓库基线
 
-| 仓库 | 角色 | 分支 | 当前基线/观察 HEAD |
-|---|---|---|---|
-| ai-financial-investment-assistant | 编排/设计 Specs | main | 1815943a1495c71d22df725199121e2bac8845d0 |
-| ai-finance-backend | Backend | main | 5285e87e2a3d60d761caa8b88be116c231cfb7a9 |
-| ai-finance-front | Front | main | e44d5e066f1625327ddb86643168f8d87dc17c41 |
-| mcp-server-finance-data | MCP | main | 5cb6801706326dfc68f584f057c0abb6df18ac38 |
-| ai-finance-assistant | Specs | main | 968cbad1372b363435cd47993f513f8f158ef85f |
-| ai-software-workbench | 接力协议 | main | e20d16ca505c27ec168b90043e89afd8256b57b5 |
+| 仓库 | 分支 | 冻结基线 SHA | 本轮观察 HEAD | 工作区 |
+|---|---|---|---|---|
+| ai-software-workbench | main | 3a437d24ce96543a765c4d585e2eb6775dd6430e | 3a437d24ce96543a765c4d585e2eb6775dd6430e | clean |
+| ai-financial-investment-assistant | main | 2aa425fd7ea1e593b3dbfd5780cde14e2de0a57d | 9173e8ac6a47ac6c06f0aca4cfff196aa17bcc79 | handoffs 元数据新增 Review 报告 |
+| ai-finance-front | main | 9a27153a384d983e417beffc4c30ce5242d8fd54 | 9a27153a384d983e417beffc4c30ce5242d8fd54 | clean |
+| ai-finance-backend | main | b8783966264d65d1d71a1d31da52e2b5a3ddb18d | b8783966264d65d1d71a1d31da52e2b5a3ddb18d | clean |
+| mcp-server-finance-data | main | 6e97439ce0fbe0ff075c15c8463ada5ce88352df | 6e97439ce0fbe0ff075c15c8463ada5ce88352df | clean |
 
-## 原始任务基线
+只读支持：ai-finance-assistant Specs main de39ae1fbc876364ea36faa974eb7d49b279324a。
+编排仓库冻结基线之后的差异经 compare 核验仅为 handoffs 状态元数据；按 ignore_handoff_metadata_only 策略处理。Review 报告提交本身位于 handoffs/**，不改变业务设计冻结基线。
 
-| 仓库 | 初始 SHA |
-|---|---|
-| ai-financial-investment-assistant | dcbb4c75112c25f5f82749f3745dae5b53728dfe |
-| ai-finance-backend | 6a784c4c0805c3ec6eef728e8e4a669f5a9966ae |
-| ai-finance-front | 94a73de384f30b93b957897c911dba6b384d1777 |
-| mcp-server-finance-data | 561d4b6df5941e704e6565467d5877f3dc79e17a |
-| ai-finance-assistant | 0e8573afc6246dcafc94ae83bef6da6b584aaa5c |
-| ai-software-workbench | e9b835d357e0211f7032d80c7e05b89204cc7f6c |
+## 2. Review 产物
 
-原始基线到当前 HEAD 的提交均已逐仓比较。变更仅为跨客户端协议、AGENTS/项目规则、Specs 接力说明、handoffs 元数据、Diff 生成器修复及历史任务包清理；Front、Backend、MCP 业务源码未改动。恢复任务仍须按当前 SHA 读取真实文件。
+- 独立审查报告：handoffs/TASK-20261201-BACKTEST-TRADING-DESIGN/reviews/r1.md
+- Findings：F01–F12
+- 技术结论：REVISE
+- 正式独立 Review：BLOCKED，原因是作者 runtime_model_id 未核验
+- 当前任务唯一下一步：核验作者与下一棒 Reviewer 的实际模型身份；身份独立可证明后再复核 Findings
 
-## MCP 仓库映射
+## 3. Findings 摘要
 
-当前任务选择 mcp-server-finance-data。mcp-finance-data 是另一独立仓库，本任务未选择；禁止混用 SHA、接口和代码。
+P1：
+- F01 BATCH_INDEPENDENT 缺少逐标的每日权益曲线持久化维度
+- F02 trade/order/fill/run_symbol/event 之间跨实体一致性约束不足
+- F03 user 与 workspace 的租户归属缺少数据库级一致性保障
+- F04 ON DELETE CASCADE 与完成回测结果可审计、不可误删目标冲突
+- F05 当前 MCP 研究回测不是 D01–D17 正式回测引擎
+- F06 Front/Backend/MCP 回测 API 与批次协议未冻结到可实施粒度
+- F07 PORTFOLIO 同日多信号资金分配规则未冻结
+- F08 未确认退出规则需要显式隔离，不能隐式启用
+- F09 build_handoff.py 可覆盖活动任务指针和同任务历史产物
+- F10 接力 Diff 缺少内容级敏感信息检查
 
-## 本轮设计产物
+P2：
+- F11 订单/成交金额、数量和权益快照需要完整对账契约
+- F12 实验 baseline 与参数 variant 关系需要强校验
 
-- 回测需求：docs/screener/回测与策略验证需求.md
-- 数据库设计：docs/screener/回测数据库设计.md
-- PostgreSQL DDL：docs/screener/回测数据库设计.sql
-- 数据契约：docs/screener/回测与实盘数据契约.md
-- 交易模拟规则：docs/screener/交易模拟规则与订单记录.md
-- 人工裁定：docs/screener/当前演进基线与人工裁定.md
-- 本轮任务需求/门禁：artifacts/需求设计.md、decisions/人工门禁.md
+正向确认：14 张回测表获人工授权；回测账本与真实 Position/StrategyOperation/TradeLog 隔离；两处 SQL DDL 内容一致；D01–D17 未被擅自修改。
 
-## 验证状态
+## 4. 验证状态
 
-- 独立设计 Review：not_run
-- pytest / typecheck / build：not_run
-- Alembic / 数据库升级：not_run，且未授权
-- CI/CD / 部署：not_run，且未授权
-- 生产历史回测 / 真实交易：not_run，且未授权
+- 静态 Review：已执行
+- Front typecheck/build：not_run
+- Backend pytest / Alembic 检查：not_run
+- MCP pytest / MCP-REST 冒烟：not_run
+- 数据库升级/降级：not_run（未授权）
+- 历史回测/样本外验证：not_run
+- CI/CD、部署、真实交易：not_run（未授权）
 
-## Diff 约定
-
-接力生成器按每个仓库独立输出 diffs/<repo>.patch，避免多仓补丁拼接后不可应用。当前任务处于设计审查阶段，无业务代码 Diff，因此 state.artifacts.diff_path 为 null。
-
-## 下一步
-
-Antigravity 接手后先核验当前 main SHA、实际模型 ID 和 Reviewer 独立性；只审查数据库关系、DDL、精度、外键、索引、租户隔离、事务/幂等和四仓契约。审查报告写入 reviews/r1.md。
+本轮未修改五仓业务源码、ORM、迁移、数据库或策略规则。Review 不能替代测试、构建、迁移验证、历史回放或生产验收。
