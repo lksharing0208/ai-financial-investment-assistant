@@ -63,13 +63,16 @@ CREATE TABLE backtest_run (
         'EVENT_REPLAY', 'PARAMETER_VARIANT'
     )),
     CONSTRAINT ck_bt_run_cash_mode CHECK (cash_allocation_mode IN (
-        'SINGLE_POOL', 'PER_SYMBOL', 'PORTFOLIO_SHARED'
+        'SINGLE_POOL', 'PER_SYMBOL', 'PORTFOLIO_SHARED', 'NONE'
     )),
     CONSTRAINT ck_bt_run_mode_cash CHECK (
         (run_mode = 'SINGLE_STOCK' AND cash_allocation_mode = 'SINGLE_POOL')
         OR (run_mode = 'BATCH_INDEPENDENT' AND cash_allocation_mode = 'PER_SYMBOL')
         OR (run_mode = 'PORTFOLIO' AND cash_allocation_mode = 'PORTFOLIO_SHARED')
-        OR run_mode IN ('EVENT_REPLAY', 'PARAMETER_VARIANT')
+        OR (run_mode = 'EVENT_REPLAY' AND cash_allocation_mode = 'NONE')
+        OR (run_mode = 'PARAMETER_VARIANT' AND cash_allocation_mode IN (
+            'SINGLE_POOL', 'PER_SYMBOL', 'PORTFOLIO_SHARED', 'NONE'
+        ))
     ),
     CONSTRAINT ck_bt_run_status CHECK (status IN (
         'CREATED', 'QUEUED', 'RUNNING', 'COMPLETED', 'PARTIAL', 'FAILED', 'CANCELLED'
@@ -83,10 +86,15 @@ CREATE TABLE backtest_run (
     ),
     CONSTRAINT ck_bt_run_capital CHECK (
         (cash_allocation_mode = 'PER_SYMBOL'
-            AND per_symbol_capital IS NOT NULL AND per_symbol_capital > 0)
+            AND per_symbol_capital IS NOT NULL AND per_symbol_capital > 0
+            AND initial_capital IS NULL)
         OR
-        (cash_allocation_mode <> 'PER_SYMBOL'
-            AND initial_capital IS NOT NULL AND initial_capital > 0)
+        (cash_allocation_mode IN ('SINGLE_POOL', 'PORTFOLIO_SHARED')
+            AND initial_capital IS NOT NULL AND initial_capital > 0
+            AND per_symbol_capital IS NULL)
+        OR
+        (cash_allocation_mode = 'NONE'
+            AND initial_capital IS NULL AND per_symbol_capital IS NULL)
     ),
     CONSTRAINT ck_bt_run_progress CHECK (progress_percent BETWEEN 0 AND 100),
     CONSTRAINT ck_bt_run_counts CHECK (
@@ -263,19 +271,19 @@ CREATE TABLE backtest_trade (
     trade_seq SMALLINT NOT NULL DEFAULT 1,
     status VARCHAR(24) NOT NULL DEFAULT 'OPEN',
     entry_signal_date DATE NOT NULL,
-    first_entry_at TIMESTAMPTZ,
-    last_entry_at TIMESTAMPTZ,
+    first_entry_at TIMESTAMPTZ NOT NULL,
+    last_entry_at TIMESTAMPTZ NOT NULL,
     closed_at TIMESTAMPTZ,
-    total_buy_quantity BIGINT NOT NULL DEFAULT 0,
+    total_buy_quantity BIGINT NOT NULL,
     total_sell_quantity BIGINT NOT NULL DEFAULT 0,
     remaining_quantity BIGINT NOT NULL DEFAULT 0,
-    avg_entry_price NUMERIC(18, 6),
-    initial_stop_price NUMERIC(18, 6),
+    avg_entry_price NUMERIC(18, 6) NOT NULL,
+    initial_stop_price NUMERIC(18, 6) NOT NULL,
     current_stop_price NUMERIC(18, 6),
     reference_price NUMERIC(18, 6),
     target_price NUMERIC(18, 6),
-    initial_risk_per_share NUMERIC(18, 6),
-    initial_risk_amount NUMERIC(24, 8),
+    initial_risk_per_share NUMERIC(18, 6) NOT NULL,
+    initial_risk_amount NUMERIC(24, 8) NOT NULL,
     remaining_cost_basis NUMERIC(24, 8),
     cost_basis_method VARCHAR(24) NOT NULL DEFAULT 'WEIGHTED_AVERAGE',
     gross_buy_amount NUMERIC(24, 8) NOT NULL DEFAULT 0,
@@ -307,7 +315,7 @@ CREATE TABLE backtest_trade (
         REFERENCES backtest_event(id, run_id) ON DELETE CASCADE,
     CONSTRAINT ck_bt_trade_status CHECK (status IN ('OPEN', 'PARTIALLY_CLOSED', 'CLOSED')),
     CONSTRAINT ck_bt_trade_qty CHECK (
-        total_buy_quantity >= 0 AND total_sell_quantity >= 0
+        total_buy_quantity > 0 AND total_sell_quantity >= 0
         AND remaining_quantity >= 0
         AND total_buy_quantity - total_sell_quantity = remaining_quantity
     ),
@@ -319,7 +327,10 @@ CREATE TABLE backtest_trade (
     ),
     CONSTRAINT ck_bt_trade_holding CHECK (holding_sessions >= 0),
     CONSTRAINT ck_bt_trade_risk CHECK (initial_risk_amount IS NULL OR initial_risk_amount >= 0),
-    CONSTRAINT ck_bt_trade_entry_price CHECK (avg_entry_price IS NULL OR avg_entry_price > 0)
+    CONSTRAINT ck_bt_trade_entry_price CHECK (
+        avg_entry_price > 0 AND initial_stop_price > 0
+        AND initial_risk_per_share > 0 AND initial_risk_amount > 0
+    )
 );
 CREATE INDEX ix_bt_trade_run_status ON backtest_trade(run_id, status);
 CREATE INDEX ix_bt_trade_symbol_open ON backtest_trade(run_symbol_id, first_entry_at);
