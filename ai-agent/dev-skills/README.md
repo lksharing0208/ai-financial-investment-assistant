@@ -21,7 +21,7 @@
 设置 AI_SOFTWARE_WORKBENCH_ROOT 指向 ai-software-workbench 仓库后：
 
 ~~~bash
-./.agents/gen-handoff-pack.sh --task-id TASK-YYYYMMDD-TOPIC --title "任务标题" --stage exploration
+bash ./.agents/gen-handoff-pack.sh --task-id TASK-YYYYMMDD-TOPIC --title "任务标题" --stage exploration
 ~~~
 
 也可以直接运行工作台 scripts/build_handoff.py。生成脚本只采集仓库状态和 Diff，不执行测试、构建、CI/CD、数据库、生产或交易操作。
