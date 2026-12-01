@@ -56,8 +56,8 @@
       "url": "https://github.com/lksharing0208/mcp-server-finance-data",
       "role": "market_data_mcp",
       "branch": "main",
-      "sha": "5cb6801706326dfc68f584f057c0abb6df18ac38",
-      "observed_head_sha": "5cb6801706326dfc68f584f057c0abb6df18ac38",
+      "sha": "6e97439ce0fbe0ff075c15c8463ada5ce88352df",
+      "observed_head_sha": "6e97439ce0fbe0ff075c15c8463ada5ce88352df",
       "dirty": false,
       "source_scope": [
         "application/",
@@ -181,9 +181,9 @@
   },
   "handoff": {
     "protocol_version": "1.1.0",
-    "state_revision": 6,
+    "state_revision": 7,
     "baseline_policy": "ignore_handoff_metadata_only",
-    "previous_state_sha": "81a9128c730fc26b7cf822fd92ce1cdf76ac4243",
+    "previous_state_sha": "d3c4208e3b665dbb87967006655517042c36ce9b",
     "initial_baselines": {
       "primary": "dcbb4c75112c25f5f82749f3745dae5b53728dfe",
       "backend": "6a784c4c0805c3ec6eef728e8e4a669f5a9966ae",
@@ -192,8 +192,8 @@
       "specs": "0e8573afc6246dcafc94ae83bef6da6b584aaa5c",
       "workbench": "e9b835d357e0211f7032d80c7e05b89204cc7f6c"
     },
-    "rebaseline_reason": "因本轮统一接力规范与各项目 AGENTS/README 文档同步提交，已重新核验并更新 primary、front、backend、specs、workbench 的 main 基线；MCP 指向 mcp-server-finance-data，未修改该仓库，保留原基线。变更均为接力规范/项目协作文档，不涉及业务源码、数据库、交易规则或回测业务数据。",
-    "captured_at": "2026-12-01T09:17:00Z"
+    "rebaseline_reason": "因本轮统一接力规范与各项目 AGENTS/README 文档同步提交，已重新核验并更新 primary、front、backend、specs、workbench 的 main 基线；MCP 指向 mcp-server-finance-data，未修改该仓库，保留原基线。变更均为接力规范/项目协作文档，不涉及业务源码、数据库、交易规则或回测业务数据。 已同步更新任务实际引用的 mcp-server-finance-data 仓库接力入口，并重新记录其 main SHA；该仓库与 mcp-finance-data 保持区分。",
+    "captured_at": "2026-12-01T09:18:00Z"
   },
-  "updated_at": "2026-12-01T09:17:00Z"
+  "updated_at": "2026-12-01T09:18:00Z"
 }
