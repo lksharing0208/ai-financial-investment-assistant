@@ -18,8 +18,8 @@
       "url": "https://github.com/lksharing0208/ai-financial-investment-assistant",
       "role": "orchestrator_and_design_specs",
       "branch": "main",
-      "sha": "903d7483796750b808c00fa206edb731f4c9c452",
-      "observed_head_sha": "903d7483796750b808c00fa206edb731f4c9c452",
+      "sha": "1815943a1495c71d22df725199121e2bac8845d0",
+      "observed_head_sha": "1815943a1495c71d22df725199121e2bac8845d0",
       "dirty": false,
       "source_scope": [
         "docs/screener/回测*",
@@ -181,9 +181,9 @@
   },
   "handoff": {
     "protocol_version": "1.1.0",
-    "state_revision": 4,
+    "state_revision": 5,
     "baseline_policy": "ignore_handoff_metadata_only",
-    "previous_state_sha": "53928fa8ea571933636e7010f2061cd6add18a74",
+    "previous_state_sha": "91f73507c4aabc2f07ac0a05f51569767d6ba672",
     "initial_baselines": {
       "primary": "dcbb4c75112c25f5f82749f3745dae5b53728dfe",
       "backend": "6a784c4c0805c3ec6eef728e8e4a669f5a9966ae",
@@ -192,8 +192,8 @@
       "specs": "0e8573afc6246dcafc94ae83bef6da6b584aaa5c",
       "workbench": "e9b835d357e0211f7032d80c7e05b89204cc7f6c"
     },
-    "rebaseline_reason": "工作台生成器已修复为按仓库拆分可复核 Diff，并修复本地日志路径泄露风险；金融编排仓库已同步生成器入口和目录说明。比较结果仅涉及接力文档/脚本与 handoffs 元数据，没有业务源码改动。",
-    "captured_at": "2026-12-01T08:42:00Z"
+    "rebaseline_reason": "金融研发接力入口与生成器使用说明已统一为 bash 调用；当前主干差异仅涉及接力文档/脚本与 handoffs 元数据，无业务源码改动。",
+    "captured_at": "2026-12-01T08:46:00Z"
   },
-  "updated_at": "2026-12-01T08:42:00Z"
+  "updated_at": "2026-12-01T08:46:00Z"
 }

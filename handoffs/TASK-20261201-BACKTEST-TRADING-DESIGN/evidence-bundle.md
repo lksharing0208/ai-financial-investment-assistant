@@ -1,6 +1,6 @@
 # Evidence Bundle：TASK-20261201-BACKTEST-TRADING-DESIGN
 
-重基线时间：2026-12-01 16:42（UTC+08:00）
+重基线时间：2026-12-01 16:46（UTC+08:00）
 阶段：design_review；模式：HYBRID；风险：L3
 上一棒：Codex / Astra（High；实际 runtime_model_id 未核验）
 
@@ -8,7 +8,7 @@
 
 | 仓库 | 角色 | 分支 | 当前基线/观察 HEAD |
 |---|---|---|---|
-| ai-financial-investment-assistant | 编排/设计 Specs | main | 903d7483796750b808c00fa206edb731f4c9c452 |
+| ai-financial-investment-assistant | 编排/设计 Specs | main | 1815943a1495c71d22df725199121e2bac8845d0 |
 | ai-finance-backend | Backend | main | 5285e87e2a3d60d761caa8b88be116c231cfb7a9 |
 | ai-finance-front | Front | main | e44d5e066f1625327ddb86643168f8d87dc17c41 |
 | mcp-server-finance-data | MCP | main | 5cb6801706326dfc68f584f057c0abb6df18ac38 |
@@ -52,7 +52,7 @@
 
 ## Diff 约定
 
-接力生成器已改为每个仓库独立输出 diffs/<repo>.patch，避免多仓补丁拼接后不可应用。当前任务处于设计审查阶段，无业务代码 Diff，因此 state.artifacts.diff_path 为 null。
+接力生成器按每个仓库独立输出 diffs/<repo>.patch，避免多仓补丁拼接后不可应用。当前任务处于设计审查阶段，无业务代码 Diff，因此 state.artifacts.diff_path 为 null。
 
 ## 下一步
 
