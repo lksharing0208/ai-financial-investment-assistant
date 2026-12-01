@@ -1,0 +1,20 @@
+{
+  "task_id": "TASK-20261201-BACKTEST-TRADING-DESIGN",
+  "project": "ai-financial-investment-assistant",
+  "module": "backtest-and-live-trading",
+  "current_stage": "database-design-completed-pending-independent-review",
+  "task_status": "WAITING_INDEPENDENT_DATABASE_DESIGN_REVIEW",
+  "requires_human": true,
+  "database_design_authorized": true,
+  "orm_migration_authorized": false,
+  "database_upgrade_authorized": false,
+  "implementation_authorized": false,
+  "production_authorized": false,
+  "backend_database": "PostgreSQL existing ai_finance_app",
+  "new_tables": 14,
+  "table_prefix": "backtest_",
+  "latest_stage_file": "ai-agent/dev-skills/handoff-packs/LATEST_BACKTEST_DESIGN.md",
+  "database_design_file": "docs/screener/回测数据库设计.md",
+  "database_ddl_file": "docs/screener/回测数据库设计.sql",
+  "next_relay_prompt": "# 下一阶段接力提示词\n\n【HYBRID / 回测数据库与全链路设计独立审查】\n任务：TASK-20261201-BACKTEST-TRADING-DESIGN\n\n本轮用户已明确授权新增回测专用数据库设计。上一轮评审中“不得新增表、必须寻找既有归档能力”的限制性意见不再约束本轮新需求。D16 继续约束候选事件日常发布，不禁止独立 backtest_* 表族。\n\n先读取 docs/screener/README.md 及全部回测/交易设计文件，重点审查《回测数据库设计.md》和《回测数据库设计.sql》，再核对 Backend 当前 main 的 PostgreSQL、workspace/app_user、真实账本模型和 Alembic 迁移图，核对 MCP 数据快照/计算职责与 Front 页面数据需求。\n\n审查重点：\n1. 14 张 backtest_* 表的实体关系、字段、约束、索引、精度和外键。\n2. 单股、批量独立、共享资金组合的数据结构和结果口径。\n3. 事件每日状态、交易回合、买卖订单、部分成交和止损历史的数量/状态一致性。\n4. 每日权益、逐笔持仓估值、历史数据快照和复现能力。\n5. workspace 隔离、幂等、事务、并发、重试和结果只读。\n6. 回测表与 Position/StrategyOperation/TradeLog/ScreenerRun 的边界。\n7. Alembic 当前 head、迁移升级/降级顺序和既有数据不变。\n8. D01–D17、T+1、D12–D15、待确认移动止损/2.5R规则和 D17 样本外门禁。\n\n输出独立审查报告及可执行修订清单。只做设计审查，不修改业务源码、不创建/执行迁移、不运行生产回测、不执行 CI/CD 或真实交易。\n"
+}
