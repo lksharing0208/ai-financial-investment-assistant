@@ -3,7 +3,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 PROJECT_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
-WORKBENCH_ROOT="$AI_SOFTWARE_WORKBENCH_ROOT"
+WORKBENCH_ROOT="$(printenv AI_SOFTWARE_WORKBENCH_ROOT || true)"
 if [[ -z "$WORKBENCH_ROOT" ]]; then
   WORKBENCH_ROOT="$(dirname "$PROJECT_ROOT")/ai-software-workbench"
 fi

@@ -20,7 +20,7 @@ HYBRID、GPT_FULL、GEMINI_FULL 是研发模式。Engine C / Engine G 是职责�
 唯一任务目录是编排仓库根目录 handoffs/<TASK_ID>/：
 
 - state.json：状态、模式、授权、模型身份、仓库 SHA 和下一棒。
-- evidence-bundle.md / diff.patch：真实证据和补丁。
+- evidence-bundle.md / diffs/<repo>.patch：真实证据和补丁。
 - artifacts/：需求、设计、实现计划。
 - decisions/：人工裁定。
 - reviews/：独立 Review 和复审记录。

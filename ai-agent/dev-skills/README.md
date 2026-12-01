@@ -14,7 +14,7 @@
 
 ## 统一接力路径
 
-唯一活动指针为仓库根目录 handoffs/ACTIVE_TASK.json。任务目录为 handoffs/<TASK_ID>/，包含 state.json、evidence-bundle.md、diff.patch、next-prompt.md、artifacts/、decisions/ 和 reviews/。
+唯一活动指针为仓库根目录 handoffs/ACTIVE_TASK.json。任务目录为 handoffs/<TASK_ID>/，包含 state.json、evidence-bundle.md、diffs/<repo>.patch、next-prompt.md、artifacts/、decisions/ 和 reviews/。
 
 ## 本地使用
 
