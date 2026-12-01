@@ -69,7 +69,9 @@ CREATE TABLE backtest_run (
         (run_mode = 'SINGLE_STOCK' AND cash_allocation_mode = 'SINGLE_POOL')
         OR (run_mode = 'BATCH_INDEPENDENT' AND cash_allocation_mode = 'PER_SYMBOL')
         OR (run_mode = 'PORTFOLIO' AND cash_allocation_mode = 'PORTFOLIO_SHARED')
-        OR (run_mode = 'EVENT_REPLAY' AND cash_allocation_mode = 'NONE')
+        OR (run_mode = 'EVENT_REPLAY' AND cash_allocation_mode IN (
+            'SINGLE_POOL', 'PER_SYMBOL', 'PORTFOLIO_SHARED', 'NONE'
+        ))
         OR (run_mode = 'PARAMETER_VARIANT' AND cash_allocation_mode IN (
             'SINGLE_POOL', 'PER_SYMBOL', 'PORTFOLIO_SHARED', 'NONE'
         ))
