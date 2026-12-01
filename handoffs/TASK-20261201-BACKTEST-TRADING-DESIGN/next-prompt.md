@@ -10,14 +10,14 @@
 2. handoffs/TASK-20261201-BACKTEST-TRADING-DESIGN/state.json
 3. handoffs/TASK-20261201-BACKTEST-TRADING-DESIGN/evidence-bundle.md
 4. artifacts/需求设计.md 与 decisions/人工门禁.md
-5. docs/screener/回测数据库设计.md、回测数据库设计.sql、回测与实盘数据契约.md、交易模拟规则与订单记录.md
+5. docs/screener/回测与策略验证需求.md、回测数据库设计.md、回测数据库设计.sql、回测与实盘数据契约.md、交易模拟规则与订单记录.md
 6. docs/screener/当前演进基线与人工裁定.md
 
 ## 唯一目标
 独立审查回测数据库设计、DDL、资金模拟口径和四仓契约；输出 P0/P1/P2/P3 Findings 及 approved / rejected / blocked 结论。报告写入 reviews/r1.md。
 
 ## 硬约束
-- 先核验所有仓库当前 main 与 state SHA；业务基线漂移时暂停。
+- 以 state.repos 当前 main SHA 为审查基线；业务源码或 Specs 继续变化时先暂停。
 - Reviewer 必须未参与本轮设计编写；实际模型身份未核验不得声称独立。
 - 只读审查，不修改业务源码，不创建 ORM/Alembic migration，不执行数据库升级/降级。
 - 不执行 CI/CD、部署、生产历史回测、账户资金写入、真实下单或交易。

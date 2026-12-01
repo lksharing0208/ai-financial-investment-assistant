@@ -18,11 +18,12 @@
       "url": "https://github.com/lksharing0208/ai-financial-investment-assistant",
       "role": "orchestrator_and_design_specs",
       "branch": "main",
-      "sha": "dcbb4c75112c25f5f82749f3745dae5b53728dfe",
-      "observed_head_sha": "13fd1e3249124e67b531a18729fee82b8d2196ff",
+      "sha": "a705ae8c786bac9c46b399a612e16d360c30a1f1",
+      "observed_head_sha": "a705ae8c786bac9c46b399a612e16d360c30a1f1",
       "dirty": false,
       "source_scope": [
-        "docs/screener/",
+        "docs/screener/回测*",
+        "docs/screener/当前演进基线与人工裁定.md",
         "handoffs/"
       ]
     },
@@ -30,8 +31,8 @@
       "url": "https://github.com/lksharing0208/ai-finance-backend",
       "role": "backend",
       "branch": "main",
-      "sha": "6a784c4c0805c3ec6eef728e8e4a669f5a9966ae",
-      "observed_head_sha": "6a784c4c0805c3ec6eef728e8e4a669f5a9966ae",
+      "sha": "5285e87e2a3d60d761caa8b88be116c231cfb7a9",
+      "observed_head_sha": "5285e87e2a3d60d761caa8b88be116c231cfb7a9",
       "dirty": false,
       "source_scope": [
         "backtest",
@@ -43,8 +44,8 @@
       "url": "https://github.com/lksharing0208/ai-finance-front",
       "role": "front",
       "branch": "main",
-      "sha": "94a73de384f30b93b957897c911dba6b384d1777",
-      "observed_head_sha": "94a73de384f30b93b957897c911dba6b384d1777",
+      "sha": "e44d5e066f1625327ddb86643168f8d87dc17c41",
+      "observed_head_sha": "e44d5e066f1625327ddb86643168f8d87dc17c41",
       "dirty": false,
       "source_scope": [
         "src/",
@@ -55,8 +56,8 @@
       "url": "https://github.com/lksharing0208/mcp-server-finance-data",
       "role": "market_data_mcp",
       "branch": "main",
-      "sha": "561d4b6df5941e704e6565467d5877f3dc79e17a",
-      "observed_head_sha": "561d4b6df5941e704e6565467d5877f3dc79e17a",
+      "sha": "5cb6801706326dfc68f584f057c0abb6df18ac38",
+      "observed_head_sha": "5cb6801706326dfc68f584f057c0abb6df18ac38",
       "dirty": false,
       "source_scope": [
         "application/",
@@ -68,8 +69,8 @@
       "url": "https://github.com/lksharing0208/ai-finance-assistant",
       "role": "product_specs",
       "branch": "main",
-      "sha": "0e8573afc6246dcafc94ae83bef6da6b584aaa5c",
-      "observed_head_sha": "0e8573afc6246dcafc94ae83bef6da6b584aaa5c",
+      "sha": "968cbad1372b363435cd47993f513f8f158ef85f",
+      "observed_head_sha": "968cbad1372b363435cd47993f513f8f158ef85f",
       "dirty": false,
       "source_scope": [
         "docs/"
@@ -79,7 +80,7 @@
       "url": "https://github.com/lksharing0208/ai-software-workbench",
       "role": "handoff_protocol",
       "branch": "main",
-      "sha": "e9b835d357e0211f7032d80c7e05b89204cc7f6c",
+      "sha": "c3f548c5f20a2bc1b6576ec0e0f6d7bb6052296d",
       "observed_head_sha": "c3f548c5f20a2bc1b6576ec0e0f6d7bb6052296d",
       "dirty": false,
       "source_scope": [
@@ -114,7 +115,7 @@
     "identity_verified": false,
     "verified_at": null,
     "thinking": "High",
-    "summary": "完成回测数据库设计、事件回放资金模式、首笔入场风险与加权成本字段冻结并同步后端契约"
+    "summary": "完成回测数据库设计、事件回放资金模式、首笔入场风险与加权成本字段冻结并同步后端契约。"
   },
   "next_hop": {
     "client": "Antigravity",
@@ -180,10 +181,19 @@
   },
   "handoff": {
     "protocol_version": "1.1.0",
-    "state_revision": 2,
+    "state_revision": 3,
     "baseline_policy": "ignore_handoff_metadata_only",
-    "previous_state_sha": "e5c61b27e755260484b7a82243383228fe51b470",
-    "captured_at": "2026-12-01T08:27:00Z"
+    "previous_state_sha": "a90d9416226a0ef1a7d4541907c6529c5455b450",
+    "initial_baselines": {
+      "primary": "dcbb4c75112c25f5f82749f3745dae5b53728dfe",
+      "backend": "6a784c4c0805c3ec6eef728e8e4a669f5a9966ae",
+      "front": "94a73de384f30b93b957897c911dba6b384d1777",
+      "mcp": "561d4b6df5941e704e6565467d5877f3dc79e17a",
+      "specs": "0e8573afc6246dcafc94ae83bef6da6b584aaa5c",
+      "workbench": "e9b835d357e0211f7032d80c7e05b89204cc7f6c"
+    },
+    "rebaseline_reason": "跨客户端接力协议和项目 AGENTS/Specs 指针已同步到各仓库 main；比较原基线至当前 HEAD，变更仅涉及文档、规则、handoffs 元数据和历史任务清理，没有业务源码改动。",
+    "captured_at": "2026-12-01T08:36:00Z"
   },
-  "updated_at": "2026-12-01T08:27:00Z"
+  "updated_at": "2026-12-01T08:36:00Z"
 }
