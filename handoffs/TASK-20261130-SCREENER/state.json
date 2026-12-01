@@ -1,0 +1,159 @@
+{
+  "schema_version": "1.1.0",
+  "task_id": "TASK-20261130-SCREENER",
+  "title": "十五五核心板块候选池需求与界面演进",
+  "project": {
+    "id": "ai-financial-investment-assistant",
+    "name": "AI金融投资研发助手"
+  },
+  "vertical_domain": "finance",
+  "mode": "HYBRID",
+  "risk_level": "L3",
+  "stage": "architecture_design",
+  "task_status": "PAUSED",
+  "gate_status": "waiting_review",
+  "working_branch": "main",
+  "repos": {
+    "primary": {
+      "url": "https://github.com/lksharing0208/ai-financial-investment-assistant",
+      "role": "orchestrator_and_design",
+      "branch": "main",
+      "sha": "e084812a69e6b782ee367a5a9a755fb3620fe9cb",
+      "observed_head_sha": "e084812a69e6b782ee367a5a9a755fb3620fe9cb",
+      "dirty": false
+    },
+    "front": {
+      "url": "https://github.com/lksharing0208/ai-finance-front",
+      "role": "front",
+      "branch": "main",
+      "sha": "13b628aa50deb57d7077a6515c0ad92d2e399d05",
+      "observed_head_sha": "13b628aa50deb57d7077a6515c0ad92d2e399d05",
+      "dirty": false
+    },
+    "backend": {
+      "url": "https://github.com/lksharing0208/ai-finance-backend",
+      "role": "backend",
+      "branch": "main",
+      "sha": "5b33ef1097d45179b0287cfa7ccff209deb61e51",
+      "observed_head_sha": "5b33ef1097d45179b0287cfa7ccff209deb61e51",
+      "dirty": false
+    },
+    "mcp": {
+      "url": "https://github.com/lksharing0208/mcp-server-finance-data",
+      "role": "market_data_mcp",
+      "branch": "main",
+      "sha": "652248ce78918dc79116cf9a1f3a35c141b38b24",
+      "observed_head_sha": "652248ce78918dc79116cf9a1f3a35c141b38b24",
+      "dirty": false
+    },
+    "specs": {
+      "url": "https://github.com/lksharing0208/ai-finance-assistant",
+      "role": "product_specs",
+      "branch": "main",
+      "sha": "eb805e816ab4f31ad1db522f4710a1bbf51d3edd",
+      "observed_head_sha": "eb805e816ab4f31ad1db522f4710a1bbf51d3edd",
+      "dirty": false
+    },
+    "workbench": {
+      "url": "https://github.com/lksharing0208/ai-software-workbench",
+      "role": "handoff_protocol",
+      "branch": "main",
+      "sha": "b6421ebc5b5d4130031e05672d7f293fbc81521e",
+      "observed_head_sha": "b6421ebc5b5d4130031e05672d7f293fbc81521e",
+      "dirty": false
+    }
+  },
+  "artifacts": {
+    "plan_doc_path": "docs/screener/当前演进基线与人工裁定.md",
+    "task_doc_path": "handoffs/TASK-20261130-SCREENER/artifacts/需求澄清与界面设计.md",
+    "frozen_decisions_path": "handoffs/TASK-20261130-SCREENER/decisions/人工门禁.md",
+    "evidence_bundle_path": "handoffs/TASK-20261130-SCREENER/evidence-bundle.md",
+    "diff_path": null,
+    "test_report_path": null,
+    "review_path": "handoffs/TASK-20261130-SCREENER/reviews/r1.md",
+    "next_prompt_path": "handoffs/TASK-20261130-SCREENER/next-prompt.md"
+  },
+  "frozen_decisions": [
+    "用户已确认 D01-D17；详细裁定以 decisions/人工门禁.md 和 docs/screener/当前演进基线与人工裁定.md 为准。",
+    "F01-F10 首轮独立设计审查结论为 REVISE；工程证据和设计修订尚未闭环。",
+    "未选择的参数与状态转移细节继续保持待确认，不得由模型补定。",
+    "本任务未授权业务代码实施、数据库变更、CI/CD 或生产启用。"
+  ],
+  "last_hop": {
+    "client": "ChatGPT Web",
+    "provider": null,
+    "model_profile": "Sol",
+    "runtime_model_id": null,
+    "identity_verified": false,
+    "verified_at": null,
+    "thinking": "High",
+    "summary": "完成需求澄清与首轮独立设计审查；用户已确认 D01-D17，F01-F10 仍需工程设计修订。"
+  },
+  "next_hop": {
+    "client": "Gemini Web / Antigravity",
+    "provider": null,
+    "model_profile": "Neon",
+    "runtime_model_id": null,
+    "identity_verified": false,
+    "verified_at": null,
+    "thinking": "High",
+    "goal": "历史待办：逐项回应 F01-F10 修订工程设计并提交未参与编写的 GPT 独立复审。该任务当前已暂停归档，未经用户明确恢复不得自动执行。"
+  },
+  "writer_lease": {
+    "status": "free",
+    "client": null,
+    "model_profile": null,
+    "runtime_model_id": null,
+    "scope": [],
+    "acquired_at": null,
+    "expires_at": null
+  },
+  "review_policy": {
+    "required_independent_review": true,
+    "reviewer_read_only": true,
+    "author_models": [
+      "ChatGPT/Sol (runtime model ID unverified)"
+    ],
+    "excluded_reviewers": [
+      "ChatGPT/Sol"
+    ]
+  },
+  "authorization": {
+    "authorized_actions": [
+      "revise_design",
+      "independent_design_review",
+      "write_task_artifacts"
+    ],
+    "denied_actions": [
+      "business_source_implementation",
+      "database_schema_or_migration_changes",
+      "ci_cd",
+      "deployment",
+      "production_enablement",
+      "live_trading"
+    ],
+    "authorized_by": "user",
+    "authorized_at": "2026-11-30"
+  },
+  "validation": {
+    "status": "not_run",
+    "checks": [],
+    "notes": "历史设计任务；未执行历史回放、样本外验证、CI/CD、数据库操作或生产验收。"
+  },
+  "retry_control": {
+    "retry_count": 0,
+    "max_retries": 3,
+    "last_error_signature": null,
+    "model_escalation_level": 0
+  },
+  "handoff": {
+    "protocol_version": "1.1.0",
+    "state_revision": 1,
+    "baseline_policy": "strict_head_match",
+    "previous_state_sha": null,
+    "captured_at": "2026-12-01T08:27:00Z"
+  },
+  "original_updated_at": "2026-11-30",
+  "archived_at": "2026-12-01T08:27:00Z",
+  "updated_at": "2026-12-01T08:27:00Z"
+}
