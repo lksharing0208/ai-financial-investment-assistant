@@ -276,6 +276,8 @@ CREATE TABLE backtest_trade (
     first_entry_at TIMESTAMPTZ NOT NULL,
     last_entry_at TIMESTAMPTZ NOT NULL,
     closed_at TIMESTAMPTZ,
+    initial_entry_price NUMERIC(18, 6) NOT NULL,
+    initial_entry_quantity BIGINT NOT NULL,
     total_buy_quantity BIGINT NOT NULL,
     total_sell_quantity BIGINT NOT NULL DEFAULT 0,
     remaining_quantity BIGINT NOT NULL DEFAULT 0,
@@ -317,7 +319,8 @@ CREATE TABLE backtest_trade (
         REFERENCES backtest_event(id, run_id) ON DELETE CASCADE,
     CONSTRAINT ck_bt_trade_status CHECK (status IN ('OPEN', 'PARTIALLY_CLOSED', 'CLOSED')),
     CONSTRAINT ck_bt_trade_qty CHECK (
-        total_buy_quantity > 0 AND total_sell_quantity >= 0
+        initial_entry_quantity > 0 AND initial_entry_quantity <= total_buy_quantity
+        AND total_buy_quantity > 0 AND total_sell_quantity >= 0
         AND remaining_quantity >= 0
         AND total_buy_quantity - total_sell_quantity = remaining_quantity
     ),
@@ -330,8 +333,11 @@ CREATE TABLE backtest_trade (
     CONSTRAINT ck_bt_trade_holding CHECK (holding_sessions >= 0),
     CONSTRAINT ck_bt_trade_risk CHECK (initial_risk_amount IS NULL OR initial_risk_amount >= 0),
     CONSTRAINT ck_bt_trade_entry_price CHECK (
-        avg_entry_price > 0 AND initial_stop_price > 0
-        AND initial_risk_per_share > 0 AND initial_risk_amount > 0
+        avg_entry_price > 0 AND initial_entry_price > initial_stop_price
+        AND initial_stop_price > 0 AND initial_risk_per_share > 0
+        AND initial_risk_amount > 0
+        AND initial_risk_per_share = initial_entry_price - initial_stop_price
+        AND initial_risk_amount = initial_risk_per_share * initial_entry_quantity
     )
 );
 CREATE INDEX ix_bt_trade_run_status ON backtest_trade(run_id, status);
