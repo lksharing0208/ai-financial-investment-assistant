@@ -1,66 +1,36 @@
 # 自然语言任务路由
 
-## 1. 路由原则
+## 路由原则
 
-- 默认从用户自然语言识别任务，不要求必须使用固定前缀。
-- 用户显式指定阶段/Skill 时优先使用；不得因此绕过必要的前置材料或 Review 门禁。
-- 一条请求包含多个阶段时，由协调器按工作流逐阶段推进；遇到门禁立即停止。
-- 项目识别后加载对应项目适配器；未识别项目时先询问，或只执行不依赖项目特定规则的通用分析。
+- 默认识别用户自然语言中的项目、目标、范围、阶段和授权；用户明确指定角色/阶段时优先。
+- 复杂研发任务先读取 ACTIVE_TASK 与 state，不凭聊天摘要猜测上游。
+- 一次只指定一个主角色；辅助 Skills 按需加载，通常最多 3 个。
+- 任务缺少项目、源码、权限或关键业务裁定时进入 WAITING_INPUT，不补造事实。
 
-## 2. 可选阶段前缀与双引擎一键指令
+## 阶段路由
 
-### 2.1 单阶段通用前缀
-
-| 前缀 | Skill | 适用任务 |
-|---|---|---|
-| `【澄清】` | `req-clarify` | 目标、范围、验收标准尚不明确 |
-| `【概要】` | `design-outline` | 模块职责、架构、主流程和方案 |
-| `【详设】` | `design-detail` | 接口、字段、类、SQL、事务和异常细节 |
-| `【审设计】` | `design-review` | 审查概要或详细设计 |
-| `【实现】` | `code-implement` | 按已确认设计修改代码 |
-| `【审代码】` | `code-review` | 静态审查代码与调用链 |
-| `【待确认】` | `human-gate` | 汇总必须人工决策的事项 |
-| `【确认】` | 恢复任务 | 回答门禁问题并从暂停阶段继续 |
-
-### 2.2 ChatGPT × Gemini 双引擎一键分工前缀（详见 [DUAL_ENGINE.md](./DUAL_ENGINE.md)）
-
-| 一键前缀 | 执行引擎 | 触发 Skill / 脚本动作 | 产出的投喂研发包 |
+| 用户意图 | 阶段 | 主 Skill | 必须更新 |
 |---|---|---|---|
-| `【双引擎:勘探】` | **Engine G** (Gemini) | `dual-engine` + `./gen-handoff-pack.sh explore` | `EXPLORE_PACK`（投喂 ChatGPT 做设计） |
-| `【双引擎:设计】` | **Engine C** (ChatGPT) | `req-clarify` → `design-outline` → `design-detail` | `DESIGN_REVIEW_PACK` / `IMPLEMENT_PACK` |
-| `【双引擎:审设计】` | **G / C 异构交叉** | `design-review` + `./gen-handoff-pack.sh design-review` | `IMPLEMENT_PACK`（投喂 Gemini 实现） |
-| `【双引擎:实现】` | **Engine G** (唯一写者) | `code-implement` + `./gen-handoff-pack.sh code-review` | `CODE_REVIEW_PACK`（含 diff，投喂 ChatGPT 盲审） |
-| `【双引擎:审代码】` | **Engine C** (独立盲审) | `code-review`（零偏见盲审 diff） | `FIX_VERIFY_PACK`（投喂 Gemini 修复收口） |
-| `【双引擎:收口】` | **Engine G** (唯一写者) | `dual-engine`（修复 P0-P2 + 验证 + 文档同步） | 最终生产交付清单 |
-| `【打包投喂】` | **Engine G** (本地终端) | 直接运行 `./gen-handoff-pack.sh <mode> --copy` | `.agents/handoff-packs/LATEST.md` + 剪贴板 |
+| 盘点仓库、查入口、查调用链 | exploration | dual-engine | 仓库基线与工程事实 |
+| 澄清需求、梳理功能 | requirement_design | req-clarify | 需求范围、验收、待确认项 |
+| 概要/详细设计、接口/DDL | architecture_design | design-outline / design-detail | 设计、数据/接口契约 |
+| 独立审设计 | design_review | design-review | reviews/design-review-rN.md |
+| 编码/重构 | implementation | code-implement | 真实源码与 Diff |
+| 独立审代码 | code_review | code-review | reviews/code-review-rN.md |
+| 修复审查问题 | bugfix | code-implement | Findings 对照与新 Diff |
+| 测试/构建/联调 | verification / service_integration | test / integration Skills | 实际命令、环境、退出码 |
+| 验收/交付 | final_acceptance / delivery | validator / dual-engine | 验收记录与最终交付 |
 
-## 3. 项目和模块解析顺序
+## 旧式触发词兼容
 
-1. 用户明确给出的仓库、项目、模块字段。
-2. 当前工作区根目录和实际目录结构。
-3. `PROJECT_ADAPTERS.md` 中已接入项目的模块地图。
-4. 项目构建文件、包声明、入口类、依赖和调用关系。
-5. 仍不明确且影响实现时返回 `NEED_INPUT`，列出候选并停止。
+- 【双引擎:勘探】→ exploration
+- 【双引擎:设计】→ requirement_design / architecture_design
+- 【双引擎:审设计】→ design_review
+- 【双引擎:实现】→ implementation
+- 【双引擎:审代码】→ code_review
+- 【双引擎:收口】→ bugfix / verification / delivery
+- 【确认】只表示用户确认当前明确列出的事项，不自动扩大实施、数据库、生产或交易授权。
 
-关键词匹配只负责缩小范围，不能代替源码核验；不能因模块名猜测完整包路径。
+## 接力路径
 
-## 4. 最小请求模板
-
-```text
-项目：<项目名或仓库>
-模块：<模块 ID；不清楚可省略>
-任务：<目标与验收要求>
-输入：<需求/设计/文件/变更范围>
-约束：<兼容、安全、执行边界等>
-```
-
-## 5. AI金融投资助手示例
-
-```text
-【实现】
-项目：AI金融投资助手
-模块：mcp-server-finance-data
-任务：按已确认详细设计新增只读研究工具并更新契约。
-```
-
-AI金融投资助手模块定位以 `project-adapters/ai-finance-investment-assistant/module-map.md` 为入口；其他项目不得套用这张表。
+所有阶段读写编排仓库 handoffs/<TASK_ID>/state.json、evidence-bundle.md、diff.patch、next-prompt.md。活动指针仅为 handoffs/ACTIVE_TASK.json。禁止写入 handoff-packs/LATEST_* 或 review-handoffs。

@@ -1,69 +1,189 @@
 {
-  "schema_version": "1.0.0",
+  "schema_version": "1.1.0",
   "task_id": "TASK-20261201-BACKTEST-TRADING-DESIGN",
   "title": "核心主题策略回测与实盘交易工作台设计及四仓契约对齐",
+  "project": {
+    "id": "ai-financial-investment-assistant",
+    "name": "AI金融投资研发助手"
+  },
   "vertical_domain": "finance",
   "mode": "HYBRID",
   "risk_level": "L3",
   "stage": "design_review",
+  "task_status": "WAITING_APPROVAL",
   "gate_status": "waiting_review",
   "working_branch": "main",
   "repos": {
     "primary": {
       "url": "https://github.com/lksharing0208/ai-financial-investment-assistant",
+      "role": "orchestrator_and_design_specs",
       "branch": "main",
       "sha": "dcbb4c75112c25f5f82749f3745dae5b53728dfe",
-      "dirty": false
+      "observed_head_sha": "13fd1e3249124e67b531a18729fee82b8d2196ff",
+      "dirty": false,
+      "source_scope": [
+        "docs/screener/",
+        "handoffs/"
+      ]
     },
     "backend": {
       "url": "https://github.com/lksharing0208/ai-finance-backend",
+      "role": "backend",
       "branch": "main",
       "sha": "6a784c4c0805c3ec6eef728e8e4a669f5a9966ae",
-      "dirty": false
+      "observed_head_sha": "6a784c4c0805c3ec6eef728e8e4a669f5a9966ae",
+      "dirty": false,
+      "source_scope": [
+        "backtest",
+        "accounting",
+        "database"
+      ]
     },
     "front": {
       "url": "https://github.com/lksharing0208/ai-finance-front",
+      "role": "front",
       "branch": "main",
       "sha": "94a73de384f30b93b957897c911dba6b384d1777",
-      "dirty": false
+      "observed_head_sha": "94a73de384f30b93b957897c911dba6b384d1777",
+      "dirty": false,
+      "source_scope": [
+        "src/",
+        "docs/"
+      ]
     },
     "mcp": {
       "url": "https://github.com/lksharing0208/mcp-server-finance-data",
+      "role": "market_data_mcp",
       "branch": "main",
       "sha": "561d4b6df5941e704e6565467d5877f3dc79e17a",
-      "dirty": false
+      "observed_head_sha": "561d4b6df5941e704e6565467d5877f3dc79e17a",
+      "dirty": false,
+      "source_scope": [
+        "application/",
+        "domain/",
+        "research/"
+      ]
+    },
+    "specs": {
+      "url": "https://github.com/lksharing0208/ai-finance-assistant",
+      "role": "product_specs",
+      "branch": "main",
+      "sha": "0e8573afc6246dcafc94ae83bef6da6b584aaa5c",
+      "observed_head_sha": "0e8573afc6246dcafc94ae83bef6da6b584aaa5c",
+      "dirty": false,
+      "source_scope": [
+        "docs/"
+      ]
+    },
+    "workbench": {
+      "url": "https://github.com/lksharing0208/ai-software-workbench",
+      "role": "handoff_protocol",
+      "branch": "main",
+      "sha": "e9b835d357e0211f7032d80c7e05b89204cc7f6c",
+      "observed_head_sha": "c3f548c5f20a2bc1b6576ec0e0f6d7bb6052296d",
+      "dirty": false,
+      "source_scope": [
+        "docs/网页端与客户端协同接力规范.md",
+        "templates/",
+        "scripts/build_handoff.py"
+      ]
     }
   },
   "artifacts": {
     "plan_doc_path": "docs/screener/回测与策略验证需求.md",
+    "task_doc_path": "handoffs/TASK-20261201-BACKTEST-TRADING-DESIGN/artifacts/需求设计.md",
     "frozen_decisions_path": "docs/screener/当前演进基线与人工裁定.md",
     "evidence_bundle_path": "handoffs/TASK-20261201-BACKTEST-TRADING-DESIGN/evidence-bundle.md",
+    "diff_path": null,
     "test_report_path": null,
+    "review_path": "handoffs/TASK-20261201-BACKTEST-TRADING-DESIGN/reviews/r1.md",
     "next_prompt_path": "handoffs/TASK-20261201-BACKTEST-TRADING-DESIGN/next-prompt.md"
   },
   "frozen_decisions": [
-    "已冻结首笔入场风险与加权成本字段（dcbb4c7 / 后端 6a784c4 同步完成）",
-    "已完善事件回放与资金模拟模式兼容及成交回合约束",
-    "已新增回测专用数据库设计与 PostgreSQL DDL（docs/screener/回测数据库设计.sql）",
-    "旧交接目录 review-handoffs/ 与 ai-agent/dev-skills/handoff-packs/ 冻结归档，统一收口至 handoffs/"
+    "允许在 Backend 现有 PostgreSQL 业务库中新增 14 张 backtest_* 专用表。",
+    "MCP 负责确定性计算；Backend 负责鉴权、编排和回测结果持久化。",
+    "回测模拟订单、成交和权益快照与实盘 Position、StrategyOperation、TradeLog 隔离。",
+    "D01-D17 策略业务规则保持不变；D16 不禁止独立回测表族。",
+    "本轮仅授权需求、数据库设计、DDL、契约和文档；未授权 ORM/Alembic、数据库升级、业务源码、CI/CD、生产回测或真实交易。"
   ],
+  "last_hop": {
+    "client": "Codex",
+    "provider": null,
+    "model_profile": "Astra",
+    "runtime_model_id": null,
+    "identity_verified": false,
+    "verified_at": null,
+    "thinking": "High",
+    "summary": "完成回测数据库设计、事件回放资金模式、首笔入场风险与加权成本字段冻结并同步后端契约"
+  },
+  "next_hop": {
+    "client": "Antigravity",
+    "provider": null,
+    "model_profile": "Carbon",
+    "runtime_model_id": null,
+    "identity_verified": false,
+    "verified_at": null,
+    "thinking": "High",
+    "goal": "独立审查回测数据库设计、DDL、资金模拟口径和四仓契约；输出 Findings 与放行/整改结论，不修改业务源码。"
+  },
+  "writer_lease": {
+    "status": "free",
+    "client": null,
+    "model_profile": null,
+    "runtime_model_id": null,
+    "scope": [],
+    "acquired_at": null,
+    "expires_at": null
+  },
+  "review_policy": {
+    "required_independent_review": true,
+    "reviewer_read_only": true,
+    "author_models": [
+      "Codex/Astra (runtime model ID unverified)"
+    ],
+    "excluded_reviewers": [
+      "Codex/Astra"
+    ]
+  },
+  "authorization": {
+    "authorized_actions": [
+      "review_backtest_design",
+      "review_database_ddl",
+      "review_cross_repository_contract",
+      "write_review_and_handoff_metadata"
+    ],
+    "denied_actions": [
+      "create_orm_models",
+      "create_or_execute_alembic_migrations",
+      "database_upgrade_or_downgrade",
+      "production_backfill",
+      "business_source_modification",
+      "ci_cd",
+      "deployment",
+      "production_backtest",
+      "real_account_write",
+      "broker_order_execution"
+    ],
+    "authorized_by": "user",
+    "authorized_at": "2026-12-01T08:20:00Z"
+  },
+  "validation": {
+    "status": "not_run",
+    "checks": [],
+    "notes": "独立设计审查尚未执行；没有运行测试、迁移、CI/CD、生产回测或真实交易。"
+  },
   "retry_control": {
     "retry_count": 0,
     "max_retries": 3,
     "last_error_signature": null,
     "model_escalation_level": 0
   },
-  "last_hop": {
-    "client": "Codex",
-    "model": "Astra",
-    "thinking": "High",
-    "summary": "完成回测数据库设计、事件回放资金模式、首笔入场风险与加权成本字段冻结并同步后端契约"
+  "handoff": {
+    "protocol_version": "1.1.0",
+    "state_revision": 2,
+    "baseline_policy": "ignore_handoff_metadata_only",
+    "previous_state_sha": "e5c61b27e755260484b7a82243383228fe51b470",
+    "captured_at": "2026-12-01T08:27:00Z"
   },
-  "next_hop": {
-    "client": "Antigravity",
-    "model": "Carbon",
-    "thinking": "High",
-    "goal": "基于冻结后的回测数据库与资金模拟口径，完成独立设计审查并确认进入研发实施规划"
-  },
-  "updated_at": "2026-12-01T08:20:00Z"
+  "updated_at": "2026-12-01T08:27:00Z"
 }

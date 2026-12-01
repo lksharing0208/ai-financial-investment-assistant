@@ -1,22 +1,27 @@
-# 下一棒接力卡（Next Hop Prompt）：TASK-20261201-BACKTEST-TRADING-DESIGN
+# 下一棒接力卡：TASK-20261201-BACKTEST-TRADING-DESIGN
 
-> **目标客户端**：Antigravity  
-> **推荐模型与思考等级**：Carbon（High）  
-> **研发模式 / 风险等级**：HYBRID / L3（金融核心业务）  
-> **本轮任务目标**：基于已冻结的回测数据库、资金模拟模式及首笔入场风险/加权成本字段，执行独立设计审查并给出放行或整改清单
+目标客户端：Antigravity
+逻辑模型 Profile：Carbon；实际模型 ID：UNKNOWN（接手时必须在客户端核验）
+思考档位：High（接手时核验）
+模式/风险：HYBRID / L3
 
-## 必读上下文（仅读以下指针，勿凭空猜测）
-1. 状态锚点：`handoffs/TASK-20261201-BACKTEST-TRADING-DESIGN/state.json`
-2. 证据包：`handoffs/TASK-20261201-BACKTEST-TRADING-DESIGN/evidence-bundle.md`
-3. 冻结裁定：`docs/screener/当前演进基线与人工裁定.md`
-4. 核心设计：`docs/screener/回测数据库设计.md`、`docs/screener/回测数据库设计.sql`、`docs/screener/回测与实盘数据契约.md`、`docs/screener/交易模拟规则与订单记录.md`
+## 必读
+1. handoffs/ACTIVE_TASK.json
+2. handoffs/TASK-20261201-BACKTEST-TRADING-DESIGN/state.json
+3. handoffs/TASK-20261201-BACKTEST-TRADING-DESIGN/evidence-bundle.md
+4. artifacts/需求设计.md 与 decisions/人工门禁.md
+5. docs/screener/回测数据库设计.md、回测数据库设计.sql、回测与实盘数据契约.md、交易模拟规则与订单记录.md
+6. docs/screener/当前演进基线与人工裁定.md
 
-## 不可突破的硬约束
-* 严格遵守已冻结的人工裁定与四仓 SHA 基线（见 `state.json`）。
-* 遵循 `HYBRID` 独立评审铁律：如发现回测与实盘口径、DDL 精度/约束或资金模拟模式存在闭环漏洞，标记为 P0 并退回整改；无 P0 后方可批准进入 `Antigravity / Neon (High)` 研发实施规划阶段。
-* 评审记录请落盘至 `handoffs/TASK-20261201-BACKTEST-TRADING-DESIGN/reviews/r1.md`，不再写入旧 `review-handoffs/` 或 `handoff-packs/`。
+## 唯一目标
+独立审查回测数据库设计、DDL、资金模拟口径和四仓契约；输出 P0/P1/P2/P3 Findings 及 approved / rejected / blocked 结论。报告写入 reviews/r1.md。
 
-## 期望输出格式
-1. **门禁结论**：`approved` / `rejected` / `blocked`（一句话说明依据）。
-2. **问题清单**：按 P0 / P1 / P2 标明具体文档/SQL 字段与修改建议。
-3. **本轮新增冻结裁定（≤ 10 行）**：供同步至 `state.json` 与人工裁定文档。
+## 硬约束
+- 先核验所有仓库当前 main 与 state SHA；业务基线漂移时暂停。
+- Reviewer 必须未参与本轮设计编写；实际模型身份未核验不得声称独立。
+- 只读审查，不修改业务源码，不创建 ORM/Alembic migration，不执行数据库升级/降级。
+- 不执行 CI/CD、部署、生产历史回测、账户资金写入、真实下单或交易。
+- D01-D17 保持不变；回测专用 backtest_* 表族与实盘账本隔离。
+- 未执行的测试/迁移/回测明确标记 not_run。
+
+完成后更新 reviews/r1.md、state.json、evidence-bundle.md 和 next-prompt.md，并释放 writer_lease。

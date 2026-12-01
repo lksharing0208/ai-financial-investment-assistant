@@ -1,17 +1,37 @@
-# 统一协同交接目录（`handoffs/`）
+# 统一任务接力目录
 
-本目录为 `ai-financial-investment-assistant` 唯一的活跃交接目录，遵循 `ai-software-workbench` 中的 `docs/网页端与客户端协同接力规范.md`。
+本目录是 ai-financial-investment-assistant 的唯一跨客户端任务状态来源。通用协议和 Schema 由 ai-software-workbench 维护。
 
-## 目录约定
-* `ACTIVE_TASK.json`：全局唯一活跃任务指针（只存路径与元信息，不复制正文）。
-* `<TASK_ID>/state.json`：机器可读状态（含四仓 Commit SHA、研发模式、风险等级、冻结裁定与下一棒路由）。
-* `<TASK_ID>/evidence-bundle.md`：客户端 → 网页端专用证据包（`git diff --stat` + 确定性校验日志 + 文档指针）。
-* `<TASK_ID>/next-prompt.md`：下一棒一键粘贴接力卡（控制在 50 行以内）。
-* `<TASK_ID>/reviews/`：各轮次独立评审记录留档。
+## 结构
 
-## 旧目录收敛说明
-* 原 `review-handoffs/` 与 `ai-agent/dev-skills/handoff-packs/` 已**进入只读冻结状态**，后续所有新任务与新轮次交接一律写入本目录，不再维护 `LATEST_*.md` 全文副本。
-* 为确保历史记录零丢失，旧目录暂未直接删除；需要清理目录树时，在本地执行一次归档命令即可无损移入 `handoffs/_archive/`：
-  ```bash
-  python ../ai-software-workbench/scripts/build_handoff.py --project-root . --migrate-legacy
-  ```
+~~~text
+handoffs/
+├── README.md
+├── ACTIVE_TASK.json
+├── TASK-20261130-SCREENER/
+│   ├── state.json
+│   ├── evidence-bundle.md
+│   ├── next-prompt.md
+│   ├── artifacts/
+│   ├── decisions/
+│   └── reviews/
+└── TASK-20261201-BACKTEST-TRADING-DESIGN/
+    ├── state.json
+    ├── evidence-bundle.md
+    ├── next-prompt.md
+    ├── artifacts/
+    ├── decisions/
+    └── reviews/
+
+## 使用规则
+
+1. ACTIVE_TASK.json 只指向唯一活动任务；历史任务不能继续作为活动任务。
+2. state.json 记录阶段、授权、模型身份、仓库 URL/branch/完整 SHA 和下一棒。
+3. evidence-bundle.md 记录可复核证据；Diff 放在 diff.patch；设计/决策/Review 分别放入对应目录。
+4. next-prompt.md 只提供任务指针、目标和约束，不复制聊天历史。
+5. 同一文件范围单写者；Reviewer 只读；交接时释放 writer_lease。
+6. 任务完成/取消时清空活动指针。
+7. 禁止恢复 handoff-packs/LATEST_*、review-handoffs 或子仓库重复 ACTIVE_TASK。
+8. 截止日 2026-11-30 之前的历史任务包已按用户授权清理；11月30日及之后的任务按统一结构保留。
+
+本目录只管理任务接力，不替代业务 Specs、源码、数据库迁移、测试报告或生产审计证据。
