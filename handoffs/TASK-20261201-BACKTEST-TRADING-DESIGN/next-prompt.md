@@ -1,28 +1,25 @@
 # 下一棒接力卡：TASK-20261201-BACKTEST-TRADING-DESIGN
 
 目标客户端：Antigravity
-逻辑模型 Profile：Carbon；实际模型 ID：UNKNOWN（接手时必须在客户端核验）
-思考档位：High（接手时核验）
-模式/风险：HYBRID / L3
-
-## 必读
-1. handoffs/ACTIVE_TASK.json
-2. handoffs/TASK-20261201-BACKTEST-TRADING-DESIGN/state.json
-3. handoffs/TASK-20261201-BACKTEST-TRADING-DESIGN/evidence-bundle.md
-4. 如存在，读取 diffs/<repo>.patch；当前设计阶段无业务代码 Diff
-5. artifacts/需求设计.md 与 decisions/人工门禁.md
-6. docs/screener/回测与策略验证需求.md、回测数据库设计.md、回测数据库设计.sql、回测与实盘数据契约.md、交易模拟规则与订单记录.md
-7. docs/screener/当前演进基线与人工裁定.md
+模型 Profile：Carbon；实际 runtime_model_id：UNKNOWN
+思考档位：UNKNOWN；模式/风险：HYBRID / L3
 
 ## 唯一目标
-独立审查回测数据库设计、DDL、资金模拟口径和四仓契约；输出 P0/P1/P2/P3 Findings 及 approved / rejected / blocked 结论。报告写入 reviews/r1.md。
 
-## 硬约束
-- 以 state.repos 当前 main SHA 为审查基线；业务源码或 Specs 继续变化时先暂停。
-- Reviewer 必须未参与本轮设计编写；实际模型身份未核验不得声称独立。
-- 只读审查，不修改业务源码，不创建 ORM/Alembic migration，不执行数据库升级/降级。
-- 不执行 CI/CD、部署、生产历史回测、账户资金写入、真实下单或交易。
-- D01-D17 保持不变；回测专用 backtest_* 表族与实盘账本隔离。
-- 未执行的测试/迁移/回测明确标记 not_run。
+先核验当前 Antigravity 会话实际 runtime_model_id，并要求任务作者补齐 Codex/Astra 的实际 runtime_model_id。只有能证明 Reviewer 与全部设计作者身份不重叠时，才对以下报告进行正式独立复核：
 
-完成后更新 reviews/r1.md、state.json、evidence-bundle.md 和 next-prompt.md，并释放 writer_lease。
+handoffs/TASK-20261201-BACKTEST-TRADING-DESIGN/reviews/r1.md
+
+## 接手前必须
+
+1. 读取 ACTIVE_TASK.json、state.json、本 evidence-bundle.md 和本文件。
+2. 核验五个核心仓库 URL、main、冻结 SHA、观察 HEAD 和工作区状态。
+3. 核验 Reviewer 与作者的实际模型身份；不同客户端、Profile 或会话不能证明模型独立。
+4. 若任一身份无法核验或存在重叠，保持 BLOCKED，不得签独立 PASS。
+5. 对 F01–F12 逐项给出确认、反证或补充，不覆盖 r1.md。
+
+## 权限边界
+
+本棒仅允许独立复核和写入 reviews/ 及接力元数据。不得修改业务源码、Specs、DDL、ORM、Alembic、数据库或策略规则；不得运行生产回测、CI/CD、部署或真实交易。用户未明确授权前不得进入设计整改或实施。
+
+完成后更新 state.json、evidence-bundle.md、next-prompt.md；测试/构建/迁移/回测未执行时保持 not_run。
