@@ -1,0 +1,27 @@
+{
+  "revision": 1,
+  "sha256_final_patch": "c447e4bb4d68873c55dfc4a1774a24a7c3b6b231d907d679dd3cca1c618facdd",
+  "actual_git_base": "bc50f6653ad6a197df33bd49798561873e98ed1b",
+  "actual_git_delivery": "6a258d85e648531fed0ef7633991cb735a7d31c9",
+  "reviewer": "gpt-6.2-astra",
+  "verified_against_real_revision_git_diff": true,
+  "command": [
+    "/Library/Frameworks/Python.framework/Versions/3.11/bin/python3",
+    "/private/tmp/auto-rd-release-acceptance.sYfx4K/workbench/scripts/build_handoff.py",
+    "--task-id",
+    "TASK-20261202-SMOKE",
+    "--repo",
+    "primary=/var/folders/h0/wld_jp0s2lgfdb1d7kjw1dg40000gn/T/auto-rd-live-evidence-2ssjd__y/replay",
+    "--auto-base",
+    "primary=bc50f6653ad6a197df33bd49798561873e98ed1b",
+    "--auto-evidence",
+    "/var/folders/h0/wld_jp0s2lgfdb1d7kjw1dg40000gn/T/auto-rd-live-evidence-2ssjd__y/evidence",
+    "--runtime-model-id",
+    "gemini-4-hydrogen-medium",
+    "--identity-verified",
+    "--verified-at",
+    "2026-12-02T12:51:00.348619+00:00"
+  ],
+  "exit_code": 0,
+  "incremental_patch_sha256": "a6b0736d6a7fe137a183e96f8ca0423c7f1b80fd8d9ed2a4519dc0562e99af3b"
+}

@@ -1,0 +1,61 @@
+{
+  "patch_sha256": "8574a3d834add50192a086a3603d46d1e5ea3e7af67c888307abb23a03f70c4a",
+  "zip_sha256": "f2115f759ac59e4a783cb9f8f64684d37ce25019a78937b6c70c4d935e0f1ea3",
+  "archive_bytes_verified": true,
+  "track_a_semantic_equivalence": true,
+  "checks": [
+    {
+      "command": [
+        "git",
+        "apply",
+        "--check",
+        "/var/folders/h0/wld_jp0s2lgfdb1d7kjw1dg40000gn/T/auto-rd-pkg-4tio_8y0/new_diff.patch"
+      ],
+      "exit_code": 0,
+      "output": ""
+    },
+    {
+      "command": [
+        "/Library/Frameworks/Python.framework/Versions/3.11/bin/python3",
+        "-m",
+        "compileall",
+        "-q",
+        "runtime",
+        "scripts/build_handoff.py"
+      ],
+      "exit_code": 0,
+      "output": ""
+    },
+    {
+      "command": [
+        "/Library/Frameworks/Python.framework/Versions/3.11/bin/python3",
+        "scripts/validate_skills.py"
+      ],
+      "exit_code": 0,
+      "output": "Skill validation passed: 18 core Skills + 24 vertical Skills\n"
+    },
+    {
+      "command": [
+        "/Library/Frameworks/Python.framework/Versions/3.11/bin/python3",
+        "-m",
+        "runtime.auto.runner",
+        "--help"
+      ],
+      "exit_code": 0,
+      "output": "usage: runner.py [-h] --config CONFIG --task-id TASK_ID [--spec SPEC]\n                 [--goal GOAL_TEXT] [--feedback FEEDBACK]\n                 {plan,goal,refine}\n\nTrack B entry point: python -m runtime.auto.runner {plan,goal,refine} ...\n\npositional arguments:\n  {plan,goal,refine}\n\noptions:\n  -h, --help           show this help message and exit\n  --config CONFIG\n  --task-id TASK_ID\n  --spec SPEC          explorer-produced JSON scope\n  --goal GOAL_TEXT     natural-language requirement\n  --feedback FEEDBACK  natural-language refine feedback\n"
+    },
+    {
+      "command": [
+        "/Library/Frameworks/Python.framework/Versions/3.11/bin/python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "runtime/auto/tests",
+        "-v"
+      ],
+      "exit_code": 0,
+      "output": "test_adapter_drift_blocks_existing_plan (test_track.TrackTests.test_adapter_drift_blocks_existing_plan) ... ok\ntest_agy_models_orchestrator_fallback_and_tier_normalization (test_track.TrackTests.test_agy_models_orchestrator_fallback_and_tier_normalization) ... ok\ntest_blocked_refine_has_no_stale_evidence (test_track.TrackTests.test_blocked_refine_has_no_stale_evidence) ... ok\ntest_build_handoff_f09_active_pointer_and_f10_secret_scan (test_track.TrackTests.test_build_handoff_f09_active_pointer_and_f10_secret_scan) ... ok\ntest_cost_governance_l1_and_l2_within_nfr03_budget (test_track.TrackTests.test_cost_governance_l1_and_l2_within_nfr03_budget) ... ok\ntest_gate_exhaustion_never_blind_reviews (test_track.TrackTests.test_gate_exhaustion_never_blind_reviews) ... ok\ntest_gate_repair_restoring_baseline_never_enters_review (test_track.TrackTests.test_gate_repair_restoring_baseline_never_enters_review) ... ok\ntest_goal_refine_preserves_history_and_pointer (test_track.TrackTests.test_goal_refine_preserves_history_and_pointer) ... ok\ntest_ignored_edit_cannot_deliver_empty_commit (test_track.TrackTests.test_ignored_edit_cannot_deliver_empty_commit) ... ok\ntest_lease_and_verdict_fail_closed (test_track.TrackTests.test_lease_and_verdict_fail_closed) ... ok\ntest_natural_language_goal_and_subset_multi_repo_refine (test_track.TrackTests.test_natural_language_goal_and_subset_multi_repo_refine) ... ok\ntest_review_ambiguity_requires_another_model (test_track.TrackTests.test_review_ambiguity_requires_another_model) ... ok\ntest_same_error_rescue_precedes_blind_review (test_track.TrackTests.test_same_error_rescue_precedes_blind_review) ... ok\ntest_single_codex_model_rescue_falls_back_to_heterogeneous_agy_reviewer (test_track.TrackTests.test_single_codex_model_rescue_falls_back_to_heterogeneous_agy_reviewer) ... ok\ntest_timeout_reenters_gate_loop (test_track.TrackTests.test_timeout_reenters_gate_loop) ... ok\ntest_verdict_schema_accepts_structured_ambiguity_field (test_track.TrackTests.test_verdict_schema_accepts_structured_ambiguity_field) ... ok\ntest_whitelist_blocks_before_write (test_track.TrackTests.test_whitelist_blocks_before_write) ... ok\ntest_windows_soft_denial (test_track.TrackTests.test_windows_soft_denial) ... ok\ntest_worktree_out_of_whitelist_rollback_and_local_gate (test_track.TrackTests.test_worktree_out_of_whitelist_rollback_and_local_gate) ... ok\n\n----------------------------------------------------------------------\nRan 19 tests in 13.455s\n\nOK\n"
+    }
+  ]
+}

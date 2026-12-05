@@ -1,0 +1,125 @@
+{
+  "task_id": "TASK-20261202-SMOKE",
+  "execution_track": "FULL_AUTO",
+  "working_branch": "auto/TASK-20261202-SMOKE",
+  "risk_level": "L1",
+  "goal": "Set the synthetic file status.txt to one line: ready, ending in a newline. No other changes. Acceptance: grep -qx ready status.txt.",
+  "repos": {
+    "primary": {
+      "url": "https://example.invalid/fixture.git",
+      "branch": "main",
+      "sha": "bc50f6653ad6a197df33bd49798561873e98ed1b"
+    }
+  },
+  "files": {
+    "primary": [
+      "status.txt"
+    ]
+  },
+  "context": {},
+  "adapter_sha256": "c5aedaee4ddfa3f50e36cf63985e9073c22ca6820860664f1ec9a8a5dd47dc94",
+  "steps": [
+    {
+      "id": "DESIGN",
+      "depends_on": [],
+      "role": "architect",
+      "engine": "codex",
+      "model_profile": "Astra",
+      "thinking": "high",
+      "reviewer_role": "design-reviewer",
+      "file_whitelist": {},
+      "gate_commands": {}
+    },
+    {
+      "id": "DESIGN_REVIEW",
+      "depends_on": [
+        "DESIGN"
+      ],
+      "role": "design-reviewer",
+      "engine": "agy",
+      "model_profile": "Carbon",
+      "thinking": "high",
+      "reviewer_role": "arbiter",
+      "file_whitelist": {},
+      "gate_commands": {}
+    },
+    {
+      "id": "IMPLEMENT",
+      "depends_on": [
+        "DESIGN_REVIEW"
+      ],
+      "role": "implementer",
+      "engine": "agy",
+      "model_profile": "Hydrogen",
+      "thinking": "medium",
+      "reviewer_role": "code-reviewer",
+      "file_whitelist": {
+        "primary": [
+          "status.txt"
+        ]
+      },
+      "gate_commands": {}
+    },
+    {
+      "id": "DETERMINISTIC_GATE",
+      "depends_on": [
+        "IMPLEMENT"
+      ],
+      "role": "runner",
+      "engine": "python",
+      "model_profile": "none",
+      "thinking": "none",
+      "reviewer_role": null,
+      "file_whitelist": {},
+      "gate_commands": {
+        "primary": [
+          [
+            "/usr/bin/grep",
+            "-qx",
+            "ready",
+            "status.txt"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "BUILD_HANDOFF",
+      "depends_on": [
+        "DETERMINISTIC_GATE"
+      ],
+      "role": "runner",
+      "engine": "python",
+      "model_profile": "none",
+      "thinking": "none",
+      "reviewer_role": null,
+      "file_whitelist": {},
+      "gate_commands": {}
+    },
+    {
+      "id": "CODE_BLIND_REVIEW",
+      "depends_on": [
+        "BUILD_HANDOFF"
+      ],
+      "role": "code-reviewer",
+      "engine": "codex",
+      "model_profile": "Astra",
+      "thinking": "high",
+      "reviewer_role": null,
+      "file_whitelist": {},
+      "gate_commands": {}
+    },
+    {
+      "id": "DELIVERY",
+      "depends_on": [
+        "CODE_BLIND_REVIEW"
+      ],
+      "role": "delivery",
+      "engine": "python",
+      "model_profile": "none",
+      "thinking": "none",
+      "reviewer_role": null,
+      "file_whitelist": {},
+      "gate_commands": {}
+    }
+  ]
+}

@@ -1,0 +1,120 @@
+{
+  "schema_version": "1.1.0",
+  "task_id": "TASK-20261202-AUTO-RD",
+  "title": "工作台全自动研发轨道实施、Carbon异构独立评审与修正交付",
+  "project": {
+    "id": "ai-software-workbench",
+    "name": "AI Software Workbench"
+  },
+  "mode": "HYBRID",
+  "risk_level": "L3",
+  "stage": "delivery",
+  "task_status": "WAITING_APPROVAL",
+  "gate_status": "waiting_merge",
+  "working_branch": "main",
+  "repos": {
+    "workbench": {
+      "url": "https://github.com/lksharing0208/ai-software-workbench.git",
+      "branch": "main",
+      "sha": "5c1d1478291da5aedc6af95d9d81a8e6baa50546",
+      "observed_head_sha": "5c1d1478291da5aedc6af95d9d81a8e6baa50546",
+      "dirty": true,
+      "diff_sha256": "8574a3d834add50192a086a3603d46d1e5ea3e7af67c888307abb23a03f70c4a"
+    }
+  },
+  "artifacts": {
+    "plan_doc_path": "docs/AI自动化研发流程需求文档.md",
+    "diff_path": "handoffs/TASK-20261202-AUTO-RD/diff.patch",
+    "review_path": "handoffs/TASK-20261202-AUTO-RD/reviews/Carbon独立评审与修正报告.md",
+    "evidence_bundle_path": "handoffs/TASK-20261202-AUTO-RD/evidence-bundle.md",
+    "next_prompt_path": "handoffs/TASK-20261202-AUTO-RD/next-prompt.md"
+  },
+  "last_hop": {
+    "client": "Antigravity CLI",
+    "provider": "Google",
+    "model_profile": "Carbon",
+    "runtime_model_id": "gemini-4-carbon-medium",
+    "identity_verified": true,
+    "verified_at": "2026-12-02T15:15:00Z",
+    "thinking": "medium",
+    "summary": "完成 Carbon 异构评审（检出 4 P0 + 6 P1），全部闭环修复并通过 19 项单元与行为回归测试，已同步交付至 ai-software-workbench 本地工作树、金融编排仓 auto-track.config.json 及本任务补丁与压缩包。"
+  },
+  "next_hop": {
+    "client": "Codex / Human",
+    "model_profile": "Reviewer / Maintainer",
+    "thinking": "high",
+    "goal": "审阅 Carbon 修正版工作台 Track B 代码与 diff.patch（SHA-256: 8574a3d834add50192a086a3603d46d1e5ea3e7af67c888307abb23a03f70c4a），确认后按分支策略入库。"
+  },
+  "writer_lease": {
+    "status": "free",
+    "client": null,
+    "model_profile": null,
+    "runtime_model_id": null,
+    "scope": [],
+    "acquired_at": null,
+    "expires_at": null
+  },
+  "updated_at": "2026-12-02T15:15:00Z",
+  "review_policy": {
+    "required_independent_review": true,
+    "reviewer_read_only": false,
+    "author_models": [
+      "gpt-6.2-astra",
+      "gemini-4-carbon-medium"
+    ],
+    "excluded_reviewers": [
+      "gpt-6.2-astra",
+      "gemini-4-carbon-medium"
+    ]
+  },
+  "implementation_review": {
+    "initial_gpt_review": {
+      "verdict": "PASS",
+      "reviewer": "gpt-6.1-sol",
+      "patch_sha256": "c447e4bb4d68873c55dfc4a1774a24a7c3b6b231d907d679dd3cca1c618facdd"
+    },
+    "carbon_heterogeneous_review_and_fix": {
+      "initial_verdict": "REVISE",
+      "p0_found_and_fixed": 4,
+      "p1_found_and_fixed": 6,
+      "reviewer_and_fixer": "gemini-4-carbon-medium",
+      "delivered_patch_sha256": "8574a3d834add50192a086a3603d46d1e5ea3e7af67c888307abb23a03f70c4a",
+      "delivered_zip_sha256": "f2115f759ac59e4a783cb9f8f64684d37ce25019a78937b6c70c4d935e0f1ea3"
+    }
+  },
+  "validation": {
+    "status": "pass",
+    "checks": [
+      {
+        "command": "git apply --check diff.patch (against workbench@5c1d1478291da5aedc6af95d9d81a8e6baa50546)",
+        "exit_code": 0,
+        "status": "pass",
+        "evidence_path": "handoffs/TASK-20261202-AUTO-RD/artifacts/verification.json"
+      },
+      {
+        "command": "/Library/Frameworks/Python.framework/Versions/3.11/bin/python3 -m compileall -q runtime scripts/build_handoff.py",
+        "exit_code": 0,
+        "status": "pass",
+        "evidence_path": "handoffs/TASK-20261202-AUTO-RD/artifacts/verification.json"
+      },
+      {
+        "command": "/Library/Frameworks/Python.framework/Versions/3.11/bin/python3 scripts/validate_skills.py",
+        "exit_code": 0,
+        "status": "pass",
+        "evidence_path": "handoffs/TASK-20261202-AUTO-RD/artifacts/verification.json"
+      },
+      {
+        "command": "/Library/Frameworks/Python.framework/Versions/3.11/bin/python3 -m runtime.auto.runner --help",
+        "exit_code": 0,
+        "status": "pass",
+        "evidence_path": "handoffs/TASK-20261202-AUTO-RD/artifacts/verification.json"
+      },
+      {
+        "command": "/Library/Frameworks/Python.framework/Versions/3.11/bin/python3 -m unittest discover -s runtime/auto/tests -v (19 tests)",
+        "exit_code": 0,
+        "status": "pass",
+        "evidence_path": "handoffs/TASK-20261202-AUTO-RD/artifacts/verification.json"
+      }
+    ]
+  }
+}

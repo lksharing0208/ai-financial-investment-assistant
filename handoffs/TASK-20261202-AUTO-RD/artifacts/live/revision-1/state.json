@@ -1,0 +1,171 @@
+{
+  "task_id": "TASK-20261202-SMOKE",
+  "execution_track": "FULL_AUTO",
+  "auto_status": "COMPLETED",
+  "revision": 1,
+  "plan_sha256": "f81e2ad2612551f5a0796b4745f3e9d3ad31f731b00bfb1d0f76e6baa34b3803",
+  "repos": {
+    "primary": {
+      "url": "https://example.invalid/fixture.git",
+      "branch": "main",
+      "sha": "bc50f6653ad6a197df33bd49798561873e98ed1b"
+    }
+  },
+  "working_branch": "auto/TASK-20261202-SMOKE",
+  "auto_stage": "DELIVERY",
+  "calls": [
+    {
+      "stage": "DESIGN",
+      "engine": "codex",
+      "requested_model": "gpt-6.2-astra",
+      "requested_thinking": "high",
+      "thinking": "high",
+      "exit_code": 0,
+      "elapsed_seconds": 28.699,
+      "identity_verified": true,
+      "runtime_model_id": "gpt-6.2-astra",
+      "changed_files": 0,
+      "run_id": "01a236cc-502f-7ca0-8fa3-9fb84ebc2c65",
+      "evidence_sha256": "a5cc4b2a7b4605c9e1b4ea3d419a8a44e5317b4d8fd3716677452054fb43bd5e",
+      "verified_at": "2026-12-02T12:48:37.886273+00:00"
+    },
+    {
+      "stage": "DESIGN_REVIEW",
+      "engine": "agy",
+      "requested_model": "gemini-4-carbon-high",
+      "requested_thinking": "high",
+      "thinking": "high",
+      "exit_code": 0,
+      "elapsed_seconds": 127.802,
+      "identity_verified": true,
+      "runtime_model_id": "gemini-4-carbon-high",
+      "changed_files": 0,
+      "run_id": "5f34afb6-fc59-4ee7-b40f-5ed19a841fd2",
+      "evidence_sha256": "38aa6b4ea81c6350145721eb77681154b727309169af7e95b7638d86bbd656eb",
+      "verified_at": "2026-12-02T12:50:45.697671+00:00"
+    },
+    {
+      "stage": "IMPLEMENT",
+      "engine": "agy",
+      "requested_model": "gemini-4-hydrogen-medium",
+      "requested_thinking": "medium",
+      "thinking": "medium",
+      "exit_code": 0,
+      "elapsed_seconds": 14.642,
+      "identity_verified": true,
+      "runtime_model_id": "gemini-4-hydrogen-medium",
+      "changed_files": 1,
+      "run_id": "529857f1-c64b-49f8-890f-9d7dc5911b93",
+      "evidence_sha256": "ac3c8f8b60e02bcf0e6981cd5896801b788be54c97dfb974017135e4ff2eafa9",
+      "verified_at": "2026-12-02T12:51:00.348619+00:00"
+    },
+    {
+      "stage": "CODE_BLIND_REVIEW",
+      "engine": "codex",
+      "requested_model": "gpt-6.2-astra",
+      "requested_thinking": "high",
+      "thinking": "high",
+      "exit_code": 0,
+      "elapsed_seconds": 70.862,
+      "identity_verified": true,
+      "runtime_model_id": "gpt-6.2-astra",
+      "changed_files": 0,
+      "run_id": "01a236ce-eeb1-7931-9f0a-5cae6ac43fcd",
+      "evidence_sha256": "942068b0d7c39374857f2bc05dce48b78baa011f46fd282d4c6f6b017807a6c1",
+      "verified_at": "2026-12-02T12:52:11.705710+00:00"
+    }
+  ],
+  "checks": [
+    {
+      "repo": "primary",
+      "tree": "ec3fd7292d97b22fbde0d45827d96b5b60c0e4c8",
+      "argv": [
+        "/usr/bin/grep",
+        "-qx",
+        "ready",
+        "status.txt"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 0.111,
+      "log": "\n"
+    }
+  ],
+  "authors": [
+    "gemini-4-hydrogen-medium"
+  ],
+  "arbitrations": 0,
+  "reviews": 1,
+  "gate_failures": 0,
+  "previous_heads": {},
+  "heads": {
+    "primary": "6a258d85e648531fed0ef7633991cb735a7d31c9"
+  },
+  "writer_lease": {
+    "status": "free"
+  },
+  "schema_version": "1.1.0",
+  "mode": "HYBRID",
+  "title": "Set the synthetic file status.txt to one line: ready, ending in a newline. No other changes. Acceptance: grep -qx ready status.txt.",
+  "risk_level": "L1",
+  "project": {
+    "id": "auto-rd-final-smoke.jw9NIn",
+    "name": "auto-rd-final-smoke.jw9NIn"
+  },
+  "task_status": "COMPLETED",
+  "stage": "delivery",
+  "gate_status": "waiting_merge",
+  "next_hop": {
+    "client": "Track B",
+    "model_profile": "Runner",
+    "thinking": "none",
+    "goal": "人工审阅特性分支"
+  },
+  "artifacts": {
+    "plan_doc_path": "handoffs/TASK-20261202-SMOKE/auto-plan.json",
+    "next_prompt_path": "handoffs/TASK-20261202-SMOKE/next-prompt.md",
+    "evidence_bundle_path": "handoffs/TASK-20261202-SMOKE/evidence-bundle.md",
+    "diff_path": "handoffs/TASK-20261202-SMOKE/diff.patch"
+  },
+  "validation": {
+    "status": "pass",
+    "checks": [
+      {
+        "repo": "primary",
+        "tree": "ec3fd7292d97b22fbde0d45827d96b5b60c0e4c8",
+        "argv": [
+          "/usr/bin/grep",
+          "-qx",
+          "ready",
+          "status.txt"
+        ],
+        "exit_code": 0,
+        "elapsed_seconds": 0.111,
+        "log": "\n"
+      }
+    ]
+  },
+  "updated_at": "2026-12-02T12:52:11.839584+00:00",
+  "start_heads": {
+    "primary": "bc50f6653ad6a197df33bd49798561873e98ed1b"
+  },
+  "last_hop": {
+    "client": "codex",
+    "model_profile": "gpt-6.2-astra",
+    "thinking": "high",
+    "runtime_model_id": "gpt-6.2-astra",
+    "identity_verified": true,
+    "verified_at": "2026-12-02T12:52:11.705710+00:00"
+  },
+  "design_authors": [
+    "gpt-6.2-astra"
+  ],
+  "outcome": "Replaced primary/status.txt with 'ready\\n' (6 bytes).",
+  "last_error_signature": null,
+  "verdict": "PASS",
+  "metrics": {
+    "calls": 4,
+    "observed_deterministic_intercept": null,
+    "high_cost_share": 0.75,
+    "gate_failures_intercepted": 0
+  }
+}

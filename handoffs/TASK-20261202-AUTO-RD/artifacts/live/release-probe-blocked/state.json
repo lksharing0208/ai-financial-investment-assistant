@@ -1,0 +1,65 @@
+{
+  "task_id": "TASK-20261202-SMOKE",
+  "execution_track": "FULL_AUTO",
+  "auto_status": "BLOCKED",
+  "revision": 1,
+  "plan_sha256": "f81e2ad2612551f5a0796b4745f3e9d3ad31f731b00bfb1d0f76e6baa34b3803",
+  "repos": {
+    "primary": {
+      "url": "https://example.invalid/fixture.git",
+      "branch": "main",
+      "sha": "bc50f6653ad6a197df33bd49798561873e98ed1b"
+    }
+  },
+  "working_branch": "auto/TASK-20261202-SMOKE",
+  "auto_stage": "INIT_BRANCH",
+  "calls": [],
+  "checks": [],
+  "authors": [],
+  "arbitrations": 0,
+  "reviews": 0,
+  "gate_failures": 0,
+  "previous_heads": {},
+  "heads": {},
+  "writer_lease": {
+    "status": "free"
+  },
+  "schema_version": "1.1.0",
+  "mode": "HYBRID",
+  "title": "Set the synthetic file status.txt to one line: ready, ending in a newline. No other changes. Acceptance: grep -qx ready status.txt.",
+  "risk_level": "L1",
+  "project": {
+    "id": "auto-rd-release-acceptance.sYfx4K",
+    "name": "auto-rd-release-acceptance.sYfx4K"
+  },
+  "task_status": "WAITING_INPUT",
+  "stage": "exploration",
+  "gate_status": "blocked",
+  "next_hop": {
+    "client": "Track B",
+    "model_profile": "Runner",
+    "thinking": "none",
+    "goal": "核对阻断记录"
+  },
+  "artifacts": {
+    "plan_doc_path": "handoffs/TASK-20261202-SMOKE/auto-plan.json",
+    "next_prompt_path": "handoffs/TASK-20261202-SMOKE/next-prompt.md",
+    "evidence_bundle_path": null,
+    "diff_path": null
+  },
+  "validation": {
+    "status": "not_run",
+    "checks": []
+  },
+  "updated_at": "2026-12-02T12:57:48.304106+00:00",
+  "start_heads": {
+    "primary": "bc50f6653ad6a197df33bd49798561873e98ed1b"
+  },
+  "failure": "agy models failed",
+  "metrics": {
+    "calls": 0,
+    "observed_deterministic_intercept": null,
+    "high_cost_share": null,
+    "gate_failures_intercepted": 0
+  }
+}

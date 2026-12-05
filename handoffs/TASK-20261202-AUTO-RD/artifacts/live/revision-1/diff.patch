@@ -1,0 +1,8 @@
+## primary
+diff --git a/status.txt b/status.txt
+index f3d4377..395527d 100644
+--- a/status.txt
++++ b/status.txt
+@@ -1 +1 @@
+-draft
++ready

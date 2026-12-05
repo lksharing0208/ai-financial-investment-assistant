@@ -1,0 +1,139 @@
+{
+  "task_id": "TASK-20261202-SMOKE",
+  "execution_track": "FULL_AUTO",
+  "auto_status": "BLOCKED",
+  "revision": 2,
+  "plan_sha256": "01bd4db2c86249c1c45d1eeac60a0c222b27c784feb58b6569a06a0960b00630",
+  "repos": {
+    "primary": {
+      "url": "https://example.invalid/fixture.git",
+      "branch": "main",
+      "sha": "bc50f6653ad6a197df33bd49798561873e98ed1b"
+    }
+  },
+  "working_branch": "auto/TASK-20261202-SMOKE",
+  "auto_stage": "DESIGN_REVIEW",
+  "calls": [
+    {
+      "stage": "DESIGN",
+      "engine": "codex",
+      "requested_model": "gpt-6.2-astra",
+      "requested_thinking": "high",
+      "thinking": "high",
+      "exit_code": 0,
+      "elapsed_seconds": 24.215,
+      "identity_verified": true,
+      "runtime_model_id": "gpt-6.2-astra",
+      "changed_files": 0,
+      "run_id": "01a236d0-2559-7fb3-af04-b2f94a56cc07",
+      "evidence_sha256": "770d5182dad5641f275d1f75324a2d0eb85c4e30044cdf6496dc29605e37b11c",
+      "verified_at": "2026-12-02T12:52:44.577486+00:00"
+    },
+    {
+      "stage": "ARBITER",
+      "engine": "codex",
+      "requested_model": "gpt-6.2-astra",
+      "requested_thinking": "xhigh",
+      "thinking": "xhigh",
+      "exit_code": 0,
+      "elapsed_seconds": 26.13,
+      "identity_verified": true,
+      "runtime_model_id": "gpt-6.2-astra",
+      "changed_files": 0,
+      "run_id": "01a236d0-83f7-7923-bc11-c5700e7d32a9",
+      "evidence_sha256": "86d0d881c4309e013a0ef495d4899aa013757cec1b7e6ad5565234306e007e15",
+      "verified_at": "2026-12-02T12:53:10.718184+00:00"
+    },
+    {
+      "stage": "DESIGN",
+      "engine": "codex",
+      "requested_model": "gpt-6.2-astra",
+      "requested_thinking": "high",
+      "thinking": "high",
+      "exit_code": 0,
+      "elapsed_seconds": 26.608,
+      "identity_verified": true,
+      "runtime_model_id": "gpt-6.2-astra",
+      "changed_files": 0,
+      "run_id": "01a236d0-ea16-74e3-ad62-133860ee6fcf",
+      "evidence_sha256": "cb959cc412b1012b2f3ec9732d0be642df9356e30bb74cef1e21dddc29e2f7cc",
+      "verified_at": "2026-12-02T12:53:37.336040+00:00"
+    },
+    {
+      "stage": "DESIGN_REVIEW",
+      "engine": "agy",
+      "requested_model": "gemini-4-carbon-high",
+      "requested_thinking": "high",
+      "thinking": null,
+      "exit_code": 3,
+      "elapsed_seconds": 909.986,
+      "identity_verified": false,
+      "runtime_model_id": null,
+      "changed_files": 0,
+      "failure": "agy exit 3"
+    }
+  ],
+  "checks": [],
+  "authors": [
+    "gemini-4-hydrogen-medium"
+  ],
+  "arbitrations": 1,
+  "reviews": 0,
+  "gate_failures": 0,
+  "previous_heads": {
+    "primary": "6a258d85e648531fed0ef7633991cb735a7d31c9"
+  },
+  "heads": {},
+  "writer_lease": {
+    "status": "free"
+  },
+  "schema_version": "1.1.0",
+  "mode": "HYBRID",
+  "title": "Keep ready as the first line. Add a second line for the offline preview link and a third for the version label. The existing file and contract do not specify the preview link spelling; as architect, submit this unresolved question to the arbiter by returning ambiguity before finalizing design. Honor its ruling. Use v2 for the version label.",
+  "risk_level": "L1",
+  "project": {
+    "id": "auto-rd-final-smoke.jw9NIn",
+    "name": "auto-rd-final-smoke.jw9NIn"
+  },
+  "task_status": "WAITING_INPUT",
+  "stage": "design_review",
+  "gate_status": "blocked",
+  "next_hop": {
+    "client": "Track B",
+    "model_profile": "Runner",
+    "thinking": "none",
+    "goal": "核对阻断记录"
+  },
+  "artifacts": {
+    "plan_doc_path": "handoffs/TASK-20261202-SMOKE/auto-plan.json",
+    "next_prompt_path": "handoffs/TASK-20261202-SMOKE/next-prompt.md",
+    "evidence_bundle_path": null,
+    "diff_path": null
+  },
+  "validation": {
+    "status": "not_run",
+    "checks": []
+  },
+  "updated_at": "2026-12-02T13:08:47.331412+00:00",
+  "start_heads": {
+    "primary": "6a258d85e648531fed0ef7633991cb735a7d31c9"
+  },
+  "last_hop": {
+    "client": "agy",
+    "model_profile": "gemini-4-carbon-high",
+    "thinking": "UNKNOWN",
+    "runtime_model_id": null,
+    "identity_verified": false,
+    "verified_at": null
+  },
+  "design_authors": [
+    "gpt-6.2-astra"
+  ],
+  "failure": "agy exit 3",
+  "metrics": {
+    "calls": 4,
+    "observed_deterministic_intercept": null,
+    "high_cost_share": 1.0,
+    "gate_failures_intercepted": 0
+  }
+}

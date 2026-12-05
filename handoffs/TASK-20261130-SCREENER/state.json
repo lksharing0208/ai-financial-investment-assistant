@@ -10,17 +10,27 @@
   "mode": "HYBRID",
   "risk_level": "L3",
   "stage": "design_review",
-  "task_status": "WAITING_INPUT",
-  "gate_status": "blocked",
+  "task_status": "WAITING_APPROVAL",
+  "gate_status": "waiting_review",
   "working_branch": "main",
   "repos": {
     "primary": {
       "url": "https://github.com/lksharing0208/ai-financial-investment-assistant",
       "role": "orchestrator_and_design",
       "branch": "main",
-      "sha": "ac7c8ec12b62de1a0738f31d3d8d1632dce0e3fe",
-      "observed_head_sha": "ac7c8ec12b62de1a0738f31d3d8d1632dce0e3fe",
-      "dirty": true
+      "sha": "5ace38b2dc72431210765bee9e8bcdc927875f5b",
+      "observed_head_sha": "b049988cb23e5ab54bf095ee61d35c54c371484b",
+      "dirty": true,
+      "source_scope": [
+        "docs/screener/工程设计修订.md",
+        "handoffs/TASK-20261130-SCREENER/artifacts/工程设计修订摘要.md",
+        "handoffs/TASK-20261130-SCREENER/diffs/primary.patch",
+        "handoffs/TASK-20261130-SCREENER/state.json",
+        "handoffs/TASK-20261130-SCREENER/evidence-bundle.md",
+        "handoffs/TASK-20261130-SCREENER/next-prompt.md"
+      ],
+      "diff_stat": "2 files changed, 572 insertions(+), 522 deletions(-)",
+      "diff_sha256": "435d3830bec98f06208b859460c400f15dcb94e9008de7d201565fc20bd69f73"
     },
     "front": {
       "url": "https://github.com/lksharing0208/ai-finance-front",
@@ -28,7 +38,15 @@
       "branch": "main",
       "sha": "9a27153a384d983e417beffc4c30ce5242d8fd54",
       "observed_head_sha": "9a27153a384d983e417beffc4c30ce5242d8fd54",
-      "dirty": false
+      "dirty": false,
+      "source_scope": [
+        "src/router/index.ts",
+        "src/views/IndicatorScreenerView.vue",
+        "src/components/ScreenerCandidateDetail.vue",
+        "src/components/PullbackCandidatePool.vue",
+        "src/views/DashboardView.vue",
+        "src/views/SuggestionsView.vue"
+      ]
     },
     "backend": {
       "url": "https://github.com/lksharing0208/ai-finance-backend",
@@ -36,15 +54,24 @@
       "branch": "main",
       "sha": "b8783966264d65d1d71a1d31da52e2b5a3ddb18d",
       "observed_head_sha": "b8783966264d65d1d71a1d31da52e2b5a3ddb18d",
-      "dirty": false
+      "dirty": false,
+      "source_scope": [
+        "app/api/v1/trend_pullback.py",
+        "app/api/v1/strategy_operations.py",
+        "app/api/v1/mcp_proxy.py",
+        "app/services/mcp_client.py"
+      ]
     },
     "mcp": {
       "url": "https://github.com/lksharing0208/mcp-server-finance-data",
       "role": "market_data_mcp",
       "branch": "main",
       "sha": "6e97439ce0fbe0ff075c15c8463ada5ce88352df",
-      "observed_head_sha": "6e97439ce0fbe0ff075c15c8463ada5ce88352df",
-      "dirty": true
+      "observed_head_sha": "1685c1fc8a0ced49abbf6e0530d56d51113e0e5f",
+      "dirty": false,
+      "source_scope": [
+        "src/mcp_server_finance_data/"
+      ]
     },
     "specs": {
       "url": "https://github.com/lksharing0208/ai-finance-assistant",
@@ -52,7 +79,10 @@
       "branch": "main",
       "sha": "de39ae1fbc876364ea36faa974eb7d49b279324a",
       "observed_head_sha": "de39ae1fbc876364ea36faa974eb7d49b279324a",
-      "dirty": false
+      "dirty": false,
+      "source_scope": [
+        "docs/十五五核心板块候选池工作台/"
+      ]
     },
     "workbench": {
       "url": "https://github.com/lksharing0208/ai-software-workbench",
@@ -60,7 +90,12 @@
       "branch": "main",
       "sha": "3a437d24ce96543a765c4d585e2eb6775dd6430e",
       "observed_head_sha": "3a437d24ce96543a765c4d585e2eb6775dd6430e",
-      "dirty": true
+      "dirty": true,
+      "source_scope": [
+        "docs/网页端与客户端协同接力规范.md",
+        "docs/网页端与客户端接力实操手册.md",
+        "templates/handoff-state.schema.json"
+      ]
     }
   },
   "artifacts": {
@@ -68,38 +103,44 @@
     "task_doc_path": "handoffs/TASK-20261130-SCREENER/artifacts/需求澄清与界面设计.md",
     "frozen_decisions_path": "handoffs/TASK-20261130-SCREENER/decisions/人工门禁.md",
     "evidence_bundle_path": "handoffs/TASK-20261130-SCREENER/evidence-bundle.md",
-    "diff_path": null,
+    "diff_path": "handoffs/TASK-20261130-SCREENER/diffs/primary.patch",
     "test_report_path": null,
-    "review_path": "handoffs/TASK-20261130-SCREENER/reviews/工程设计独立复审.md",
+    "review_path": "handoffs/TASK-20261130-SCREENER/reviews/第二轮工程设计复审核验.md",
     "next_prompt_path": "handoffs/TASK-20261130-SCREENER/next-prompt.md",
     "design_revision_path": "docs/screener/工程设计修订.md",
-    "revision_summary_path": "handoffs/TASK-20261130-SCREENER/artifacts/工程设计修订摘要.md"
+    "design_revision_sha256": "3b4cc04110573dfe4e0c18dde9e62efd5b72ad1a76f77d54c535c9d3d1783c92",
+    "revision_summary_path": "handoffs/TASK-20261130-SCREENER/artifacts/工程设计修订摘要.md",
+    "revision_summary_sha256": "6e4ee8394cb198f10f33c38efceca01bfff92428ff0940e6cc5107f08d9e4939",
+    "previous_review_path": "handoffs/TASK-20261130-SCREENER/reviews/工程设计独立复审.md",
+    "review_sha256": "c0cf3d8eec7e23cb24f5d99130bcd9a9d2a75be462fc580c5e6028b8a869e316"
   },
   "frozen_decisions": [
     "用户已确认 D01-D17；详细裁定以 decisions/人工门禁.md 和 docs/screener/当前演进基线与人工裁定.md 为准。",
-    "F01-F10 首轮独立设计审查结论为 REVISE；工程证据和设计修订尚未闭环。",
-    "未选择的参数与状态转移细节继续保持待确认，不得由模型补定。",
-    "本任务未授权业务代码实施、数据库变更、CI/CD 或生产启用。"
+    "本轮（Antigravity / Gemini 4 Neon / High）已逐项回应第二轮独立复审（REVISE）：以反例证明 F04 批次内容摘要、快照四元组与跨日归档链摘要绑定、权威策略计划读者与 001_init.sql 唯一键冲突处理、以及锁连接与发布连接分离时的事务内排他与栅栏协议。",
+    "已补齐 F02/P3 实际可见截止与证券多版本选版及五值覆盖唯一判定顺序、F03 阻断发现日定向补跑与次日对账、F05 同日多次更正与异源异步逐行找回、F06/P-08e 除权前置顺序与挂起占额重放、F07 实际时点与接收时间契约、F09 真实路由 /indicator-screener 及仪表盘全部写入入口清零与只读回退。",
+    "保留 P-08c 409 阻断、P-08e 挂起分支、10 个 ≤22 字符审计短码、F01 四类前置依赖、F10 平台三态与 D17 双验证门禁；P-01 至 P-08e 未确认项均严格 fail-closed 阻断，不代填参数。",
+    "本任务未授权业务代码实施、数据库变更、测试/构建执行、CI/CD 或生产启用；本地 mcp@1685c1f 临时 init 提交不计入受控源码，亦不构成 F01 关闭。"
   ],
   "last_hop": {
-    "client": "Codex",
-    "provider": "OpenAI",
-    "model_profile": "GPT",
-    "runtime_model_id": null,
-    "identity_verified": false,
-    "verified_at": null,
-    "thinking": "unverified",
-    "summary": "静态复审 REVISE。F04 为 P0；F01 前置与实施授权未关闭。精确运行身份未核实。"
+    "client": "Antigravity",
+    "provider": "Google",
+    "model_profile": "Neon",
+    "runtime_model_id": "Gemini 4 Neon",
+    "thinking": "High",
+    "identity_verified": true,
+    "verified_at": "2026-12-01T21:07:24+08:00",
+    "identity_source": "由当前 Antigravity 会话客户端模型选择事件（Gemini 4 Neon (High)）与本轮用户指定（Antigravity / Neon / 高）双向核验；客户端未单独暴露更底层服务端部署端点标识。",
+    "summary": "完成第二轮复审后的工程设计返修，交付新版工程设计修订正文、逐项映射修订摘要、相对 primary@origin/main(5ace38b) 的可重建 primary.patch（隔离目录逐字节验证一致）及完整交接材料，状态置为待独立复审并释放 writer_lease。"
   },
   "next_hop": {
-    "client": "Gemini Web / Antigravity",
-    "provider": null,
-    "model_profile": "Neon",
+    "client": "Codex Work Mode 或 ChatGPT Web（只读独立复审）",
+    "provider": "OpenAI",
+    "model_profile": "独立 GPT（排除全部设计作者）",
     "runtime_model_id": null,
+    "thinking": "High",
     "identity_verified": false,
     "verified_at": null,
-    "thinking": "High",
-    "goal": "按 next-prompt.md 修订工程设计，再送独立复审。"
+    "goal": "排除全部设计作者（ChatGPT/Sol、Gemini、Gemini 4 Carbon、Gemini 4 Neon），对新版工程设计修订正文、逐项映射摘要与 primary.patch 执行第三轮只读独立复审，核验 F04 反例及 F02/F03/F05/F06/F07/F09 全部闭环情况，输出复审结论至 reviews/。"
   },
   "writer_lease": {
     "status": "free",
@@ -114,13 +155,18 @@
     "required_independent_review": true,
     "reviewer_read_only": true,
     "author_models": [
-      "ChatGPT/Sol (runtime model ID unverified)"
+      "ChatGPT/Sol (runtime model ID unverified)",
+      "Gemini (first revision draft, runtime model ID unverified)",
+      "Gemini 4 Carbon (Antigravity, thinking: High, client UI selection verified)",
+      "Gemini 4 Neon (Antigravity, thinking: High, client UI selection verified)"
     ],
     "excluded_reviewers": [
       "ChatGPT/Sol",
-      "本轮修订稿实际作者及实质参与编写者"
+      "Gemini (first revision draft)",
+      "Gemini 4 Carbon",
+      "Gemini 4 Neon"
     ],
-    "revision_author": "Gemini（稿件署名，准确运行模型待核验）"
+    "revision_author": "Antigravity / Gemini 4 Neon (thinking: High; verified at 2026-12-01T21:07:24+08:00)"
   },
   "authorization": {
     "authorized_actions": [
@@ -137,29 +183,61 @@
       "live_trading"
     ],
     "authorized_by": "user",
-    "authorized_at": "2026-11-30"
+    "authorized_at": "2026-12-01T21:07:24+08:00"
   },
   "validation": {
     "status": "not_run",
-    "checks": [],
-    "notes": "仅静态复审；测试、构建、联调、数据库变更、CI/CD、历史逐日回放及样本外验证均未执行。"
+    "checks": [
+      {
+        "command": "git -C /tmp/verify-screener-patch apply --check && apply + cmp -s + shasum -a 256",
+        "status": "pass",
+        "exit_code": 0,
+        "environment": "local_static_patch_verify",
+        "executed_at": "2026-12-01T21:22:33+08:00",
+        "evidence_path": "handoffs/TASK-20261130-SCREENER/evidence-bundle.md"
+      },
+      {
+        "command": "python3 audit short-code ASCII length check (10 codes <= 24, max=22) + grep /screener? check",
+        "status": "pass",
+        "exit_code": 0,
+        "environment": "local_static_doc_verify",
+        "executed_at": "2026-12-01T21:20:52+08:00",
+        "evidence_path": "handoffs/TASK-20261130-SCREENER/evidence-bundle.md"
+      }
+    ],
+    "notes": "仅完成六仓基线核验、静态补丁重建逐字节核对、10 个审计短码长度核验与路由字符串排查。业务测试、构建、数据库迁移/DDL、并发压测、联调、CI/CD、D17 历史回放/样本外验证与生产操作均 not_run。"
   },
   "retry_control": {
-    "retry_count": 0,
+    "retry_count": 1,
     "max_retries": 3,
-    "last_error_signature": null,
+    "last_error_signature": "second_round_review_REVISE",
     "model_escalation_level": 0
   },
   "handoff": {
     "protocol_version": "1.1.0",
-    "state_revision": 2,
+    "state_revision": 5,
     "baseline_policy": "strict_head_match",
-    "previous_state_sha": "43746f62ed0cc2e787a59eb0405b533e60637407",
-    "captured_at": "2026-12-01T11:57:17+00:00"
+    "previous_state_sha": "10b30652ded3db97f841a447987b0c8a9fef25da",
+    "captured_at": "2026-12-01T21:23:00+08:00"
   },
   "original_updated_at": "2026-11-30",
   "archived_at": "2026-12-01T08:27:00Z",
-  "updated_at": "2026-12-01T11:57:17+00:00",
+  "updated_at": "2026-12-01T21:23:00+08:00",
   "requires_human": true,
-  "review_result": "REVISE"
+  "review_result": "PENDING_INDEPENDENT_REVIEW",
+  "previous_review_result": "REVISE",
+  "gate_reason": "第二轮复审返修已完成，当前状态为待独立复审；设计尚未冻结，F01(P-08a)、P-01..P-08e 人工门禁、本地 Git 漂移治理及 D17 双验证继续阻断后续阶段。",
+  "pending_decision": "先由排除全部设计作者的独立 GPT 执行第三轮只读设计复审；业务、风控、数据与安全负责人按职责继续裁定 P-01..P-08e 并推进 F01 前置与本地 Git 漂移收口。",
+  "resume_from": "handoffs/TASK-20261130-SCREENER/next-prompt.md",
+  "previous_review_hop": {
+    "client": "Codex Work Mode",
+    "provider": "OpenAI",
+    "model_profile": "Astra",
+    "runtime_model_id": "GPT-6.2 ASTRA",
+    "thinking": "High",
+    "identity_verified": true,
+    "verified_at": "2026-12-01T21:02:21+08:00",
+    "identity_source": "上一棒用户针对当前客户端实际选择回答「GPT-6.2 ASTRA 高」。保留所报模型标识原文，未读取到独立服务端部署标识。",
+    "summary": "完成第二轮只读设计复审，书面结论 REVISE。"
+  }
 }

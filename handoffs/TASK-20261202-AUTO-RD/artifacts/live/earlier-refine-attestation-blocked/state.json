@@ -1,0 +1,126 @@
+{
+  "task_id": "TASK-20261202-SMOKE",
+  "execution_track": "FULL_AUTO",
+  "task_status": "BLOCKED",
+  "revision": 2,
+  "plan_sha256": "01bd4db2c86249c1c45d1eeac60a0c222b27c784feb58b6569a06a0960b00630",
+  "repos": {
+    "primary": {
+      "url": "https://example.invalid/fixture.git",
+      "branch": "main",
+      "sha": "bc50f6653ad6a197df33bd49798561873e98ed1b"
+    }
+  },
+  "working_branch": "auto/TASK-20261202-SMOKE",
+  "stage": "BUILD_HANDOFF",
+  "calls": [
+    {
+      "stage": "DESIGN",
+      "engine": "codex",
+      "requested_model": "gpt-6.2-astra",
+      "thinking": "high",
+      "exit_code": 0,
+      "elapsed_seconds": 23.684,
+      "identity_verified": true,
+      "runtime_model_id": "gpt-6.2-astra",
+      "changed_files": 0,
+      "run_id": "01a236c4-7acf-7553-a784-7ac69a55c187",
+      "evidence_sha256": "c26d058ce9199d85ba67336fe17194273f515e2ee1b743c19d4735b1f331449f",
+      "verified_at": "2026-12-02T12:39:59.490008+00:00"
+    },
+    {
+      "stage": "ARBITER",
+      "engine": "codex",
+      "requested_model": "gpt-6.2-astra",
+      "thinking": "xhigh",
+      "exit_code": 0,
+      "elapsed_seconds": 28.852,
+      "identity_verified": true,
+      "runtime_model_id": "gpt-6.2-astra",
+      "changed_files": 0,
+      "run_id": "01a236c4-d753-7ec1-8bfc-f5354ee6db7b",
+      "evidence_sha256": "fa0a6d9b12b7e2ce74da60f3ba6a2c9b9080a3e84cb170abd4c1ddc8af15038e",
+      "verified_at": "2026-12-02T12:40:28.351094+00:00"
+    },
+    {
+      "stage": "DESIGN",
+      "engine": "codex",
+      "requested_model": "gpt-6.2-astra",
+      "thinking": "high",
+      "exit_code": 0,
+      "elapsed_seconds": 28.454,
+      "identity_verified": true,
+      "runtime_model_id": "gpt-6.2-astra",
+      "changed_files": 0,
+      "run_id": "01a236c5-481e-7fd0-b062-517f522058ac",
+      "evidence_sha256": "5ed14c5d3b14d9fe24fed4d4e2ca5fde4db99c2e33e868bf7dabd004ac2c24a9",
+      "verified_at": "2026-12-02T12:40:56.814011+00:00"
+    },
+    {
+      "stage": "DESIGN_REVIEW",
+      "engine": "agy",
+      "requested_model": "gemini-4-carbon-high",
+      "thinking": "high",
+      "exit_code": 0,
+      "elapsed_seconds": 781.514,
+      "identity_verified": true,
+      "runtime_model_id": "gemini-4-carbon-high",
+      "changed_files": 0,
+      "run_id": "e35164b6-5b6a-4711-a2e8-48a34b6cabb8",
+      "evidence_sha256": "ce45192c9af9f57ee8162c6521be27625ae8577ccfb9249f63cd0606dd022ad3",
+      "verified_at": "2026-12-02T12:53:58.352224+00:00"
+    },
+    {
+      "stage": "IMPLEMENT",
+      "engine": "agy",
+      "requested_model": "gemini-4-hydrogen-medium",
+      "thinking": "medium",
+      "exit_code": 0,
+      "elapsed_seconds": 18.674,
+      "identity_verified": true,
+      "runtime_model_id": "gemini-4-hydrogen-medium",
+      "changed_files": 1,
+      "run_id": "42b6a3c9-f018-4cf6-94c4-6c9bcff4438a",
+      "evidence_sha256": "ac49f415ba986c8f24d7e77b3a73e7e49dedbd67646364df28fbcd58d5bf4c1f",
+      "verified_at": "2026-12-02T12:54:17.034205+00:00"
+    }
+  ],
+  "checks": [
+    {
+      "repo": "primary",
+      "tree": "db83afd3f1d0e49cc2826949ef7b8a83bfaae692",
+      "argv": [
+        "/usr/bin/grep",
+        "-qx",
+        "ready",
+        "status.txt"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 0.112,
+      "log": "\n"
+    }
+  ],
+  "authors": [
+    "gemini-4-hydrogen-medium"
+  ],
+  "arbitrations": 1,
+  "reviews": 0,
+  "gate_failures": 0,
+  "previous_heads": {
+    "primary": "139e5e3d6555fe31087109a7f3ab0077f805d75d"
+  },
+  "heads": {},
+  "writer_lease": {
+    "status": "free"
+  },
+  "start_heads": {
+    "primary": "139e5e3d6555fe31087109a7f3ab0077f805d75d"
+  },
+  "outcome": "Updated primary/status.txt to include ready, ./preview.html, and v2 with a trailing newline per the approved design.",
+  "failure": "Command '['/Library/Frameworks/Python.framework/Versions/3.11/bin/python3', '/private/tmp/auto-rd-delivery.23RkKL/scripts/build_handoff.py', '--task-id', 'TASK-20261202-SMOKE', '--auto-evidence', '/private/tmp/auto-rd-acceptance.xZHQm4/handoffs/TASK-20261202-SMOKE', '--runtime-model-id', 'gemini-4-hydrogen-medium', '--identity-verified', '--verified-at', '2026-12-02T12:54:17.034205+00:00', '--repo', 'primary=/private/tmp/auto-rd-acceptance.xZHQm4/handoffs/TASK-20261202-SMOKE/worktrees/primary', '--auto-base', 'primary=bc50f6653ad6a197df33bd49798561873e98ed1b']' returned non-zero exit status 1.",
+  "metrics": {
+    "calls": 5,
+    "high_cost_share": 0.8,
+    "gate_failures_intercepted": 0
+  }
+}

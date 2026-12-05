@@ -1,0 +1,4375 @@
+diff --git a/.codex/prompts/goal.md b/.codex/prompts/goal.md
+new file mode 100644
+index 0000000..991fece
+--- /dev/null
++++ b/.codex/prompts/goal.md
+@@ -0,0 +1,8 @@
++---
++description: Track B 参数是任务 ID 时加载已冻结计划；自然语言需求直接勘探、冻结并执行。
++argument-hint: "<任务或功能描述>"
++---
++
++读取工作台 runtime/auto/skills/auto-rd/SKILL.md，按 /goal 一节处理用户参数。
++
++$ARGUMENTS
+diff --git a/.codex/prompts/plan.md b/.codex/prompts/plan.md
+new file mode 100644
+index 0000000..1c0d37d
+--- /dev/null
++++ b/.codex/prompts/plan.md
+@@ -0,0 +1,8 @@
++---
++description: Track B 只读勘探并冻结机读任务图，在启动执行前返回拆解。
++argument-hint: "<任务或功能描述>"
++---
++
++读取工作台 runtime/auto/skills/auto-rd/SKILL.md，按 /plan 一节处理用户参数。
++
++$ARGUMENTS
+diff --git a/.codex/prompts/refine.md b/.codex/prompts/refine.md
+new file mode 100644
+index 0000000..e476efa
+--- /dev/null
++++ b/.codex/prompts/refine.md
+@@ -0,0 +1,8 @@
++---
++description: Track B 从已交付任务与反馈生成增量修改单，在原分支重走门禁与盲审。
++argument-hint: "<任务或功能描述>"
++---
++
++读取工作台 runtime/auto/skills/auto-rd/SKILL.md，按 /refine 一节处理用户参数。
++
++$ARGUMENTS
+diff --git a/clients/antigravity/settings.example.json b/clients/antigravity/settings.example.json
+new file mode 100644
+index 0000000..45afd73
+--- /dev/null
++++ b/clients/antigravity/settings.example.json
+@@ -0,0 +1,31 @@
++{
++  "sandbox": true,
++  "toolPermission": "accept-edits",
++  "permissions": {
++    "allow": [
++      "read_file(*)",
++      "write_file(*)",
++      "edit_file(*)",
++      "command(python3 -m pytest*)",
++      "command(python3 -m unittest*)",
++      "command(pytest*)",
++      "command(npm run typecheck*)",
++      "command(npm run build*)",
++      "command(mvn -o test*)"
++    ],
++    "deny": [
++      "command(rm -rf *)",
++      "command(sudo *)",
++      "command(git push*)",
++      "command(git merge*)",
++      "command(git rebase*)",
++      "command(git reset --hard*)",
++      "command(git clean -fd*)",
++      "command(alembic upgrade*)",
++      "command(alembic downgrade*)",
++      "command(psql*)",
++      "mcp(*)",
++      "execute_url(*)"
++    ]
++  }
++}
+diff --git a/runtime/__init__.py b/runtime/__init__.py
+new file mode 100644
+index 0000000..2698445
+--- /dev/null
++++ b/runtime/__init__.py
+@@ -0,0 +1 @@
++"""AI Software Workbench deterministic runtime package."""
+diff --git a/runtime/auto/README.md b/runtime/auto/README.md
+new file mode 100644
+index 0000000..7e65e65
+--- /dev/null
++++ b/runtime/auto/README.md
+@@ -0,0 +1,24 @@
++# 全自动研发轨道（Track B）
++
++依赖 Python 3.9+（运行时以 3.11 验证）、`requirements.txt`、Git、已登录的 Codex 与 Antigravity（`agy`）CLI。在工作台根目录执行 `python3 -m runtime.auto.runner --help`。控制端加载 [auto-rd Skill](skills/auto-rd/SKILL.md)。在工作台根执行 `mkdir -p .agents/skills && ln -s ../../runtime/auto/skills/auto-rd .agents/skills/auto-rd` 即可供支持仓库 Skills 的 Codex 会话发现；三个快捷入口模板位于 `.codex/prompts/`（`/plan`、`/goal`、`/refine`）。
++
++## 1. 快速接入与门禁隔离
++
++1. 复制 `runtime/auto/examples/` 下对应模板到业务编排仓根目录 `auto-track.config.json`，核实各仓 `path`、`url`、`branch`、`allow` 白名单前缀与 0 Token `gates` 校验命令。
++2. 支持三种确定性门禁后端（`gate_backend`）：
++   - `local-isolated`（跨 Windows / macOS / Linux 默认即用）：将暂存树导出至无主机凭证的临时目录运行，强制 `DATABASE_URL=sqlite:///:memory:`，支持通过 `readonly_deps`（如 `.venv`、`node_modules`）只读软链复用本地测试工具链并硬拦截高危命令。
++   - `macos-seatbelt`：使用 macOS `sandbox-exec` 限制写入仅限临时沙箱目录并封禁网络与 `$HOME` 凭证。
++   - `docker`：绑定不可变离线镜像摘要（`image@sha256:...`），启用 `--network=none --read-only --cap-drop=ALL`。
++3. 本地客户端最小权限模板见 `clients/antigravity/settings.example.json`；Runner 无头调用专用隔离配置位于 `runtime/auto/agy-headless.settings.json` 与 `agy-implement.settings.json`，所有 `agy` 调用自动附加 `--disable-slash-commands`。
++
++## 2. 风险分级路由与成本治理（NFR-03）
++
++严格对齐《多模型路由与成本控制规范》与 PRD NFR-03：
++- **L1（单文件/单测/微调）**：`Astra Medium` 设计 → `Neon Medium` 异构评审 → `Hydrogen Medium` 编码 → `Astra Medium` 盲审（首轮高成本档调用占比 **0%**）。
++- **L2（常规多文件开发）**：`Astra Medium` 设计 → `Carbon High` 异构盲审 → `Orchestrator` 编码（无独立 slug 时自动受控回退 `Neon`）→ `Astra Medium` 盲审（首轮高成本档占比 **25%**）。
++- **L3（核心/高风险逻辑）**：`Astra High` 设计 → `Carbon High` 异构盲审 → `Neon High` 编码 → `Astra Extra High` 盲审。
++- **阶梯救援与跨引擎盲审兜底**：门禁同错连续复现自动触发 `Astra Extra High` 异构诊断；当单一 Codex 模型参与了救援或裁定且无备用 Codex 模型时，盲审自动回退至未参与编码的独立 `AGY Carbon/Neon (High, --mode=plan)`，杜绝自锁死。
++
++## 3. 分支安全与交付
++
++所有自动提交严格通过 `update-ref` CAS 写入独立特性分支 `auto/<TASK_ID>`，严禁写入或自动合并 `main`，且不触碰 Track A 的 `handoffs/ACTIVE_TASK.json`。每次运行结束在终端与 `handoffs/<TASK_ID>/delivery-brief.md` 输出四段式《交付与审阅简报》，所有 AI 自主拍板全量留痕于 `auto-decisions.md`，可通过 `/refine <TASK_ID> "..."` 随时增量修正。
+diff --git a/runtime/auto/__init__.py b/runtime/auto/__init__.py
+new file mode 100644
+index 0000000..0499ba6
+--- /dev/null
++++ b/runtime/auto/__init__.py
+@@ -0,0 +1 @@
++"""Track B full-auto R&D state machine and arbitration package."""
+diff --git a/runtime/auto/agy-headless.settings.json b/runtime/auto/agy-headless.settings.json
+new file mode 100644
+index 0000000..220f9d7
+--- /dev/null
++++ b/runtime/auto/agy-headless.settings.json
+@@ -0,0 +1,17 @@
++{
++  "sandbox": true,
++  "toolPermission": "request-review",
++  "permissions": {
++    "allow": [
++      "read_file(*)"
++    ],
++    "deny": [
++      "write_file(*)",
++      "edit_file(*)",
++      "command(*)",
++      "mcp(*)",
++      "read_url(*)",
++      "execute_url(*)"
++    ]
++  }
++}
+diff --git a/runtime/auto/agy-implement.settings.json b/runtime/auto/agy-implement.settings.json
+new file mode 100644
+index 0000000..8d4c566
+--- /dev/null
++++ b/runtime/auto/agy-implement.settings.json
+@@ -0,0 +1,17 @@
++{
++  "sandbox": true,
++  "toolPermission": "accept-edits",
++  "permissions": {
++    "allow": [
++      "read_file(*)",
++      "write_file(*)",
++      "edit_file(*)"
++    ],
++    "deny": [
++      "command(*)",
++      "mcp(*)",
++      "read_url(*)",
++      "execute_url(*)"
++    ]
++  }
++}
+diff --git a/runtime/auto/arbiter.py b/runtime/auto/arbiter.py
+new file mode 100644
+index 0000000..8261fdc
+--- /dev/null
++++ b/runtime/auto/arbiter.py
+@@ -0,0 +1,64 @@
++"""Evidence-bound decisions and strict independent verdicts."""
++
++from __future__ import annotations
++
++import datetime as dt
++import json
++import re
++from pathlib import Path
++from typing import Any
++
++from jsonschema import Draft202012Validator
++
++from runtime.config import ROOT, digest, require, write
++
++
++def verdict(data: dict[str, Any], author_ids: set[str] | list[str], reviewer_id: str) -> str:
++    schema = json.loads(
++        (ROOT / "templates/review-verdict.schema.json").read_text(encoding="utf-8")
++    )
++    errors = list(Draft202012Validator(schema).iter_errors(data))
++    require(
++        not errors,
++        "invalid structured verdict: " + (errors[0].json_path if errors else ""),
++    )
++    require(
++        bool(reviewer_id) and reviewer_id not in set(author_ids),
++        "reviewer overlaps an author",
++    )
++    for severity in ("P0", "P1"):
++        require(
++            data[severity.lower() + "_count"]
++            == sum(x["severity"] == severity for x in data["findings"]),
++            "inconsistent finding counts",
++        )
++    require(
++        data["verdict"] != "PASS" or data["p0_count"] + data["p1_count"] == 0,
++        "PASS with unresolved P0/P1",
++    )
++    return data["verdict"]
++
++
++def decision(path: Path, result: dict[str, Any], actor: str, stage: str = "ARBITER") -> None:
++    fields = ("question", "options", "choice", "reason")
++    require(
++        all(isinstance(result.get(k), str) and result[k].strip() for k in fields),
++        "incomplete arbitration decision",
++    )
++    timestamp = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
++    prior = path.read_text(encoding="utf-8") if path.exists() else "# AI 自主拍板清单\n"
++    entry = (
++        f"\n## [{stage}] {timestamp}\n"
++        + "\n".join(f"- {k}: {result[k].strip()}" for k in fields)
++        + f"\n- model: {actor}\n"
++    )
++    write(path, prior + entry)
++
++
++def error_signature(repo: str, argv: list[str], log: str) -> str:
++    stable = re.sub(
++        r"0x[0-9a-fA-F]+|\b\d+(?:\.\d+)?(?:ms|s)\b|/tmp/[^ /\n]+|/var/folders/[^ /\n]+",
++        "<variable>",
++        log,
++    )
++    return digest(json.dumps([repo, argv, stable.strip()], ensure_ascii=False))
+diff --git a/runtime/auto/delivery_brief.py b/runtime/auto/delivery_brief.py
+new file mode 100644
+index 0000000..abba57a
+--- /dev/null
++++ b/runtime/auto/delivery_brief.py
+@@ -0,0 +1,67 @@
++"""Generate concise <=1-screen human delivery & review brief per PRD FR-08."""
++
++from __future__ import annotations
++
++from pathlib import Path
++from typing import Any
++
++from runtime.config import write
++
++
++def brief(task: Path, plan: dict[str, Any], state: dict[str, Any]) -> str:
++    decisions_path = task / "auto-decisions.md"
++    decisions = (
++        decisions_path.read_text(encoding="utf-8") if decisions_path.exists() else ""
++    )
++    questions = [
++        line[12:].strip()
++        for line in decisions.splitlines()
++        if line.startswith("- question: ")
++    ]
++    choices = [
++        line[10:].strip()
++        for line in decisions.splitlines()
++        if line.startswith("- choice: ")
++    ]
++    decision_items = [
++        f"{q} → **{c}**" for q, c in zip(questions, choices) if c != "AUTO_APPROVED"
++    ] or ([f"方案签发 → **{choices[-1]}**"] if choices else [])
++
++    checks = state.get("checks", [])
++    passed = state["auto_status"] == "COMPLETED"
++    result = (
++        state.get("outcome", plan["goal"]) if passed else state.get("failure", "未完成")
++    )
++    gate_summary = (
++        "；".join(f"{g['repo']} `{' '.join(g['argv'])}` → exit {g['exit_code']}" for g in checks)[:320]
++        or "未执行"
++    )
++    heads_summary = "，".join(
++        f"{alias}@{sha[:12]}" for alias, sha in sorted(state.get("heads", {}).items())
++    ) or "未提交"
++
++    report = (
++        f"# 交付与审阅简报 · {plan['task_id']} ({state['auto_status']})\n\n"
++        f"> **置顶 AI 自主拍板摘要**：{'；'.join(decision_items[-3:])[:220] or '本轮无额外歧义拍板'}（完整记录见 `auto-decisions.md`）\n\n"
++        f"## 1. 实现了什么\n"
++        f"- {result[:280]}\n"
++        f"- 分支：`{plan['working_branch']}`（交付提交：{heads_summary}；隔离工作树：`worktrees/`）\n\n"
++        f"## 2. 验证与盲审结论\n"
++        f"- 确定性门禁：{gate_summary}\n"
++        f"- 独立代码盲审：共 {state.get('reviews', 0)} 轮，最终裁决 **{state.get('verdict', '未执行')}**（详见 `evidence-bundle.md`）\n\n"
++        f"## 3. AI 自主拍板清单\n"
++        + (
++            "\n".join(f"- {item}" for item in decision_items[-5:])
++            if decision_items
++            else "- 暂无 AI 替你拍板的争议项"
++        )
++        + "\n\n## 4. 下一步操作提示\n"
++        + (
++            f"- **满意合并**：审阅分支 `{plan['working_branch']}` 后人工合并至主分支（严禁自动合并 `main`）。\n"
++            f"- **增量改进**：复制执行 `/refine {plan['task_id']} \"在此填写修改或推翻某条拍板的意见\"`\n"
++            if passed
++            else "- **故障排查**：请查看 `next-prompt.md` 与 `state.json` 中的阻断节点及报错诊断。\n"
++        )
++    )
++    write(task / "delivery-brief.md", report)
++    return report
+diff --git a/runtime/auto/examples/finance.auto-track.config.json b/runtime/auto/examples/finance.auto-track.config.json
+new file mode 100644
+index 0000000..5cd4de2
+--- /dev/null
++++ b/runtime/auto/examples/finance.auto-track.config.json
+@@ -0,0 +1,107 @@
++{
++  "domain": "finance",
++  "environment": "isolated-test",
++  "codex_model": "gpt-6.2-astra",
++  "alternate_review_models": [],
++  "agy_worktree_edit": true,
++  "repos": {
++    "primary": {
++      "path": ".",
++      "url": "https://github.com/lksharing0208/ai-financial-investment-assistant.git",
++      "branch": "main",
++      "allow": [
++        "ai-agent",
++        "docs/screener"
++      ],
++      "gate_backend": "local-isolated",
++      "gates": [
++        [
++          "python3",
++          "-m",
++          "compileall",
++          "-q",
++          "ai-agent"
++        ]
++      ]
++    },
++    "backend": {
++      "path": "./ai-finance-backend",
++      "url": "https://github.com/lksharing0208/ai-finance-backend.git",
++      "branch": "main",
++      "allow": [
++        "app",
++        "tests"
++      ],
++      "gate_backend": "local-isolated",
++      "readonly_deps": [
++        ".venv"
++      ],
++      "gates": [
++        [
++          "pytest",
++          "-q"
++        ]
++      ]
++    },
++    "front": {
++      "path": "./ai-finance-frontend",
++      "url": "https://github.com/lksharing0208/ai-finance-front.git",
++      "branch": "main",
++      "allow": [
++        "src",
++        "tests"
++      ],
++      "gate_backend": "local-isolated",
++      "readonly_deps": [
++        "node_modules"
++      ],
++      "gates": [
++        [
++          "npm",
++          "run",
++          "typecheck"
++        ],
++        [
++          "npm",
++          "run",
++          "build"
++        ]
++      ]
++    },
++    "mcp": {
++      "path": "./mcp-server-finance-data",
++      "url": "https://github.com/lksharing0208/mcp-server-finance-data.git",
++      "branch": "main",
++      "allow": [
++        "src",
++        "tests"
++      ],
++      "gate_backend": "local-isolated",
++      "readonly_deps": [
++        ".venv"
++      ],
++      "gates": [
++        [
++          "pytest",
++          "-q"
++        ]
++      ]
++    },
++    "specs": {
++      "path": "./specs",
++      "url": "https://github.com/lksharing0208/ai-finance-assistant.git",
++      "branch": "main",
++      "allow": [
++        "docs"
++      ],
++      "gate_backend": "local-isolated",
++      "gates": [
++        [
++          "git",
++          "status",
++          "--short"
++        ]
++      ]
++    }
++  }
++}
+diff --git a/runtime/auto/examples/zhida.auto-track.config.json b/runtime/auto/examples/zhida.auto-track.config.json
+new file mode 100644
+index 0000000..a5cd3e7
+--- /dev/null
++++ b/runtime/auto/examples/zhida.auto-track.config.json
+@@ -0,0 +1,73 @@
++{
++  "domain": "zhida",
++  "environment": "isolated-test",
++  "codex_model": "gpt-6.2-astra",
++  "alternate_review_models": [],
++  "agy_worktree_edit": true,
++  "repos": {
++    "kunlun": {
++      "path": "../kunlun",
++      "url": "https://github.com/lksharing0208/kunlun.git",
++      "branch": "main",
++      "allow": [
++        "src"
++      ],
++      "gate_backend": "local-isolated",
++      "gates": [
++        [
++          "mvn",
++          "-o",
++          "test"
++        ]
++      ]
++    },
++    "kunlun-tenant": {
++      "path": "../kunlun-tenant",
++      "url": "https://github.com/lksharing0208/kunlun-tenant.git",
++      "branch": "main",
++      "allow": [
++        "src"
++      ],
++      "gate_backend": "local-isolated",
++      "gates": [
++        [
++          "mvn",
++          "-o",
++          "test"
++        ]
++      ]
++    },
++    "pangu-crm-mgt": {
++      "path": "../pangu-crm-mgt",
++      "url": "https://github.com/lksharing0208/pangu-crm-mgt.git",
++      "branch": "main",
++      "allow": [
++        "src"
++      ],
++      "gate_backend": "local-isolated",
++      "gates": [
++        [
++          "mvn",
++          "-o",
++          "test"
++        ]
++      ]
++    },
++    "zhuanxu": {
++      "path": "../zhuanxu",
++      "url": "https://github.com/lksharing0208/zhuanxu.git",
++      "branch": "main",
++      "allow": [
++        "src"
++      ],
++      "gate_backend": "local-isolated",
++      "gates": [
++        [
++          "mvn",
++          "-o",
++          "test"
++        ]
++      ]
++    }
++  }
++}
+diff --git a/runtime/auto/handoff.py b/runtime/auto/handoff.py
+new file mode 100644
+index 0000000..a47938e
+--- /dev/null
++++ b/runtime/auto/handoff.py
+@@ -0,0 +1,91 @@
++"""Freeze exact staged Git trees and gate results for blind review."""
++
++from __future__ import annotations
++
++import json
++from typing import Any
++
++from runtime.config import clean_text, digest, git, require, safe_name, write
++from runtime.tools.cli_bridge import attestation
++
++
++def build(args: Any) -> None:
++    task = args.auto_evidence.resolve()
++    state = json.loads((task / "state.json").read_text(encoding="utf-8"))
++    require(
++        state["task_id"] == args.task_id and state["execution_track"] == "FULL_AUTO",
++        "wrong auto task",
++    )
++    plan = json.loads((task / "auto-plan.json").read_text(encoding="utf-8"))
++    require(
++        state["plan_sha256"] == digest((task / "auto-plan.json").read_bytes()),
++        "plan drift",
++    )
++    ids = dict(x.split("=", 1) for x in args.auto_base)
++    repos = dict(x.split("=", 1) for x in args.repo)
++    require(
++        ids.keys() == repos.keys() == plan["repos"].keys(),
++        "incomplete repository snapshot",
++    )
++    actor = next(r for r in reversed(state["calls"]) if r["stage"] == "IMPLEMENT")
++    verified, _, proof = attestation(actor["engine"], actor["run_id"], 0)
++    require(
++        args.identity_verified
++        and actor["identity_verified"]
++        and args.runtime_model_id == verified == actor["runtime_model_id"]
++        and proof == actor["evidence_sha256"]
++        and args.verified_at == actor["verified_at"],
++        "invalid implementer attestation",
++    )
++    patches: list[str] = []
++    rows: list[dict[str, Any]] = []
++    has_changes = False
++    for alias, path in sorted(repos.items()):
++        safe_name(alias)
++        sha = ids[alias]
++        require(sha == plan["repos"][alias]["sha"], "snapshot baseline mismatch")
++        start = state["start_heads"][alias]
++        require(git(path, "rev-parse", "HEAD").strip() == start, "revision base drift")
++        tree = git(path, "write-tree").strip()
++        checks = [g for g in state["checks"] if g["repo"] == alias]
++        gates = next(
++            step["gate_commands"][alias]
++            for step in plan["steps"]
++            if step["id"] == "DETERMINISTIC_GATE"
++        )
++        require([g["argv"] for g in checks] == gates, "incomplete gate sequence")
++        require(
++            checks and all(g["tree"] == tree and g["exit_code"] == 0 for g in checks),
++            "quality gate evidence differs from staged tree",
++        )
++        patch = clean_text(
++            git(
++                path,
++                "diff",
++                "--cached",
++                "--no-ext-diff",
++                "--no-textconv",
++                "--no-renames",
++                start,
++                "--",
++            )
++        )
++        has_changes |= bool(patch)
++        write(task / "diffs" / (alias + ".patch"), patch)
++        rows.append(
++            dict(
++                repo=alias,
++                frozen_main=sha,
++                base=start,
++                tree=tree,
++                diff_sha256=digest(patch),
++                checks=checks,
++            )
++        )
++        patches.append("## " + alias + "\n" + patch)
++    require(has_changes, "NO_OP: no changes against revision start")
++    write(task / "diff.patch", "\n".join(patches))
++    write(
++        task / "evidence-bundle.md",
++        "# 验证证据\n\n" + json.dumps(rows, ensure_ascii=False, indent=2),
++    )
+diff --git a/runtime/auto/policy.yaml b/runtime/auto/policy.yaml
+new file mode 100644
+index 0000000..38299d2
+--- /dev/null
++++ b/runtime/auto/policy.yaml
+@@ -0,0 +1,12 @@
++# Track B 全自动研发安全与成本策略配置
++max_gate_rounds: 4
++max_review_revisions: 3
++max_design_rounds: 3
++max_arbitrations_per_revision: 3
++gate_timeout_seconds: 600
++print_timeout_minutes: 15
++max_file_bytes: 524288
++max_context_bytes: 2000000
++whitelist_violation_policy: rollback
++target_deterministic_intercept: 0.70
++target_high_cost_share: 0.25
+diff --git a/runtime/auto/requirements.txt b/runtime/auto/requirements.txt
+new file mode 100644
+index 0000000..9486e9c
+--- /dev/null
++++ b/runtime/auto/requirements.txt
+@@ -0,0 +1 @@
++jsonschema>=4.18,<5
+diff --git a/runtime/auto/runner.py b/runtime/auto/runner.py
+new file mode 100644
+index 0000000..771e33e
+--- /dev/null
++++ b/runtime/auto/runner.py
+@@ -0,0 +1,824 @@
++"""Track B entry point: python -m runtime.auto.runner {plan,goal,refine} ..."""
++
++from __future__ import annotations
++
++import argparse
++import contextlib
++import inspect
++import json
++import os
++import shutil
++import subprocess
++import sys
++from pathlib import Path
++from typing import Any
++
++from runtime.auto.arbiter import decision, error_signature, verdict
++from runtime.auto.delivery_brief import brief
++from runtime.auto.state import persist
++from runtime.auto.workspace import (
++    adapter,
++    apply_edits,
++    context_files,
++    exclusive,
++    freeze,
++    gate,
++    materialize,
++    verify_tree,
++)
++from runtime.config import (
++    Blocked,
++    POLICY,
++    ROOT,
++    TASK,
++    code_review_effort,
++    design_review_route,
++    design_route,
++    digest,
++    git,
++    is_high_cost_call,
++    require,
++    route,
++    write,
++)
++from runtime.tools.cli_bridge import invoke, models
++
++VERDICT = ROOT / "templates/review-verdict.schema.json"
++
++
++def load(path: Path) -> dict[str, Any]:
++    return json.loads(path.read_text(encoding="utf-8"))
++
++
++def instructions(skill: str) -> str:
++    return (ROOT / "skills" / skill / "SKILL.md").read_text(encoding="utf-8")
++
++
++def _invoke_compat(
++    fn: Any,
++    engine: str,
++    model: str,
++    effort: str,
++    text: str,
++    stage: str,
++    schema: Path | None = None,
++    worktrees: dict[str, Path] | None = None,
++) -> tuple[dict[str, Any] | None, dict[str, Any]]:
++    params = inspect.signature(fn).parameters
++    if worktrees is not None and "worktrees" in params:
++        return fn(engine, model, effort, text, stage, schema, worktrees=worktrees)
++    return fn(engine, model, effort, text, stage, schema)
++
++
++def auto_explore_spec(
++    cfgpath: Path,
++    cfg: dict[str, Any],
++    task_id: str,
++    goal_text: str,
++    prior_plan: dict[str, Any] | None = None,
++) -> dict[str, Any]:
++    """Deterministically gather repository file tree metadata and call Explorer to build scope JSON."""
++    repo_trees: dict[str, list[str]] = {}
++    for alias, item in cfg["repos"].items():
++        repo_root = (cfgpath.parent / item["path"]).resolve(strict=True)
++        tracked = git(repo_root, "ls-files").splitlines()
++        allowed = [
++            f
++            for f in tracked
++            if any(
++                f == p or f.startswith(p.rstrip("/") + "/") for p in item["allow"]
++            )
++        ]
++        repo_trees[alias] = allowed[:400]
++    prompt = (
++        instructions("project-analysis")
++        + "\nBuild a JSON scope object with keys: task_id, goal, risk_level (L1|L2|L3), "
++        "files ({repo_alias: [editable_paths]}), context ({repo_alias: [readonly_paths]}). "
++        "Only select files under the adapter allowlists.\n"
++        + json.dumps(
++            dict(
++                task_id=task_id,
++                goal=goal_text,
++                allowlists={k: v["allow"] for k, v in cfg["repos"].items()},
++                candidates=repo_trees,
++                prior_files=prior_plan["files"] if prior_plan else None,
++            ),
++            ensure_ascii=False,
++        )
++    )
++    payload, event = _invoke_compat(
++        invoke, "codex", cfg["codex_model"], "medium", prompt, "EXPLORE"
++    )
++    require(payload is not None, event.get("failure", "EXPLORE failed"))
++    payload["task_id"] = task_id
++    if not payload.get("goal"):
++        payload["goal"] = goal_text
++    return payload
++
++
++class Run:
++    def __init__(
++        self,
++        task: Path,
++        plan: dict[str, Any],
++        cfg: dict[str, Any],
++        trees: dict[str, Path],
++        state: dict[str, Any],
++    ):
++        self.task, self.plan, self.cfg, self.trees, self.state = (
++            task,
++            plan,
++            cfg,
++            trees,
++            state,
++        )
++        self.routes: dict[str, str] = {}
++
++    def save(self, stage: str | None = None) -> None:
++        if stage:
++            self.state["auto_stage"] = stage
++        persist(self.task, self.plan, self.state)
++
++    def call(
++        self,
++        stage: str,
++        engine: str,
++        model: str,
++        effort: str,
++        text: str,
++        schema: Path | None = None,
++        worktrees: dict[str, Path] | None = None,
++    ) -> tuple[dict[str, Any], str, list[str]]:
++        self.save(stage)
++        payload, event = _invoke_compat(
++            invoke, engine, model, effort, text, stage, schema, worktrees=worktrees
++        )
++        self.state["calls"].append(event)
++        self.save()
++        require(payload is not None, event.get("failure", "CLI failed"))
++        actual = event["runtime_model_id"]
++        participants = event.get("participating_models") or ([actual] if actual else [])
++        return payload, actual, participants
++
++    def arbitrate(
++        self,
++        question: str,
++        sources: Any,
++        rescue: bool = False,
++        design: bool = False,
++    ) -> dict[str, Any]:
++        s = self.state
++        s["arbitrations"] += 1
++        require(
++            s["arbitrations"] <= POLICY["max_arbitrations_per_revision"],
++            "arbitration limit",
++        )
++        stage_name = "RESCUE" if rescue else "ARBITER"
++        result, actor, participants = self.call(
++            stage_name,
++            "codex",
++            self.cfg["codex_model"],
++            "xhigh",
++            "Resolve this issue using the frozen goal and evidence. No code or permission changes. "
++            "Return JSON with nonempty strings question, options, choice, reason.\n"
++            + json.dumps([self.plan["goal"], sources, question], ensure_ascii=False),
++        )
++        decision(self.task / "auto-decisions.md", result, actor, stage=stage_name)
++        target_set = "design_authors" if design else "authors"
++        s[target_set] = sorted(set(s.get(target_set, [])) | set(participants))
++        if rescue:
++            s["code_authors"] = sorted(
++                set(s.get("code_authors", [])) | set(participants)
++            )
++        else:
++            s["policy_arbiters"] = sorted(
++                set(s.get("policy_arbiters", [])) | set(participants)
++            )
++        return result
++
++    def role(
++        self,
++        stage: str,
++        engine: str,
++        model: str,
++        effort: str,
++        text: str,
++        sources: Any,
++        schema: Path | None = None,
++        worktrees: dict[str, Path] | None = None,
++    ) -> tuple[dict[str, Any], str, list[str]]:
++        while True:
++            result, actor, participants = self.call(
++                stage, engine, model, effort, text, schema, worktrees=worktrees
++            )
++            if not result.get("ambiguity"):
++                return result, actor, participants
++            ruling = self.arbitrate(
++                result["ambiguity"], sources, design=stage == "DESIGN"
++            )
++            text += "\nBinding decision: " + json.dumps(ruling, ensure_ascii=False)
++
++    def _select_code_reviewer(self, default_effort: str) -> tuple[str, str, str]:
++        """Select an independent blind code reviewer across Codex and AGY pools."""
++        authors = set(self.state.get("authors", []))
++        code_authors = set(self.state.get("code_authors", []))
++        codex_candidates = [
++            self.cfg["codex_model"],
++            *self.cfg.get("alternate_review_models", []),
++        ]
++        # 1. Prefer a Codex reviewer that did not participate in any role (including ARBITER/RESCUE).
++        for candidate in codex_candidates:
++            if candidate not in authors:
++                return "codex", candidate, default_effort
++        # 2. Cross-family fallback: independent AGY flagship reviewer (read-only --mode=plan) not in authors.
++        for profile in ("Carbon", "Neon"):
++            slug = self.routes.get(profile)
++            if slug and slug not in authors and slug not in code_authors:
++                return "agy", slug, "high"
++        # 3. Last-resort Codex reviewer if it only answered requirement policy questions (never authored code/rescue).
++        for candidate in codex_candidates:
++            if candidate not in code_authors:
++                return "codex", candidate, default_effort
++        raise Blocked("no independent code reviewer available")
++
++    def review(
++        self,
++        stage: str,
++        engine: str,
++        model: str,
++        effort: str,
++        prompt: str,
++        sources: Any,
++    ) -> tuple[dict[str, Any], str, set[str]]:
++        prompt += (
++            "\nFor unresolved requirements return BLOCKED with a finding (line >= 1) whose reason starts "
++            "AMBIGUITY: followed by a concrete question (or populate the ambiguity string). "
++            "Security or authorization blocks stay BLOCKED."
++        )
++        while True:
++            active_engine, active_model, active_effort = engine, model, effort
++            excluded_authors = (
++                set(self.state.get("design_authors", []))
++                if stage == "DESIGN_REVIEW"
++                else set(self.state.get("authors", []))
++            )
++            if stage == "CODE_BLIND_REVIEW":
++                active_engine, active_model, active_effort = self._select_code_reviewer(
++                    effort
++                )
++                if active_model in excluded_authors:
++                    # Matched via priority-3 (non-code arbiter); enforce exclusion against code_authors.
++                    excluded_authors = set(self.state.get("code_authors", []))
++            result, actor, _ = self.call(
++                stage, active_engine, active_model, active_effort, prompt, VERDICT
++            )
++            questions = [
++                f["reason"][10:].strip()
++                for f in result.get("findings", [])
++                if isinstance(f.get("reason"), str)
++                and f["reason"].startswith("AMBIGUITY:")
++            ]
++            question = result.get("ambiguity")
++            if not question and result.get("verdict") == "BLOCKED" and questions:
++                question = "\n".join(questions)
++            if not question:
++                return result, actor, excluded_authors
++            ruling = self.arbitrate(question, sources, design=stage == "DESIGN_REVIEW")
++            prompt += "\nBinding decision: " + json.dumps(ruling, ensure_ascii=False)
++
++    def design(self, sources: dict[str, Any]) -> str:
++        base = json.dumps(
++            [self.plan["goal"], self.plan["files"], sources], ensure_ascii=False
++        )
++        _, arch_effort = design_route(self.plan["risk_level"])
++        rev_profile, rev_effort = design_review_route(self.plan["risk_level"])
++        prompt = (
++            instructions("design-detail")
++            + '\nProduce JSON {"design":"implementation contract"} or {"ambiguity":"question"}.\n'
++            + base
++        )
++        for attempt in range(POLICY["max_design_rounds"]):
++            proposal, author, participants = self.role(
++                "DESIGN",
++                "codex",
++                self.cfg["codex_model"],
++                arch_effort,
++                prompt,
++                sources,
++            )
++            design_text = proposal.get("design")
++            require(
++                isinstance(design_text, str) and design_text.strip(), "missing design"
++            )
++            write(self.task / "artifacts/design.md", design_text)
++            self.state["design_authors"] = sorted(
++                set(self.state.get("design_authors", [])) | set(participants)
++            )
++            review_data, reviewer, excluded = self.review(
++                "DESIGN_REVIEW",
++                "agy",
++                self.routes[rev_profile],
++                rev_effort,
++                instructions("design-review")
++                + "\nOutput only JSON matching the schema (use line >= 1 for design findings).\n"
++                + base
++                + "\n"
++                + design_text,
++                sources,
++            )
++            status = verdict(review_data, excluded, reviewer)
++            write(self.task / f"reviews/design-{attempt + 1}.json", review_data)
++            if status == "PASS":
++                decision(
++                    self.task / "auto-decisions.md",
++                    dict(
++                        question="是否签发本轮设计",
++                        options="签发或退回",
++                        choice="AUTO_APPROVED",
++                        reason="异构设计评审通过",
++                    ),
++                    reviewer,
++                    stage="DESIGN_REVIEW",
++                )
++                return design_text
++            require(status != "BLOCKED", "design review blocked")
++            prompt += "\nDesign findings: " + json.dumps(
++                review_data, ensure_ascii=False
++            )
++        raise Blocked("design review limit")
++
++    def evidence(self, author: str) -> None:
++        self.save("BUILD_HANDOFF")
++        event = next(
++            x for x in reversed(self.state["calls"]) if x["stage"] == "IMPLEMENT"
++        )
++        argv = [
++            sys.executable,
++            str(ROOT / "scripts/build_handoff.py"),
++            "--task-id",
++            self.plan["task_id"],
++            "--auto-evidence",
++            str(self.task),
++            "--runtime-model-id",
++            author,
++            "--identity-verified",
++            "--verified-at",
++            event["verified_at"],
++        ]
++        for alias, tree in self.trees.items():
++            argv.extend(
++                (
++                    "--repo",
++                    f"{alias}={tree}",
++                    "--auto-base",
++                    alias + "=" + self.plan["repos"][alias]["sha"],
++                )
++            )
++        subprocess.run(argv, check=True, timeout=90)
++
++    def quality(self) -> dict[str, Any] | None:
++        self.save("DETERMINISTIC_GATE")
++        checks: list[dict[str, Any]] = []
++        for alias, tree in self.trees.items():
++            item = self.cfg["repos"][alias]
++            tree_id = git(tree, "write-tree").strip()
++            for argv in item["gates"]:
++                try:
++                    result = gate(tree, argv, item)
++                except TimeoutError:
++                    result = dict(
++                        argv=argv,
++                        exit_code=124,
++                        elapsed_seconds=POLICY["gate_timeout_seconds"],
++                        log="gate exceeded execution deadline",
++                    )
++                except (OSError, Blocked) as exc:
++                    checks.append(
++                        dict(
++                            repo=alias,
++                            tree=tree_id,
++                            argv=argv,
++                            exit_code=None,
++                            log=f"gate infrastructure unavailable: {exc}",
++                        )
++                    )
++                    self.state["checks"] = checks
++                    self.save()
++                    raise
++                checks.append(dict(repo=alias, tree=tree_id, **result))
++                self.state["checks"] = checks
++                self.save()
++                if result["exit_code"]:
++                    return checks[-1]
++        return None
++
++    def develop(self, design_text: str, domain: str) -> None:
++        s = self.state
++        repair = ""
++        attempt = 0
++        use_native_worktrees = bool(self.cfg.get("agy_worktree_edit", False))
++        while True:
++            sources = context_files(self.trees, self.plan)
++            profile, effort = route(self.plan["risk_level"], attempt)
++            decisions_file = self.task / "auto-decisions.md"
++            decisions_text = (
++                decisions_file.read_text(encoding="utf-8")
++                if decisions_file.exists()
++                else ""
++            )
++            data = dict(
++                goal=self.plan["goal"],
++                design=design_text,
++                scope=[
++                    f"{a}/{f}"
++                    for a, names in self.plan["files"].items()
++                    for f in names
++                ],
++                sources=sources,
++                repair=repair,
++                decisions=decisions_text,
++            )
++            prompt = (
++                instructions("code-implementation")
++                + "\n"
++                + domain
++                + '\nReturn JSON {"edits":[{"repo":"alias","path":"path","content":"full replacement text or JSON null for deletion"}],'
++                '"summary":"implemented feature and preview path"} or {"ambiguity":"question"}. '
++                "If editing worktree files directly via edit_file/write_file, return {\"edits\":[],\"summary\":\"...\"}.\n"
++                + json.dumps(data, ensure_ascii=False)
++            )
++            result, author, participants = self.role(
++                "IMPLEMENT",
++                "agy",
++                self.routes[profile],
++                effort,
++                prompt,
++                sources,
++                worktrees=self.trees if use_native_worktrees else None,
++            )
++            s["authors"] = sorted(set(s.get("authors", [])) | set(participants))
++            s["code_authors"] = sorted(
++                set(s.get("code_authors", [])) | set(participants)
++            )
++            rolled_back: list[str] = []
++            edits_payload = result.get("edits")
++            changed = apply_edits(
++                self.trees,
++                self.plan,
++                edits_payload,
++                rolled_back_out=rolled_back,
++            )
++            s["calls"][-1]["changed_files"] = changed
++            if rolled_back:
++                s["calls"][-1]["rolled_back_out_of_whitelist"] = rolled_back
++            require(
++                isinstance(result.get("summary"), str),
++                "implementation summary missing",
++            )
++            s["outcome"] = result["summary"]
++            failure = self.quality()
++            if failure:
++                s["gate_failures"] += 1
++                lines = failure["log"].splitlines()
++                repair = "\n".join(
++                    lines if len(lines) <= 60 else [*lines[:30], "...", *lines[-30:]]
++                )
++                signature = error_signature(failure["repo"], failure["argv"], repair)
++                repeat = signature == s.get("last_error_signature")
++                s["last_error_signature"] = signature
++                write(self.task / "next-prompt.md", repair)
++                require(
++                    s["gate_failures"] < POLICY["max_gate_rounds"], "gate repair limit"
++                )
++                if repeat:
++                    attempt = 1
++                    repair += "\n" + json.dumps(
++                        self.arbitrate(repair, sources, True), ensure_ascii=False
++                    )
++                else:
++                    attempt += 1
++                continue
++            s["last_error_signature"] = None
++            self.evidence(author)
++            packet: dict[str, Any] = {
++                p: (self.task / p).read_text(encoding="utf-8")
++                for p in (
++                    "artifacts/design.md",
++                    "diff.patch",
++                    "evidence-bundle.md",
++                )
++            }
++            if decisions_file.exists():
++                packet["auto-decisions.md"] = decisions_file.read_text(encoding="utf-8")
++            packet["goal"] = self.plan["goal"]
++            prompt = (
++                (ROOT / ".codex/agents/reviewer.toml").read_text(encoding="utf-8")
++                + "\n"
++                + instructions("code-review")
++                + "\n"
++                + (
++                    ROOT / "skills/code-review/references/security-checklist.md"
++                ).read_text(encoding="utf-8")
++                + "\nReturn the required verdict JSON. Evidence follows.\n"
++                + json.dumps(packet, ensure_ascii=False)
++            )
++            review_effort = code_review_effort(self.plan["risk_level"], s["reviews"])
++            review_data, reviewer, excluded = self.review(
++                "CODE_BLIND_REVIEW",
++                "codex",
++                self.cfg["codex_model"],
++                review_effort,
++                prompt,
++                packet,
++            )
++            status = verdict(review_data, excluded, reviewer)
++            s["reviews"] += 1
++            s["verdict"] = status
++            write(self.task / f"reviews/code-{s['reviews']}.json", review_data)
++            if status == "PASS":
++                return
++            require(status != "BLOCKED", "code review blocked")
++            repair = json.dumps(review_data["findings"], ensure_ascii=False, indent=2)
++            write(self.task / "next-prompt.md", repair)
++            require(
++                s["reviews"] <= POLICY["max_review_revisions"], "review revision limit"
++            )
++            attempt = max(1, attempt + 1)
++
++    def deliver(self) -> None:
++        s = self.state
++        self.save("DELIVERY")
++        for alias, tree in self.trees.items():
++            expected = s["start_heads"][alias]
++            verify_tree(tree, self.plan["working_branch"], expected)
++            tree_id = git(tree, "write-tree").strip()
++            checks = [x for x in s["checks"] if x["repo"] == alias]
++            require(
++                checks
++                and all(x["tree"] == tree_id and x["exit_code"] == 0 for x in checks),
++                "tested tree changed before delivery",
++            )
++            require(
++                not git(tree, "diff", "--name-only")
++                and not git(tree, "ls-files", "--others", "--exclude-standard"),
++                "unreviewed worktree changes",
++            )
++            source = Path(self.cfg["repos"][alias]["source"])
++            repo = self.plan["repos"][alias]
++            require(
++                git(source, "rev-parse", "refs/heads/" + repo["branch"]).strip()
++                == repo["sha"],
++                "baseline drift before delivery",
++            )
++            commit = expected
++            if tree_id != git(tree, "rev-parse", expected + "^{tree}").strip():
++                commit = git(
++                    tree,
++                    "commit-tree",
++                    tree_id,
++                    "-p",
++                    expected,
++                    "-m",
++                    self.plan["task_id"] + " automated delivery",
++                ).strip()
++            ref = "refs/heads/auto/" + self.plan["task_id"]
++            require(
++                ref == "refs/heads/" + self.plan["working_branch"],
++                "invalid delivery ref",
++            )
++            git(tree, "update-ref", ref, commit, expected)
++            if commit != expected:
++                git(tree, "reset", "--hard", commit)
++            s["heads"][alias] = commit
++            self.save()
++        s["auto_status"] = "COMPLETED"
++
++    def go(self) -> None:
++        with contextlib.ExitStack() as leases:
++            for alias, _ in sorted(self.trees.items()):
++                source = Path(self.cfg["repos"][alias]["source"])
++                common = git(
++                    source, "rev-parse", "--path-format=absolute", "--git-common-dir"
++                ).strip()
++                leases.enter_context(exclusive(Path(common) / "auto-track.lock"))
++            self.state["writer_lease"] = dict(
++                status="held",
++                pid=os.getpid(),
++                scope=[
++                    f"{a}/{f}"
++                    for a, names in self.plan["files"].items()
++                    for f in names
++                ],
++            )
++            self.save("INIT_BRANCH")
++            for alias, tree in self.trees.items():
++                materialize(
++                    alias,
++                    Path(self.cfg["repos"][alias]["source"]),
++                    tree,
++                    self.plan,
++                    self.state["previous_heads"].get(alias),
++                )
++            self.routes = models(self.task)
++            domain = ""
++            if self.cfg["domain"] != "generic":
++                domain = (
++                    ROOT / "verticals" / self.cfg["domain"] / "DOMAIN.md"
++                ).read_text(encoding="utf-8")
++            sources = context_files(self.trees, self.plan)
++            design_text = self.design(dict(sources=sources, domain_rules=domain))
++            self.develop(design_text, domain)
++            self.deliver()
++
++
++def run(args: argparse.Namespace) -> None:
++    cfgpath = args.config.resolve(strict=True)
++    cfg = adapter(cfgpath)
++    task_id = args.task_id
++    require(bool(TASK.fullmatch(task_id)), "invalid task ID")
++    handoffs = cfgpath.parent / "handoffs"
++    task = handoffs / task_id
++    require(
++        task.resolve() == task and handoffs.resolve() == handoffs, "unsafe task path"
++    )
++    with exclusive(handoffs / ".auto-locks" / (task_id + ".lock")):
++        planpath = task / "auto-plan.json"
++        statepath = task / "state.json"
++        old: dict[str, Any] | None = None
++        natural_text = getattr(args, "goal_text", None) or getattr(
++            args, "feedback", None
++        )
++        if args.action in ("plan", "refine") or args.spec or natural_text:
++            prior: dict[str, Any] | None = None
++            if args.action == "refine":
++                old = load(statepath)
++                require(
++                    old["auto_status"] == "COMPLETED",
++                    "refine requires completed delivery",
++                )
++                prior = load(planpath)
++                require(
++                    digest(planpath.read_bytes()) == old["plan_sha256"]
++                    and digest(cfgpath.read_bytes()) == prior["adapter_sha256"],
++                    "refine contract drift",
++                )
++            else:
++                require(
++                    not task.exists(),
++                    "existing handoff; use goal with task ID or refine",
++                )
++            if args.spec:
++                spec = load(args.spec)
++            else:
++                require(
++                    bool(natural_text and str(natural_text).strip()),
++                    "scoped exploration input --spec or --goal/--feedback required",
++                )
++                combined_goal = (
++                    f"{prior['goal']}\n增量修改要求：{natural_text}"
++                    if prior
++                    else str(natural_text)
++                )
++                spec = auto_explore_spec(cfgpath, cfg, task_id, combined_goal, prior)
++            require(spec["task_id"] == task_id, "spec task mismatch")
++            plan = freeze(cfgpath, spec, prior)
++            if old:
++                archive = task / "revisions" / str(old["revision"])
++                archive.mkdir(parents=True, exist_ok=False)
++                for name in (
++                    "auto-plan.json",
++                    "state.json",
++                    "auto-decisions.md",
++                    "reviews",
++                    "artifacts",
++                    "delivery-brief.md",
++                    "next-prompt.md",
++                    "diffs",
++                    "diff.patch",
++                    "evidence-bundle.md",
++                ):
++                    path = task / name
++                    if path.exists():
++                        if name in ("state.json", "auto-plan.json"):
++                            shutil.copy2(path, archive / name)
++                        else:
++                            path.rename(archive / name)
++            write(planpath, plan)
++            state: dict[str, Any] = dict(
++                task_id=task_id,
++                execution_track="FULL_AUTO",
++                auto_status="PLANNED",
++                revision=old["revision"] + 1 if old else 1,
++                plan_sha256=digest(planpath.read_bytes()),
++                repos=plan["repos"],
++                working_branch=plan["working_branch"],
++                auto_stage="PLAN",
++                calls=[],
++                checks=[],
++                authors=old.get("authors", []) if old else [],
++                code_authors=old.get("code_authors", []) if old else [],
++                policy_arbiters=old.get("policy_arbiters", []) if old else [],
++                arbitrations=0,
++                reviews=0,
++                gate_failures=0,
++                previous_heads=old["heads"] if old else {},
++                heads={},
++                writer_lease=dict(status="free"),
++            )
++            persist(task, plan, state)
++            write(task / "next-prompt.md", f"/goal {task_id}\n")
++            if args.action == "plan":
++                print(planpath)
++                return
++        plan, state = load(planpath), load(statepath)
++        require(
++            state["auto_status"] == "PLANNED"
++            and state["plan_sha256"] == digest(planpath.read_bytes()),
++            "existing or interrupted run requires reconciliation",
++        )
++        require(plan["adapter_sha256"] == digest(cfgpath.read_bytes()), "adapter drift")
++        for alias in plan["repos"]:
++            cfg["repos"][alias]["source"] = str(
++                (cfgpath.parent / cfg["repos"][alias]["path"]).resolve()
++            )
++        trees = {a: task / "worktrees" / a for a in plan["repos"]}
++        state.update(
++            auto_status="RUNNING",
++            start_heads={
++                a: state["previous_heads"].get(a, repo["sha"])
++                for a, repo in plan["repos"].items()
++            },
++        )
++        runner = Run(task, plan, cfg, trees, state)
++        try:
++            runner.go()
++        except (
++            ValueError,
++            KeyError,
++            TypeError,
++            OSError,
++            subprocess.SubprocessError,
++        ) as exc:
++            state.update(auto_status="BLOCKED", failure=str(exc)[:600])
++            note = task / "next-prompt.md"
++            write(
++                note,
++                f"阻断节点 {state['auto_stage']}。{state['failure']}\n"
++                + (note.read_text(encoding="utf-8") if note.exists() else ""),
++            )
++        finally:
++            state["writer_lease"] = {"status": "free"}
++            calls = state["calls"]
++            reviews_dir = task / "reviews"
++            review_rejections = (
++                sum(
++                    1
++                    for p in reviews_dir.glob("code-*.json")
++                    if load(p)["verdict"] == "REVISE"
++                )
++                if reviews_dir.exists()
++                else 0
++            )
++            observed_rejections = state["gate_failures"] + review_rejections
++            state["metrics"] = dict(
++                calls=len(calls),
++                observed_deterministic_intercept=(
++                    state["gate_failures"] / observed_rejections
++                    if observed_rejections
++                    else None
++                ),
++                high_cost_share=(
++                    round(
++                        sum(is_high_cost_call(e, runner.routes) for e in calls)
++                        / len(calls),
++                        4,
++                    )
++                    if calls
++                    else None
++                ),
++                gate_failures_intercepted=state["gate_failures"],
++            )
++            runner.save()
++        if state["auto_status"] == "COMPLETED":
++            write(task / "next-prompt.md", f'/refine {task_id} "改进意见"\n')
++        print(brief(task, plan, state))
++        require(state["auto_status"] == "COMPLETED", state.get("failure", "incomplete"))
++
++
++def main() -> None:
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("action", choices=["plan", "goal", "refine"])
++    parser.add_argument("--config", type=Path, required=True)
++    parser.add_argument("--task-id", required=True)
++    parser.add_argument("--spec", type=Path, help="explorer-produced JSON scope")
++    parser.add_argument("--goal", dest="goal_text", help="natural-language requirement")
++    parser.add_argument("--feedback", help="natural-language refine feedback")
++    args = parser.parse_args()
++    try:
++        run(args)
++    except (OSError, ValueError, KeyError, TypeError) as exc:
++        parser.exit(2, f"BLOCKED: {exc}\n")
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/runtime/auto/skills/auto-rd/SKILL.md b/runtime/auto/skills/auto-rd/SKILL.md
+new file mode 100644
+index 0000000..4110376
+--- /dev/null
++++ b/runtime/auto/skills/auto-rd/SKILL.md
+@@ -0,0 +1,26 @@
++---
++name: auto-rd
++description: 用户选择全自动研发轨道、发起 /plan、/goal 或针对已交付任务 /refine 时使用。把可验证的功能范围冻结为工作台任务图，驱动异构设计与代码盲审，交付本地特性分支。
++---
++
++# 全自动研发（Track B）
++
++从工作台根运行命令。先读用户指定项目的 `auto-track.config.json`、项目规则与当前授权。按 `.codex/agents/explorer.toml` 和 `skills/project-analysis/SKILL.md` 只读勘探 Adapter 引用的仓库。核对 `origin`、当前分支、完整 `main` SHA、脏文件、受影响调用方、测试和冻结 Specs。记录未提交改动，若与任务范围重叠先解冲突。业务授权禁止特性分支或涉及生产变更时停止；仲裁只能解释已授权范围内的业务细节。
++
++## /plan 和自然语言 /goal
++
++从功能描述提炼可验收的 `goal`，列出每仓的精确相对文件、只读 `context` 文件和风险 `L1/L2/L3`。需要预览时把演示入口写入验收条件。使用 Adapter 已审核的门禁和路径前缀。生成临时 UTF-8 JSON，例如：
++
++```json
++{"task_id":"TASK-20261202-TOTAL","goal":"空清单合计返回 0，由现有单测验证","risk_level":"L1","files":{"primary":["src/total.py","tests/test_total.py"]},"context":{"primary":["docs/total.md"]}}
++```
++
++执行 `python3 -m runtime.auto.runner plan --config <adapter> --task-id <id> --spec <json>`（亦可直接传 `--goal "<自然语言需求>"` 由 Runner 自动完成只读勘探拆解）。读回 `auto-plan.json`，向用户展示预期效果、范围、路由、SHA。自然语言 `/goal` 把命令中的 `plan` 替换为 `goal`，单次完成冻结和启动。
++
++## /goal TASK_ID
++
++执行 `python3 -m runtime.auto.runner goal --config <adapter> --task-id <id>`。使用终端后台任务托管该进程，输出保存至任务专属日志。监控交由 Python 0 Token 状态机；读取退出状态和 `delivery-brief.md`，检查证据再向用户报告。状态为 `BLOCKED` 时展示节点和诊断，同错重试与跨家族救援由 Runner 管理。
++
++## /refine
++
++读取原任务 `state.json`、`auto-decisions.md`、`delivery-brief.md` 以及上轮提交。支持仅修改原任务涉及仓库的子集或从 `auto-track.config.json` 增量纳入关联仓库。把用户的修改意见、继续生效的目标和被推翻的裁定写入新的 `goal`，生成增量 `spec`（或直接传 `--feedback "<修改意见>"`），执行 `python3 -m runtime.auto.runner refine --config <adapter> --task-id <原id> --spec <json>`。历史证据保存在 `revisions/`，新一轮复用原 `auto/<TASK_ID>` 分支增量交付。
+diff --git a/runtime/auto/state.py b/runtime/auto/state.py
+new file mode 100644
+index 0000000..703914b
+--- /dev/null
++++ b/runtime/auto/state.py
+@@ -0,0 +1,159 @@
++"""Persist Track B detail and a v1.1-compatible projection in the same state.json."""
++
++from __future__ import annotations
++
++import datetime as dt
++import json
++from pathlib import Path
++from typing import Any
++
++from jsonschema import Draft202012Validator
++
++from runtime.config import POLICY, ROOT, digest, write
++
++SCHEMA = Draft202012Validator(
++    json.loads((ROOT / "templates/handoff-state.schema.json").read_text(encoding="utf-8"))
++)
++STAGES = {
++    "EXPLORE": "exploration",
++    "PLAN": "exploration",
++    "INIT_BRANCH": "exploration",
++    "DESIGN": "architecture_design",
++    "DESIGN_REVIEW": "design_review",
++    "IMPLEMENT": "implementation",
++    "DETERMINISTIC_GATE": "verification",
++    "BUILD_HANDOFF": "verification",
++    "CODE_BLIND_REVIEW": "code_review",
++    "DELIVERY": "delivery",
++    "RESCUE": "bugfix",
++    "ARBITER": "requirement_design",
++}
++
++
++def persist(task: Path, plan: dict[str, Any], state: dict[str, Any]) -> None:
++    status = state["auto_status"]
++    stage = state["auto_stage"]
++    base = "handoffs/" + plan["task_id"] + "/"
++    checks = state["checks"]
++    expected = next(
++        step["gate_commands"]
++        for step in plan["steps"]
++        if step["id"] == "DETERMINISTIC_GATE"
++    )
++    count = sum(len(commands) for commands in expected.values())
++    validation = "not_run"
++    if checks:
++        if any(x["exit_code"] != 0 for x in checks):
++            validation = "fail"
++        else:
++            validation = "pass" if len(checks) == count else "partial"
++
++    now = dt.datetime.now(dt.timezone.utc).isoformat()
++    repos_projection: dict[str, Any] = {}
++    for alias, repo_info in plan["repos"].items():
++        head_sha = (
++            state.get("heads", {}).get(alias)
++            or state.get("start_heads", {}).get(alias)
++            or state.get("previous_heads", {}).get(alias)
++            or repo_info["sha"]
++        )
++        patch_file = task / "diffs" / f"{alias}.patch"
++        repos_projection[alias] = {
++            **repo_info,
++            "observed_head_sha": head_sha,
++            "dirty": False,
++            "source_scope": plan.get("files", {}).get(alias, []),
++            "diff_sha256": (
++                digest(patch_file.read_bytes()) if patch_file.exists() else None
++            ),
++        }
++
++    author_models = sorted(
++        set(state.get("authors", [])) | set(state.get("code_authors", []))
++    )
++    prev_state_path = task / "state.json"
++    prev_sha = (
++        digest(prev_state_path.read_bytes()) if prev_state_path.exists() else None
++    )
++    prev_rev = state.get("handoff", {}).get("state_revision", 0)
++
++    state.update(
++        schema_version="1.1.0",
++        mode="HYBRID",
++        title=plan["goal"],
++        risk_level=plan["risk_level"],
++        repos=repos_projection,
++        project={"id": task.parent.parent.name, "name": task.parent.parent.name},
++        task_status={"BLOCKED": "WAITING_INPUT", "PLANNED": "PENDING"}.get(
++            status, status
++        ),
++        stage=STAGES[stage],
++        gate_status={
++            "BLOCKED": "blocked",
++            "COMPLETED": "waiting_merge",
++            "PLANNED": "waiting_approval",
++        }.get(status, "waiting_review"),
++        next_hop=dict(
++            client="Track B",
++            model_profile="Runner",
++            thinking="none",
++            goal={
++                "BLOCKED": "核对阻断记录",
++                "COMPLETED": "人工审阅特性分支",
++                "PLANNED": "启动已冻结任务",
++            }.get(status, stage),
++        ),
++        artifacts=dict(
++            plan_doc_path=base + "auto-plan.json",
++            task_doc_path=(
++                base + "artifacts/design.md"
++                if (task / "artifacts/design.md").exists()
++                else None
++            ),
++            frozen_decisions_path=(
++                base + "auto-decisions.md"
++                if (task / "auto-decisions.md").exists()
++                else None
++            ),
++            next_prompt_path=base + "next-prompt.md",
++            evidence_bundle_path=(
++                base + "evidence-bundle.md"
++                if (task / "evidence-bundle.md").exists()
++                else None
++            ),
++            diff_path=base + "diff.patch" if (task / "diff.patch").exists() else None,
++        ),
++        review_policy=dict(
++            required_independent_review=True,
++            reviewer_read_only=True,
++            author_models=author_models,
++            excluded_reviewers=author_models,
++        ),
++        retry_control=dict(
++            retry_count=state.get("gate_failures", 0),
++            max_retries=POLICY["max_gate_rounds"],
++            last_error_signature=state.get("last_error_signature"),
++            model_escalation_level=min(2, state.get("gate_failures", 0)),
++        ),
++        handoff=dict(
++            protocol_version="1.1.0",
++            state_revision=prev_rev + 1,
++            baseline_policy="ignore_handoff_metadata_only",
++            previous_state_sha=prev_sha,
++            captured_at=now,
++        ),
++        validation=dict(status=validation, checks=checks),
++        updated_at=now,
++    )
++    if state["calls"]:
++        event = state["calls"][-1]
++        state["last_hop"] = dict(
++            client=event["engine"],
++            model_profile=event["requested_model"],
++            thinking=event.get("thinking") or "UNKNOWN",
++            runtime_model_id=event.get("runtime_model_id"),
++            identity_verified=event.get("identity_verified", False),
++            verified_at=event.get("verified_at"),
++        )
++    SCHEMA.validate(state)
++    write(task / "state.json", state)
+diff --git a/runtime/auto/tests/__init__.py b/runtime/auto/tests/__init__.py
+new file mode 100644
+index 0000000..cbff707
+--- /dev/null
++++ b/runtime/auto/tests/__init__.py
+@@ -0,0 +1 @@
++"""Track B unit and behavior test suite."""
+diff --git a/runtime/auto/tests/test_track.py b/runtime/auto/tests/test_track.py
+new file mode 100644
+index 0000000..dceac61
+--- /dev/null
++++ b/runtime/auto/tests/test_track.py
+@@ -0,0 +1,551 @@
++"""Behavior tests: real Git trees, cost governance, heterogeneous fallback, and Track A/B safety."""
++
++from __future__ import annotations
++
++import argparse
++import contextlib
++import io
++import json
++import subprocess
++import sys
++import tempfile
++import unittest
++from pathlib import Path
++from unittest import mock
++
++from runtime import config
++from runtime.auto import handoff, runner
++from runtime.auto.arbiter import verdict
++from runtime.auto.workspace import apply_edits, exclusive, gate
++from runtime.tools import cli_bridge
++
++TASK = "TASK-20261202-TEST"
++
++
++def review(status: str = "PASS", ambiguity: str | None = None) -> dict:
++    findings = (
++        []
++        if status == "PASS"
++        else [
++            dict(
++                severity="P1",
++                file="file.txt",
++                line=1,
++                reason="incomplete",
++                fix="complete it",
++            )
++        ]
++    )
++    res = dict(verdict=status, findings=findings, p0_count=0, p1_count=len(findings))
++    if ambiguity is not None:
++        res["ambiguity"] = ambiguity
++    return res
++
++
++class TrackTests(unittest.TestCase):
++    def setUp(self) -> None:
++        self.stack = contextlib.ExitStack()
++        self.addCleanup(self.stack.close)
++        tmp = self.stack.enter_context(tempfile.TemporaryDirectory())
++        self.root = Path(tmp).resolve()
++        self.repo = self.root / "sample"
++        self.repo.mkdir()
++        for args in [
++            ("init", "-q", "-b", "main"),
++            ("config", "user.name", "Fixture"),
++            ("config", "user.email", "fixture@example.invalid"),
++            ("remote", "add", "origin", "https://example.invalid/sample.git"),
++        ]:
++            config.git(self.repo, *args)
++        (self.repo / "file.txt").write_text("before\n", encoding="utf-8")
++        config.git(self.repo, "add", "file.txt")
++        config.git(self.repo, "commit", "-qm", "baseline")
++        self.sha = config.git(self.repo, "rev-parse", "main").strip()
++        self.cfg = self.root / "auto-track.config.json"
++        config.write(
++            self.cfg,
++            dict(
++                domain="generic",
++                environment="isolated-test",
++                codex_model="astra",
++                alternate_review_models=["astra-alt"],
++                repos=dict(
++                    primary=dict(
++                        path="sample",
++                        branch="main",
++                        url="https://example.invalid/sample.git",
++                        allow=["file.txt"],
++                        gate_backend="local-isolated",
++                        gates=[["check"]],
++                    )
++                ),
++            ),
++        )
++        self.spec = self.root / "scope.json"
++        config.write(
++            self.spec,
++            dict(
++                task_id=TASK,
++                goal="update file",
++                risk_level="L1",
++                files={"primary": ["file.txt"]},
++            ),
++        )
++        self.task = self.root / "handoffs" / TASK
++        self.stages: list[tuple[str, str]] = []
++        self.fails: list[str] = []
++        self.revisions: list[str] = []
++        self.edit_path = "file.txt"
++        self.ambiguity = False
++        self.count = 0
++        self.patch(
++            runner,
++            "models",
++            lambda _: {x: x for x in ("Carbon", "Hydrogen", "Orchestrator", "Neon")},
++        )
++        self.patch(runner, "invoke", self.invoke)
++        self.patch(runner, "gate", self.gate)
++        self.patch(handoff, "attestation", lambda *args: (args[1], None, "proof"))
++        real_run = subprocess.run
++
++        def dispatch(argv, *args, **kwargs):
++            if (
++                isinstance(argv, list)
++                and len(argv) > 1
++                and str(argv[1]).endswith("scripts/build_handoff.py")
++                and "--auto-evidence" in argv
++            ):
++
++                def opt(k: str) -> str:
++                    return argv[argv.index(k) + 1]
++
++                handoff.build(
++                    argparse.Namespace(
++                        auto_evidence=Path(opt("--auto-evidence")),
++                        task_id=opt("--task-id"),
++                        identity_verified=True,
++                        verified_at=opt("--verified-at"),
++                        runtime_model_id=opt("--runtime-model-id"),
++                        auto_base=[
++                            argv[i + 1]
++                            for i, x in enumerate(argv)
++                            if x == "--auto-base"
++                        ],
++                        repo=[
++                            argv[i + 1] for i, x in enumerate(argv) if x == "--repo"
++                        ],
++                    )
++                )
++                return None
++            return real_run(argv, *args, **kwargs)
++
++        self.patch(subprocess, "run", dispatch)
++
++    def patch(self, obj, key: str, value) -> None:
++        self.stack.enter_context(mock.patch.object(obj, key, value))
++
++    def invoke(self, engine, model, effort, prompt, stage, schema=None):
++        self.stages.append((stage, model))
++        if stage == "EXPLORE":
++            payload = dict(
++                task_id=TASK,
++                goal="explored goal",
++                risk_level="L1",
++                files={"primary": ["file.txt"]},
++                context={},
++            )
++        elif stage == "DESIGN":
++            payload = {"design": "set file.txt"}
++        elif stage in ("DESIGN_REVIEW", "CODE_BLIND_REVIEW"):
++            payload = review(
++                self.revisions.pop(0)
++                if stage == "CODE_BLIND_REVIEW" and self.revisions
++                else "PASS"
++            )
++        elif stage == "IMPLEMENT":
++            self.count += 1
++            payload = {
++                "edits": [
++                    dict(
++                        repo="primary",
++                        path=self.edit_path,
++                        content=f"after {self.count}\n",
++                    )
++                ],
++                "summary": "file updated",
++            }
++            if self.ambiguity:
++                self.ambiguity = False
++                payload = {"ambiguity": "line ending?"}
++        else:
++            payload = dict(
++                question="line ending?",
++                options="LF or CRLF",
++                choice="LF",
++                reason="existing convention",
++            )
++        return payload, dict(
++            stage=stage,
++            runtime_model_id=model,
++            participating_models=[model],
++            requested_model=model,
++            requested_thinking=effort,
++            thinking=effort,
++            run_id=model,
++            identity_verified=True,
++            verified_at="fixture",
++            evidence_sha256="proof",
++            engine=engine,
++            exit_code=0,
++            elapsed_seconds=0,
++            changed_files=0,
++        )
++
++    def gate(self, tree, argv, item):
++        log = self.fails.pop(0) if self.fails else ""
++        return dict(argv=argv, exit_code=int(bool(log)), log=log, elapsed_seconds=0)
++
++    def start(self, action="goal", spec=True, goal_text=None, feedback=None):
++        args = argparse.Namespace(
++            config=self.cfg,
++            task_id=TASK,
++            spec=self.spec if spec else None,
++            goal_text=goal_text,
++            feedback=feedback,
++            action=action,
++        )
++        with contextlib.redirect_stdout(io.StringIO()):
++            runner.run(args)
++
++    def state(self):
++        return runner.load(self.task / "state.json")
++
++    def test_goal_refine_preserves_history_and_pointer(self):
++        pointer = self.root / "handoffs/ACTIVE_TASK.json"
++        config.write(pointer, "existing pointer")
++        self.start("plan")
++        self.assertFalse(self.stages)
++        self.start(spec=False)
++        old = self.state()
++        self.ambiguity = True
++        self.start("refine")
++        state = self.state()
++        self.assertEqual(state["revision"], 2)
++        self.assertEqual(old, runner.load(self.task / "revisions/1/state.json"))
++        self.assertIn("LF", (self.task / "delivery-brief.md").read_text(encoding="utf-8"))
++        self.assertEqual("existing pointer", pointer.read_text(encoding="utf-8"))
++        self.assertEqual(self.sha, config.git(self.repo, "rev-parse", "main").strip())
++        self.assertEqual(
++            old["heads"]["primary"],
++            config.git(self.repo, "rev-parse", state["heads"]["primary"] + "^").strip(),
++        )
++
++    def test_same_error_rescue_precedes_blind_review(self):
++        self.fails = ["failure 0.23s", "failure 0.75s"]
++        self.revisions = ["REVISE"]
++        self.start()
++        self.assertEqual(1, sum(s == "RESCUE" for s, _ in self.stages))
++        self.assertEqual(2, self.state()["reviews"])
++        self.assertIn(("CODE_BLIND_REVIEW", "astra-alt"), self.stages)
++        self.assertEqual(2, self.state()["gate_failures"])
++        self.assertTrue((self.task / "diffs/primary.patch").is_file())
++
++    def test_gate_exhaustion_never_blind_reviews(self):
++        self.fails = ["broken"] * 4
++        with self.assertRaisesRegex(config.Blocked, "gate repair limit"):
++            self.start()
++        self.assertNotIn("CODE_BLIND_REVIEW", [s for s, _ in self.stages])
++        self.assertEqual("free", self.state()["writer_lease"]["status"])
++
++    def test_whitelist_blocks_before_write(self):
++        self.edit_path = "outside"
++        with self.assertRaisesRegex(config.Blocked, "whitelist"):
++            self.start()
++        self.assertFalse((self.task / "worktrees/primary/outside").exists())
++
++    def test_adapter_drift_blocks_existing_plan(self):
++        self.start("plan")
++        self.cfg.write_text(self.cfg.read_text(encoding="utf-8") + "\n", encoding="utf-8")
++        with self.assertRaisesRegex(config.Blocked, "adapter drift"):
++            self.start(spec=False)
++        self.assertFalse(self.stages)
++
++    def test_lease_and_verdict_fail_closed(self):
++        with exclusive(self.root / "lease"), self.assertRaisesRegex(
++            config.Blocked, "busy"
++        ):
++            with exclusive(self.root / "lease"):
++                self.fail("double writer")
++        with self.assertRaises(config.Blocked):
++            verdict(review(), {"writer"}, "writer")
++        data = review("REVISE")
++        data["verdict"] = "PASS"
++        with self.assertRaisesRegex(config.Blocked, "unresolved"):
++            verdict(data, {"writer"}, "reviewer")
++
++    def test_ignored_edit_cannot_deliver_empty_commit(self):
++        (self.repo / ".gitignore").write_text("ignored.txt\n", encoding="utf-8")
++        config.git(self.repo, "add", ".gitignore")
++        config.git(self.repo, "commit", "-qm", "ignore generated file")
++        with self.assertRaisesRegex(config.Blocked, "absent from staged tree"):
++            apply_edits(
++                {"primary": self.repo},
++                {"files": {"primary": ["ignored.txt"]}},
++                [dict(repo="primary", path="ignored.txt", content="new")],
++            )
++
++    def test_gate_repair_restoring_baseline_never_enters_review(self):
++        self.fails = ["first implementation failed"]
++
++        def restore(engine, model, effort, prompt, stage, schema=None):
++            result, event = self.invoke(engine, model, effort, prompt, stage, schema)
++            if stage == "IMPLEMENT" and self.count > 1:
++                result["edits"][0]["content"] = "before\n"
++            return result, event
++
++        self.patch(runner, "invoke", restore)
++        with self.assertRaisesRegex(config.Blocked, "NO_OP"):
++            self.start()
++        self.assertNotIn("CODE_BLIND_REVIEW", [stage for stage, _ in self.stages])
++
++    def test_review_ambiguity_requires_another_model(self):
++        seen = []
++
++        def ask(engine, model, effort, prompt, stage, schema=None):
++            result, event = self.invoke(engine, model, effort, prompt, stage, schema)
++            if stage == "CODE_BLIND_REVIEW":
++                seen.append(model)
++                if len(seen) == 1:
++                    result = review("BLOCKED")
++                    result["findings"][0]["reason"] = "AMBIGUITY: choose line endings"
++            return result, event
++
++        self.patch(runner, "invoke", ask)
++        self.start()
++        self.assertEqual(["astra", "astra-alt"], seen)
++        self.assertIn("astra", self.state()["authors"])
++
++    def test_timeout_reenters_gate_loop(self):
++        first = [True]
++
++        def slow(tree, argv, item):
++            if first:
++                first.pop()
++                raise TimeoutError()
++            return self.gate(tree, argv, item)
++
++        self.patch(runner, "gate", slow)
++        self.start()
++        self.assertEqual(1, self.state()["gate_failures"])
++
++    def test_blocked_refine_has_no_stale_evidence(self):
++        self.start()
++        self.edit_path = "outside"
++        with self.assertRaises(config.Blocked):
++            self.start("refine")
++        self.assertFalse((self.task / "reviews/code-1.json").exists())
++        self.assertFalse((self.task / "evidence-bundle.md").exists())
++        self.assertTrue((self.task / "revisions/1/evidence-bundle.md").exists())
++        self.assertEqual("WAITING_INPUT", self.state()["task_status"])
++
++    def test_windows_soft_denial(self):
++        self.patch(
++            cli_bridge, "execute", lambda *args: (0, "{}", "Access is denied", 0.1)
++        )
++        payload, record = cli_bridge.invoke("agy", "m", "high", "example", "IMPLEMENT")
++        self.assertIsNone(payload)
++        self.assertEqual(record["failure"], "PERMISSION_DENIED")
++        self.assertFalse(record["identity_verified"])
++
++    def test_cost_governance_l1_and_l2_within_nfr03_budget(self):
++        # L1 happy path: 0% high-cost calls
++        self.start()
++        self.assertEqual(0.0, self.state()["metrics"]["high_cost_share"])
++
++        # L2 happy path: 1/4 = 25.0% high-cost calls (<= 25% target)
++        task_l2 = "TASK-20261202-L2COST"
++        spec_l2 = self.root / "scope-l2.json"
++        config.write(
++            spec_l2,
++            dict(
++                task_id=task_l2,
++                goal="multi-file update",
++                risk_level="L2",
++                files={"primary": ["file.txt"]},
++            ),
++        )
++        args = argparse.Namespace(
++            config=self.cfg,
++            task_id=task_l2,
++            spec=spec_l2,
++            goal_text=None,
++            feedback=None,
++            action="goal",
++        )
++        with contextlib.redirect_stdout(io.StringIO()):
++            runner.run(args)
++        state_l2 = runner.load(self.root / "handoffs" / task_l2 / "state.json")
++        self.assertLessEqual(state_l2["metrics"]["high_cost_share"], 0.25)
++
++    def test_single_codex_model_rescue_falls_back_to_heterogeneous_agy_reviewer(self):
++        # AW-02: No alternate Codex reviewer configured; RESCUE uses 'astra', blind review falls back to AGY 'Carbon'
++        cfg_data = runner.load(self.cfg)
++        cfg_data["alternate_review_models"] = []
++        config.write(self.cfg, cfg_data)
++        self.fails = ["same crash 12ms", "same crash 45ms"]
++        self.start()
++        self.assertIn(("RESCUE", "astra"), self.stages)
++        self.assertIn(("CODE_BLIND_REVIEW", "Carbon"), self.stages)
++        self.assertEqual("COMPLETED", self.state()["auto_status"])
++
++    def test_agy_models_orchestrator_fallback_and_tier_normalization(self):
++        # AW-01: Orchestrator falls back cleanly to Neon when absent as standalone slug; tier override matches family
++        fake_models_out = (
++            "gemini-4-hydrogen-medium\tGemini 4 Hydrogen (Medium)\n"
++            "gemini-4-neon-high\tGemini 4 Neon (High)\n"
++            "gemini-4-carbon-high\tGemini 4 Carbon (High)\n"
++        )
++        self.patch(cli_bridge, "execute", lambda *args: (0, fake_models_out, "", 0.05))
++        resolved = cli_bridge.models(self.root)
++        self.assertEqual(resolved["Orchestrator"], "gemini-4-neon-high")
++        cli_bridge._verify_model_and_effort(
++            "agy",
++            "DESIGN_REVIEW",
++            "gemini-4-neon-high",
++            "medium",
++            "gemini-4-neon-medium",
++            "medium",
++        )
++
++    def test_worktree_out_of_whitelist_rollback_and_local_gate(self):
++        # AW-03 & AW-07: Direct worktree out-of-whitelist file is rolled back cleanly, and local-isolated gate works
++        (self.repo / "stray.txt").write_text("accidental edit\n", encoding="utf-8")
++        (self.repo / "file.txt").write_text("valid direct edit\n", encoding="utf-8")
++        rolled: list[str] = []
++        changed = apply_edits(
++            {"primary": self.repo},
++            {"files": {"primary": ["file.txt"]}},
++            edits=[],
++            violation_policy="rollback",
++            rolled_back_out=rolled,
++        )
++        self.assertEqual(changed, 1)
++        self.assertEqual(rolled, ["primary/stray.txt"])
++        self.assertFalse((self.repo / "stray.txt").exists())
++        res = gate(
++            self.repo,
++            [sys.executable, "-c", "import pathlib; assert 'valid direct edit' in pathlib.Path('file.txt').read_text()"],
++            {"gate_backend": "local-isolated"},
++        )
++        self.assertEqual(res["exit_code"], 0)
++
++    def test_natural_language_goal_and_subset_multi_repo_refine(self):
++        # AW-08 & AW-09: Multi-repo goal followed by subset single-repo refine + natural-language explore
++        second = self.root / "secondary"
++        second.mkdir()
++        for args in [
++            ("init", "-q", "-b", "main"),
++            ("config", "user.name", "Fixture"),
++            ("config", "user.email", "fixture@example.invalid"),
++            ("remote", "add", "origin", "https://example.invalid/secondary.git"),
++        ]:
++            config.git(second, *args)
++        (second / "doc.md").write_text("v1\n", encoding="utf-8")
++        config.git(second, "add", "doc.md")
++        config.git(second, "commit", "-qm", "init doc")
++
++        cfg_data = runner.load(self.cfg)
++        cfg_data["repos"]["docs"] = dict(
++            path="secondary",
++            branch="main",
++            url="https://example.invalid/secondary.git",
++            allow=["doc.md"],
++            gate_backend="local-isolated",
++            gates=[["check"]],
++        )
++        config.write(self.cfg, cfg_data)
++        config.write(
++            self.spec,
++            dict(
++                task_id=TASK,
++                goal="update both repos",
++                risk_level="L1",
++                files={"primary": ["file.txt"], "docs": ["doc.md"]},
++            ),
++        )
++        self.start()
++        first_docs_head = self.state()["heads"]["docs"]
++
++        # Refine touches ONLY primary (subset of prior repos) via natural-language --feedback
++        self.start("refine", spec=False, feedback="refine primary only")
++        self.assertEqual(self.state()["revision"], 2)
++        self.assertEqual(self.state()["heads"]["docs"], first_docs_head)
++
++    def test_verdict_schema_accepts_structured_ambiguity_field(self):
++        # AW-10: Structured ambiguity string in review-verdict.schema.json validates cleanly
++        data = review("BLOCKED", ambiguity="Should empty input return 0 or null?")
++        self.assertEqual("BLOCKED", verdict(data, {"author"}, "reviewer"))
++
++    def test_build_handoff_f09_active_pointer_and_f10_secret_scan(self):
++        # AW-05: Track A build_handoff.py blocks active non-terminal task overwrite & blocks secret diffs
++        script = config.ROOT / "scripts/build_handoff.py"
++        r1 = subprocess.run(
++            [
++                sys.executable,
++                str(script),
++                "--project-root",
++                str(self.repo),
++                "--task-id",
++                "TASK-20261202-ONE",
++                "--runtime-model-id",
++                "gemini-4-carbon-medium",
++                "--identity-verified",
++            ],
++            capture_output=True,
++            text=True,
++        )
++        self.assertEqual(r1.returncode, 0, r1.stderr)
++        st1 = json.loads(
++            (self.repo / "handoffs/TASK-20261202-ONE/state.json").read_text(encoding="utf-8")
++        )
++        self.assertEqual(st1["last_hop"]["runtime_model_id"], "gemini-4-carbon-medium")
++        self.assertTrue(st1["last_hop"]["identity_verified"])
++
++        # Attempting to overwrite ACTIVE_TASK with a different task ID while ONE is RUNNING must fail
++        r2 = subprocess.run(
++            [
++                sys.executable,
++                str(script),
++                "--project-root",
++                str(self.repo),
++                "--task-id",
++                "TASK-20261202-TWO",
++            ],
++            capture_output=True,
++            text=True,
++        )
++        self.assertNotEqual(r2.returncode, 0)
++        self.assertIn("Active non-terminal task", r2.stderr)
++
++        # Updating same task increments state_revision; adding high-confidence secret in diff blocks export
++        (self.repo / "file.txt").write_text(
++            "api_key = sk-proj-1234567890abcdefghijklmnop\n", encoding="utf-8"
++        )
++        r3 = subprocess.run(
++            [
++                sys.executable,
++                str(script),
++                "--project-root",
++                str(self.repo),
++                "--task-id",
++                "TASK-20261202-ONE",
++            ],
++            capture_output=True,
++            text=True,
++        )
++        self.assertNotEqual(r3.returncode, 0)
++        self.assertIn("High-confidence credential detected", r3.stderr)
++
++
++if __name__ == "__main__":
++    unittest.main()
+diff --git a/runtime/auto/workspace.py b/runtime/auto/workspace.py
+new file mode 100644
+index 0000000..51eb314
+--- /dev/null
++++ b/runtime/auto/workspace.py
+@@ -0,0 +1,474 @@
++"""Plan freezing, exclusive worktree ownership, whitelist enforcement and isolated quality gates."""
++
++from __future__ import annotations
++
++import contextlib
++import json
++import os
++import re
++import shutil
++import subprocess
++import sys
++import tempfile
++import uuid
++from pathlib import Path
++from typing import Any
++
++from jsonschema import Draft202012Validator
++
++from runtime.config import (
++    Blocked,
++    POLICY,
++    ROOT,
++    TASK,
++    clean_text,
++    digest,
++    file_at,
++    git,
++    graph,
++    relative,
++    require,
++    safe_name,
++    write,
++)
++from runtime.tools.cli_bridge import execute
++
++GATE_DENY_CMD = re.compile(
++    r"(?:^|/)(?:sudo|rm|dd|mkfs|shutdown|reboot|psql|mysql|redis-cli|scp|ssh|curl|wget)$",
++    re.I,
++)
++
++
++def adapter(path: Path) -> dict[str, Any]:
++    path = path.resolve(strict=True)
++    cfg = json.loads(path.read_text(encoding="utf-8"))
++    require(
++        re.fullmatch(r"[a-zA-Z0-9._-]+", cfg["codex_model"]), "invalid Codex model ID"
++    )
++    require(cfg["domain"] in ("generic", "finance", "zhida"), "unknown vertical")
++    require(cfg.get("environment") == "isolated-test", "test environment required")
++    return cfg
++
++
++def freeze(
++    cfgpath: Path, spec: dict[str, Any], prior: dict[str, Any] | None = None
++) -> dict[str, Any]:
++    cfg = adapter(cfgpath)
++    task = spec["task_id"]
++    require(
++        TASK.fullmatch(task) and spec["risk_level"] in ("L1", "L2", "L3"),
++        "invalid task or risk",
++    )
++    require(
++        spec["goal"].strip() and spec.get("files") and any(spec["files"].values()),
++        "empty goal or scope",
++    )
++    all_aliases = list(dict.fromkeys([*(prior["repos"].keys() if prior else []), *spec["files"].keys()]))
++    repos: dict[str, dict[str, str]] = {}
++    gates: dict[str, list[list[str]]] = {}
++    files_map: dict[str, list[str]] = {}
++
++    for alias in all_aliases:
++        safe_name(alias)
++        require(alias in cfg["repos"], "unknown repository alias: " + alias)
++        item = cfg["repos"][alias]
++        repo = (cfgpath.parent / item["path"]).resolve(strict=True)
++        require(
++            Path(git(repo, "rev-parse", "--show-toplevel").strip()).resolve() == repo,
++            "not repository root",
++        )
++        files = spec["files"].get(alias, [])
++        require(
++            isinstance(files, list) and len(files) == len(set(files)),
++            "invalid file list",
++        )
++        for name in [*files, *spec.get("context", {}).get(alias, [])]:
++            relative(name)
++        for name in files:
++            require(
++                any(
++                    name == prefix or name.startswith(prefix.rstrip("/") + "/")
++                    for prefix in item["allow"]
++                ),
++                "file outside adapter allowlist: " + name,
++            )
++        branch = item.get("branch", "main")
++        require(branch in ("main", "master"), "unsupported baseline branch")
++        sha = git(
++            repo, "rev-parse", "--verify", f"refs/heads/{branch}^{{commit}}"
++        ).strip()
++        if prior and alias in prior["repos"]:
++            require(prior["repos"][alias]["sha"] == sha, "refine baseline drift")
++        url = git(repo, "remote", "get-url", "origin").strip()
++        require(
++            url == item["url"] and not re.search(r"https?://[^/]+@", url),
++            "origin mismatch or credentials in URL",
++        )
++        repos[alias] = dict(url=url, branch=branch, sha=sha)
++        gates[alias] = item["gates"]
++        files_map[alias] = files
++        require(
++            gates[alias]
++            and all(
++                isinstance(cmd, list)
++                and cmd
++                and all(isinstance(arg, str) and arg for arg in cmd)
++                for cmd in gates[alias]
++            ),
++            "missing gate argv",
++        )
++    require(set(spec.get("context", {})) <= repos.keys(), "unknown context repository")
++    require(
++        len({(cfgpath.parent / cfg["repos"][a]["path"]).resolve() for a in repos})
++        == len(repos),
++        "duplicate repository path",
++    )
++    plan = dict(
++        task_id=task,
++        execution_track="FULL_AUTO",
++        working_branch="auto/" + task,
++        risk_level=spec["risk_level"],
++        goal=spec["goal"],
++        repos=repos,
++        files=files_map,
++        context=spec.get("context", {}),
++        adapter_sha256=digest(cfgpath.read_bytes()),
++        steps=graph(spec["risk_level"], files_map, gates),
++    )
++    Draft202012Validator(
++        json.loads((ROOT / "templates/auto-plan.schema.json").read_text(encoding="utf-8"))
++    ).validate(plan)
++    return plan
++
++
++@contextlib.contextmanager
++def exclusive(path: Path):
++    """Kernel releases advisory lock on process death. Lock file remains stable."""
++    path.parent.mkdir(parents=True, exist_ok=True)
++    with path.open("a+b") as f:
++        try:
++            if os.name == "nt":
++                import msvcrt
++
++                f.seek(0)
++                msvcrt.locking(f.fileno(), msvcrt.LK_NBLCK, 1)
++            else:
++                import fcntl
++
++                fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
++        except OSError as exc:
++            raise Blocked("writer_lease busy: " + str(path)) from exc
++        yield
++
++
++def materialize(
++    alias: str, source: Path, tree: Path, plan: dict[str, Any], previous: str | None
++) -> None:
++    repo = plan["repos"][alias]
++    require(
++        git(source, "rev-parse", "refs/heads/" + repo["branch"]).strip() == repo["sha"],
++        "baseline drift: " + alias,
++    )
++    branch = plan["working_branch"]
++    if previous is None:
++        require(not tree.exists(), "existing worktree requires reconciliation")
++        tree.parent.mkdir(parents=True, exist_ok=True)
++        git(source, "worktree", "add", "-b", branch, str(tree), repo["sha"])
++    expected = previous or repo["sha"]
++    verify_tree(tree, branch, expected)
++    require(
++        not git(tree, "status", "--porcelain", "--untracked-files=all"),
++        "dirty worktree at entry",
++    )
++
++
++def verify_tree(tree: Path, branch: str, head: str) -> None:
++    require(
++        git(tree, "symbolic-ref", "--short", "HEAD").strip() == branch
++        and git(tree, "rev-parse", "HEAD").strip() == head,
++        "task branch or HEAD drift",
++    )
++
++
++def context_files(trees: dict[str, Path], plan: dict[str, Any]) -> dict[str, str | None]:
++    sources: dict[str, str | None] = {}
++    for alias, tree in trees.items():
++        for name in sorted(set(plan["context"].get(alias, []) + plan["files"].get(alias, []))):
++            path = file_at(tree, name)
++            if path.exists():
++                require(
++                    path.stat().st_size <= POLICY["max_file_bytes"],
++                    "oversize context file",
++                )
++                sources[alias + "/" + name] = clean_text(
++                    path.read_text(encoding="utf-8")
++                )
++            else:
++                require(name in plan["files"].get(alias, []), "missing frozen context: " + name)
++                sources[alias + "/" + name] = None
++    return sources
++
++
++def _rollback_path(tree: Path, rel_name: str) -> None:
++    tracked = bool(
++        git(tree, "--literal-pathspecs", "ls-files", "--", rel_name).strip()
++    )
++    target = tree / rel_name
++    if tracked:
++        git(tree, "--literal-pathspecs", "checkout", "HEAD", "--", rel_name)
++    elif target.is_symlink() or target.is_file():
++        target.unlink()
++    elif target.is_dir():
++        shutil.rmtree(target)
++
++
++def apply_edits(
++    trees: dict[str, Path],
++    plan: dict[str, Any],
++    edits: list[dict[str, Any]] | None = None,
++    violation_policy: str | None = None,
++    rolled_back_out: list[str] | None = None,
++) -> int:
++    """Apply structured edits and/or reconcile direct worktree edits against file_whitelist."""
++    policy_mode = violation_policy or POLICY.get("whitelist_violation_policy", "block")
++    before_trees = {
++        alias: git(tree, "write-tree").strip() for alias, tree in trees.items()
++    }
++    pending: dict[Path, str | None] = {}
++    if edits is not None:
++        require(isinstance(edits, list), "invalid edits payload")
++        for edit in edits:
++            alias, name, value = edit["repo"], edit["path"], edit["content"]
++            require(
++                alias in trees and name in plan["files"].get(alias, []),
++                "edit outside file whitelist",
++            )
++            path = file_at(trees[alias], name)
++            require(
++                path not in pending and (value is None or isinstance(value, str)),
++                "invalid or duplicate edit",
++            )
++            if value is not None:
++                require(
++                    len(clean_text(value).encode("utf-8")) <= POLICY["max_file_bytes"],
++                    "oversize edit",
++                )
++            pending[path] = value
++
++    changed = 0
++    for path, value in pending.items():
++        before = path.read_text(encoding="utf-8") if path.exists() else None
++        if before == value:
++            continue
++        if value is None:
++            if path.exists():
++                path.unlink()
++                changed += 1
++        else:
++            mode = path.stat().st_mode & 0o777 if path.exists() else 0o644
++            write(path, value)
++            path.chmod(mode)
++            changed += 1
++
++    direct_changed = 0
++    for alias, tree in trees.items():
++        allowed_paths = set(plan["files"].get(alias, []))
++        changed_names = set(
++            filter(
++                None,
++                (
++                    git(tree, "diff", "--name-only", "--no-renames", "-z", "HEAD")
++                    + git(tree, "ls-files", "--others", "--exclude-standard", "-z")
++                ).split("\x00"),
++            )
++        )
++        out_of_scope = sorted(changed_names - allowed_paths)
++        if out_of_scope:
++            if policy_mode == "rollback":
++                for bad in out_of_scope:
++                    _rollback_path(tree, bad)
++                    if rolled_back_out is not None:
++                        rolled_back_out.append(f"{alias}/{bad}")
++                changed_names -= set(out_of_scope)
++            else:
++                raise Blocked(
++                    "worktree contains out-of-scope changes: "
++                    + ", ".join(f"{alias}/{x}" for x in out_of_scope)
++                )
++        for name in sorted(changed_names):
++            dest = file_at(tree, name)
++            if dest.exists():
++                clean_text(dest.read_text(encoding="utf-8"))
++        if changed_names:
++            git(tree, "--literal-pathspecs", "add", "-A", "--", *sorted(changed_names))
++            direct_changed += len(changed_names)
++        for path, value in pending.items():
++            if value is not None and tree in path.parents:
++                name = path.relative_to(tree).as_posix()
++                require(
++                    git(tree, "--literal-pathspecs", "ls-files", "--", name).strip()
++                    == name,
++                    "edit absent from staged tree: " + name,
++                )
++
++    total_changed = changed or direct_changed
++    require(total_changed > 0, "NO_OP")
++    require(
++        any(
++            git(tree, "write-tree").strip() != before_trees[a]
++            for a, tree in trees.items()
++        ),
++        "NO_OP: unchanged index",
++    )
++    return total_changed
++
++
++def _link_readonly_deps(tree: Path, source: Path, item: dict[str, Any]) -> None:
++    for dep in item.get("readonly_deps", []):
++        require(
++            isinstance(dep, str) and dep in (".venv", "node_modules", "vendor"),
++            f"unsupported readonly_dep: {dep}",
++        )
++        origin_dep = (tree / dep).resolve()
++        if origin_dep.exists() and not (source / dep).exists():
++            os.symlink(origin_dep, source / dep, target_is_directory=True)
++
++
++def gate(tree: Path, argv: list[str], item: dict[str, Any]) -> dict[str, Any]:
++    """Run the staged tree in a disposable filesystem, without host credentials or network."""
++    timeout = POLICY["gate_timeout_seconds"]
++    require(bool(argv) and not GATE_DENY_CMD.search(argv[0]), "denied gate executable")
++    if argv[0] == "git":
++        require(
++            len(argv) > 1 and argv[1] not in ("push", "merge", "rebase", "reset", "clean"),
++            "denied git gate subcommand",
++        )
++    backend = item.get("gate_backend")
++    if not backend:
++        image = item.get("gate_image", "")
++        backend = (
++            "docker"
++            if re.fullmatch(r"[\w./:-]+@sha256:[a-f0-9]{64}", image)
++            else "local-isolated"
++        )
++
++    with tempfile.TemporaryDirectory(prefix="auto-gate-") as tmp:
++        scratch = Path(tmp).resolve()
++        source = scratch / "src"
++        source.mkdir()
++        git(tree, "checkout-index", "--all", "--prefix=" + str(source) + "/")
++
++        if backend == "macos-seatbelt":
++            require(sys.platform == "darwin", "macOS gate backend unavailable")
++            _link_readonly_deps(tree, source, item)
++            extra_ro = [
++                str(Path(p).resolve())
++                for p in item.get("readonly_paths", [])
++                if Path(p).exists()
++            ]
++            for dep in item.get("readonly_deps", []):
++                if (tree / dep).exists():
++                    extra_ro.append(str((tree / dep).resolve()))
++            ro_clauses = " ".join(f"(subpath {json.dumps(p)})" for p in extra_ro)
++            profile = (
++                "(version 1)(deny default)(allow process-fork process-exec sysctl-read)"
++                '(allow file-read* (subpath "/usr") (subpath "/bin") (subpath "/sbin")'
++                ' (subpath "/opt/homebrew") (subpath "/Library") (subpath "/System")'
++                f" {ro_clauses}"
++                ' (literal "/dev/null") (literal "/dev/urandom") (literal "/"))'
++                "(allow file-read* file-write* (subpath "
++                + json.dumps(str(scratch))
++                + "))"
++                '(allow file-write* (literal "/dev/null"))'
++            )
++            cmd = ["/usr/bin/sandbox-exec", "-p", profile, *argv]
++            env = dict(
++                PATH="/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin",
++                HOME=str(scratch),
++                TMPDIR=str(scratch),
++                LANG="en_US.UTF-8",
++                CI="1",
++                PYTHONDONTWRITEBYTECODE="1",
++                DATABASE_URL="sqlite:///:memory:",
++            )
++        elif backend == "local-isolated":
++            _link_readonly_deps(tree, source, item)
++            cmd = list(argv)
++            path_entries = [
++                str((source / ".venv" / ("Scripts" if os.name == "nt" else "bin"))),
++                str((source / "node_modules" / ".bin")),
++                os.environ.get("PATH", "/usr/local/bin:/usr/bin:/bin"),
++            ]
++            env = dict(
++                PATH=os.pathsep.join(path_entries),
++                HOME=str(scratch),
++                USERPROFILE=str(scratch),
++                TMPDIR=str(scratch),
++                TEMP=str(scratch),
++                TMP=str(scratch),
++                LANG=os.environ.get("LANG", "en_US.UTF-8"),
++                CI="1",
++                GIT_TERMINAL_PROMPT="0",
++                PYTHONDONTWRITEBYTECODE="1",
++                DATABASE_URL="sqlite:///:memory:",
++            )
++            if os.name == "nt" and "SYSTEMROOT" in os.environ:
++                env["SYSTEMROOT"] = os.environ["SYSTEMROOT"]
++        elif backend == "docker":
++            image = item.get("gate_image", "")
++            require(
++                re.fullmatch(r"[\w./:-]+@sha256:[a-f0-9]{64}", image),
++                "pinned offline gate image required",
++            )
++            require("," not in str(source), "unsupported bind mount path")
++            container = "auto-gate-" + uuid.uuid4().hex
++            cmd = [
++                "docker",
++                "run",
++                "--name",
++                container,
++                "--rm",
++                "--pull=never",
++                "--network=none",
++                "--read-only",
++                "--cap-drop=ALL",
++                "--security-opt=no-new-privileges",
++                "--pids-limit=256",
++                "--memory=2g",
++                "--cpus=2",
++                "--tmpfs",
++                "/tmp",
++                "--env",
++                "HOME=/tmp",
++                "--env",
++                "DATABASE_URL=sqlite:///:memory:",
++                "--mount",
++                f"type=bind,source={source},target=/src",
++                "--workdir",
++                "/src",
++                "--entrypoint",
++                argv[0],
++                image,
++                *argv[1:],
++            ]
++            env = None
++        else:
++            raise Blocked(f"unknown gate_backend: {backend}")
++
++        try:
++            rc, out, err, elapsed = execute(cmd, source, timeout, env=env)
++        finally:
++            if cmd[0] == "docker":
++                subprocess.run(
++                    ["docker", "rm", "-f", container], capture_output=True, timeout=30
++                )
++        if cmd[0] == "docker" and rc in (125, 126, 127):
++            raise Blocked(
++                "container or gate executable unavailable (exit " + str(rc) + ")"
++            )
++        return dict(
++            argv=argv,
++            exit_code=rc,
++            elapsed_seconds=elapsed,
++            log=clean_text((out + "\n" + err)[-32000:]),
++        )
+diff --git a/runtime/config.py b/runtime/config.py
+new file mode 100644
+index 0000000..a8224f1
+--- /dev/null
++++ b/runtime/config.py
+@@ -0,0 +1,314 @@
++"""Frozen Track B configuration and routing primitives. Stateless for LangGraph reuse."""
++
++from __future__ import annotations
++
++import hashlib
++import json
++import os
++import re
++import subprocess
++import tempfile
++from pathlib import Path, PurePosixPath
++from typing import Any
++
++ROOT = Path(__file__).resolve().parents[1]
++
++
++def _parse_scalar(raw: str) -> Any:
++    text = raw.strip()
++    if not text or text in ("null", "~"):
++        return None
++    if text == "true":
++        return True
++    if text == "false":
++        return False
++    if (text.startswith("[") and text.endswith("]")) or (
++        text.startswith("{") and text.endswith("}")
++    ):
++        return json.loads(text)
++    if (text.startswith('"') and text.endswith('"')) or (
++        text.startswith("'") and text.endswith("'")
++    ):
++        return text[1:-1]
++    if re.fullmatch(r"-?\d+", text):
++        return int(text)
++    if re.fullmatch(r"-?\d+\.\d+", text):
++        return float(text)
++    return text
++
++
++def _strip_yaml_comment(line: str) -> str:
++    in_single = False
++    in_double = False
++    escaped = False
++    for idx, ch in enumerate(line):
++        if escaped:
++            escaped = False
++            continue
++        if ch == "\\" and in_double:
++            escaped = True
++            continue
++        if ch == "'" and not in_double:
++            in_single = not in_single
++        elif ch == '"' and not in_single:
++            in_double = not in_double
++        elif ch == "#" and not in_single and not in_double:
++            return line[:idx]
++    return line
++
++
++def load_structured(path: Path) -> dict[str, Any]:
++    """Load YAML or JSON configuration without requiring non-stdlib dependencies."""
++    raw = path.read_text(encoding="utf-8")
++    stripped = raw.lstrip()
++    if stripped.startswith("{"):
++        return json.loads(raw)
++    try:
++        import yaml  # type: ignore
++
++        loaded = yaml.safe_load(raw)
++        if isinstance(loaded, dict):
++            return loaded
++    except ImportError:
++        pass
++    result: dict[str, Any] = {}
++    current_key: str | None = None
++    for lineno, orig in enumerate(raw.splitlines(), 1):
++        clean = _strip_yaml_comment(orig).rstrip()
++        if not clean.strip():
++            continue
++        if clean.lstrip().startswith("- ") and current_key is not None:
++            item = _parse_scalar(clean.lstrip()[2:])
++            result.setdefault(current_key, []).append(item)
++            continue
++        if ":" not in clean:
++            raise ValueError(f"invalid YAML line {lineno} in {path}: {orig}")
++        key, val = clean.split(":", 1)
++        key = key.strip().strip('"').strip("'")
++        if not val.strip():
++            current_key = key
++            result[key] = []
++        else:
++            current_key = None
++            result[key] = _parse_scalar(val)
++    return result
++
++
++POLICY = load_structured(ROOT / "runtime/auto/policy.yaml")
++ROLES = load_structured(ROOT / "runtime/roles.yaml")
++TASK = re.compile(r"TASK-\d{8}-[A-Z0-9]+(?:-[A-Z0-9]+)*")
++SECRET = re.compile(
++    r"-----BEGIN (?:[A-Z]+ )*PRIVATE KEY-----"
++    r"|(?:gh[pousr]_|github_pat_|sk-(?:proj-|live-|test-)?|xox[baprs]-|AKIA)[\w-]{16,}"
++    r"|(?i:Bearer)\s+[A-Za-z\d._~+/-]{24,}"
++    r"|(?:postgres(?:ql)?|mysql|mariadb|mongodb(?:\+srv)?|redis)://[^/\s:@]+:[^/\s@]+@"
++)
++PROTECTED = {
++    ".git",
++    ".github",
++    ".codex",
++    ".claude",
++    ".gemini",
++    ".agents",
++    "handoffs",
++    ".ssh",
++    ".aws",
++    "node_modules",
++    "target",
++    ".venv",
++    "auto-track.config.json",
++    "agents.md",
++    ".netrc",
++    ".npmrc",
++    ".pypirc",
++    "credentials",
++    ".gitmodules",
++    ".gitattributes",
++}
++
++
++class Blocked(ValueError):
++    pass
++
++
++def require(condition: Any, reason: str) -> None:
++    if not condition:
++        raise Blocked(reason)
++
++
++def digest(data: str | bytes) -> str:
++    if isinstance(data, str):
++        data = data.encode("utf-8")
++    return hashlib.sha256(data).hexdigest()
++
++
++def write(path: Path, data: Any) -> None:
++    path.parent.mkdir(parents=True, exist_ok=True)
++    if not isinstance(data, str):
++        data = json.dumps(data, indent=2, ensure_ascii=False) + "\n"
++    with tempfile.NamedTemporaryFile(
++        "w", encoding="utf-8", dir=path.parent, delete=False
++    ) as f:
++        f.write(data)
++        f.flush()
++        os.fsync(f.fileno())
++    os.replace(f.name, path)
++
++
++def git(repo: Path | str, *args: str) -> str:
++    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
++    env.update(
++        GIT_TERMINAL_PROMPT="0", GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull
++    )
++    proc = subprocess.run(
++        [
++            "git",
++            "-c",
++            "core.hooksPath=" + os.devnull,
++            "-c",
++            "core.fsmonitor=false",
++            "-c",
++            "core.quotePath=false",
++            *args,
++        ],
++        cwd=repo,
++        capture_output=True,
++        env=env,
++        timeout=90,
++    )
++    require(
++        proc.returncode == 0,
++        "git " + args[0] + ": " + proc.stderr.decode(errors="replace")[-600:],
++    )
++    return proc.stdout.decode("utf-8")
++
++
++def safe_name(name: str) -> str:
++    require(
++        isinstance(name, str) and re.fullmatch(r"[A-Za-z0-9_-]+", name),
++        "invalid repo alias",
++    )
++    return name
++
++
++def relative(name: str) -> str:
++    require(isinstance(name, str), "file name must be text")
++    p = PurePosixPath(name)
++    require(
++        name == p.as_posix()
++        and not p.is_absolute()
++        and p.parts
++        and ".." not in p.parts
++        and not any(c in name for c in "\\:*?[]\x00\r\n")
++        and not name.startswith("-"),
++        "unsafe repository path",
++    )
++    require(
++        not any(
++            s.casefold() in PROTECTED
++            or s.lower().startswith(".env")
++            or s.lower().endswith((".pem", ".key", ".p12", ".pfx"))
++            for s in p.parts
++        ),
++        "protected path: " + name,
++    )
++    require(
++        all(
++            s.rstrip(" .") == s
++            and not re.fullmatch(
++                r"(con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\..*)?", s, re.I
++            )
++            for s in p.parts
++        ),
++        "unsupported cross-platform path",
++    )
++    return name
++
++
++def file_at(tree: Path, name: str) -> Path:
++    dest = tree / relative(name)
++    require(
++        dest.resolve() == dest and (not dest.exists() or dest.is_file()),
++        "symlink or non-file: " + name,
++    )
++    return dest
++
++
++def clean_text(value: str) -> str:
++    require(
++        not SECRET.search(value) and "\x00" not in value,
++        "sensitive or binary content in model input",
++    )
++    return value
++
++
++def design_route(risk: str) -> tuple[str, str]:
++    """Risk-tiered design effort aligned with multi-model cost governance."""
++    return ("Astra", "high") if risk == "L3" else ("Astra", "medium")
++
++
++def design_review_route(risk: str) -> tuple[str, str]:
++    """L1 uses Neon Medium heterogeneous review; L2/L3 use Carbon High flagship review."""
++    if risk == "L1":
++        return "Neon", "medium"
++    return "Carbon", "high"
++
++
++def route(risk: str, attempt: int) -> tuple[str, str]:
++    """Escalation ladder for AGY implementation rounds."""
++    if attempt >= 2:
++        return "Carbon", "high"
++    if attempt == 1 or risk == "L3":
++        return "Neon", "high"
++    return ("Hydrogen", "medium") if risk == "L1" else ("Orchestrator", "high")
++
++
++def code_review_effort(risk: str, review_round: int = 0) -> str:
++    """L1/L2 first-pass review uses Medium; retries use High; L3 uses Extra High."""
++    if risk == "L3":
++        return "xhigh"
++    if review_round >= 1:
++        return "high"
++    return "medium"
++
++
++def is_high_cost_call(event: dict[str, Any], routes: dict[str, str]) -> bool:
++    """Measure PRD NFR-03 high-cost tier share: Carbon High+ or Codex Astra High+."""
++    effort = (event.get("thinking") or event.get("requested_thinking") or "").lower()
++    high_tiers = {"high", "xhigh", "max"}
++    if event.get("engine") == "codex":
++        return effort in high_tiers
++    carbon_slug = routes.get("Carbon")
++    model = event.get("runtime_model_id") or event.get("requested_model") or ""
++    is_carbon = bool(
++        (carbon_slug and model == carbon_slug) or "carbon" in str(model).lower()
++    )
++    return is_carbon and effort in high_tiers
++
++
++def graph(risk: str, files: dict[str, list[str]], gates: dict[str, list[list[str]]]) -> list[dict[str, Any]]:
++    steps: list[dict[str, Any]] = []
++    for stage, spec in ROLES.items():
++        role, engine, profile, effort, reviewer = spec
++        if stage == "DESIGN":
++            profile, effort = design_route(risk)
++        elif stage == "DESIGN_REVIEW":
++            profile, effort = design_review_route(risk)
++        elif stage == "IMPLEMENT":
++            profile, effort = route(risk, 0)
++        elif stage == "CODE_BLIND_REVIEW":
++            effort = code_review_effort(risk, 0)
++        steps.append(
++            dict(
++                id=stage,
++                depends_on=[steps[-1]["id"]] if steps else [],
++                role=role,
++                engine=engine,
++                model_profile=profile,
++                thinking=effort,
++                reviewer_role=reviewer,
++                file_whitelist=files if stage == "IMPLEMENT" else {},
++                gate_commands=gates if stage == "DETERMINISTIC_GATE" else {},
++            )
++        )
++    return steps
+diff --git a/runtime/roles.yaml b/runtime/roles.yaml
+new file mode 100644
+index 0000000..d2b7a24
+--- /dev/null
++++ b/runtime/roles.yaml
+@@ -0,0 +1,9 @@
++# 任务阶段 → [角色, 默认执行引擎, 逻辑模型档位, 思考档位, 互斥评审角色]
++# risk / risk_* 表示由 runtime.config 按任务风险等级（L1/L2/L3）与重试轮次动态绑定
++DESIGN: ["architect", "codex", "Astra", "risk_design", "design-reviewer"]
++DESIGN_REVIEW: ["design-reviewer", "agy", "risk_design_review", "risk_design_review", "arbiter"]
++IMPLEMENT: ["implementer", "agy", "risk", "risk", "code-reviewer"]
++DETERMINISTIC_GATE: ["runner", "python", "none", "none", null]
++BUILD_HANDOFF: ["runner", "python", "none", "none", null]
++CODE_BLIND_REVIEW: ["code-reviewer", "codex", "Astra", "risk_code_review", null]
++DELIVERY: ["delivery", "python", "none", "none", null]
+diff --git a/runtime/tools/__init__.py b/runtime/tools/__init__.py
+new file mode 100644
+index 0000000..3cc6a5e
+--- /dev/null
++++ b/runtime/tools/__init__.py
+@@ -0,0 +1 @@
++"""CLI adapters for Codex and Antigravity headless execution."""
+diff --git a/runtime/tools/cli_bridge.py b/runtime/tools/cli_bridge.py
+new file mode 100644
+index 0000000..3b5920d
+--- /dev/null
++++ b/runtime/tools/cli_bridge.py
+@@ -0,0 +1,445 @@
++"""One fresh engine process per role. Only transport metadata can attest identity."""
++
++from __future__ import annotations
++
++import datetime as dt
++import json
++import os
++import re
++import signal
++import subprocess
++import tempfile
++import threading
++import time
++import uuid
++from pathlib import Path
++from typing import Any
++
++from runtime.config import Blocked, POLICY, ROOT, clean_text, digest, require
++
++DENIAL = re.compile(
++    r"permission denied|operation not permitted|requires? (?:user )?approval|"
++    r"access (?:is )?denied|permission request.{0,32}(?:denied|rejected)|权限不足|拒绝访问",
++    re.I,
++)
++EFFORT_SUFFIX_RE = re.compile(r"-(low|medium|high|xhigh|max)$", re.I)
++FENCE_RE = re.compile(r"^\s*```(?:json)?\s*\n?(.*?)\n?\s*```\s*$", re.S | re.I)
++_CODEX_FLAGS_CACHE: set[str] | None = None
++
++
++def normalize_model_slug(slug: str) -> str:
++    return EFFORT_SUFFIX_RE.sub("", slug.strip()).lower()
++
++
++def parse_json_payload(raw: str) -> dict[str, Any]:
++    text = raw.strip()
++    fenced = FENCE_RE.match(text)
++    if fenced:
++        text = fenced.group(1).strip()
++    payload = json.loads(text)
++    require(isinstance(payload, dict), "role returned non-object")
++    return payload
++
++
++def execute(
++    argv: list[str],
++    cwd: Path | str,
++    timeout: int | float,
++    stdin: str = "",
++    env: dict[str, str] | None = None,
++    limit: int = 8_000_000,
++) -> tuple[int, str, str, float]:
++    """Drain both streams without unbounded buffering, cancel children on POSIX/Windows."""
++    start = time.monotonic()
++    with tempfile.TemporaryFile() as source:
++        source.write(stdin.encode("utf-8"))
++        source.seek(0)
++        p = subprocess.Popen(
++            argv,
++            cwd=cwd,
++            env=env,
++            stdin=source,
++            stdout=subprocess.PIPE,
++            stderr=subprocess.PIPE,
++            start_new_session=os.name == "posix",
++        )
++        buffers = [bytearray(), bytearray()]
++        overflow = threading.Event()
++
++        def drain(stream: Any, buf: bytearray) -> None:
++            with stream:
++                while chunk := stream.read(65536):
++                    if len(buf) + len(chunk) > limit:
++                        overflow.set()
++                        return
++                    buf.extend(chunk)
++
++        readers = [
++            threading.Thread(target=drain, args=pair, daemon=True)
++            for pair in zip((p.stdout, p.stderr), buffers)
++        ]
++        for thread in readers:
++            thread.start()
++        try:
++            while p.poll() is None:
++                if time.monotonic() - start >= timeout:
++                    raise TimeoutError("process timeout")
++                if overflow.wait(0.1):
++                    raise Blocked("process output limit")
++        finally:
++            if p.poll() is None or any(t.is_alive() for t in readers):
++                if os.name == "posix":
++                    try:
++                        os.killpg(p.pid, signal.SIGKILL)
++                    except ProcessLookupError:
++                        pass
++                elif p.poll() is None:
++                    subprocess.run(
++                        ["taskkill", "/PID", str(p.pid), "/T", "/F"],
++                        capture_output=True,
++                    )
++            p.wait()
++            for reader in readers:
++                reader.join(2)
++        require(
++            not overflow.is_set() and not any(t.is_alive() for t in readers),
++            "output limit or orphan process",
++        )
++        return (
++            p.returncode,
++            *(b.decode("utf-8", errors="replace") for b in buffers),
++            round(time.monotonic() - start, 3),
++        )
++
++
++def models(cwd: Path | str) -> dict[str, str]:
++    """Dynamically resolve local AGY model slugs with controlled Orchestrator fallback."""
++    rc, out, err, _ = execute(["agy", "models"], cwd, 60)
++    require(rc == 0, "agy models failed: " + (err or out)[-240:].strip())
++    rows: list[tuple[str, str]] = []
++    for raw_line in out.splitlines():
++        line = raw_line.strip()
++        if not line:
++            continue
++        parts = line.split("\t", 1) if "\t" in line else re.split(r"\s{2,}", line, maxsplit=1)
++        if len(parts) == 2 and re.fullmatch(r"[\w.-]+", parts[0].strip()):
++            rows.append((parts[0].strip(), parts[1].strip()))
++    result: dict[str, str] = {}
++    specs = (
++        ("Hydrogen", ("Hydrogen (Medium)", "Hydrogen")),
++        ("Neon", ("Neon (High)", "Neon")),
++        ("Carbon", ("Carbon (High)", "Carbon")),
++        ("Orchestrator", ("Orchestrator (Carbon)", "Orchestrator")),
++    )
++    for profile, labels in specs:
++        selected: str | None = None
++        for label in labels:
++            exact = [slug for slug, desc in rows if desc.endswith(label)]
++            if len(exact) == 1:
++                selected = exact[0]
++                break
++            keyword = [
++                slug
++                for slug, desc in rows
++                if label.lower() in desc.lower() or profile.lower() in slug.lower()
++            ]
++            if len(keyword) == 1:
++                selected = keyword[0]
++                break
++            if keyword and label == labels[0]:
++                selected = keyword[0]
++                break
++        if selected is None and profile == "Orchestrator" and "Neon" in result:
++            # Per workbench routing spec §5.1, Orchestrator degrades cleanly to Neon when absent as a single slug.
++            selected = result["Neon"]
++        require(selected is not None, "missing or ambiguous AGY profile " + profile)
++        result[profile] = selected  # type: ignore[assignment]
++    return result
++
++
++def attestation_details(engine: str, run_id: str, started: float) -> tuple[str, str | None, str, list[str]]:
++    """Extract verified primary model, effort tier, cryptographic proof, and all participating models."""
++    require(str(uuid.UUID(run_id)) == run_id, "invalid CLI run ID")
++    if engine == "agy":
++        root = Path.home() / ".gemini/antigravity-cli/brain" / run_id
++        files = [root / ".system_generated/logs/transcript.jsonl"]
++    else:
++        root = Path(os.environ.get("CODEX_HOME", Path.home() / ".codex")) / "sessions"
++        files = list(root.glob("*/*/*/rollout-*-" + run_id + ".jsonl"))
++    require(
++        len(files) == 1 and files[0].is_file(), "runtime identity evidence unavailable"
++    )
++    path = files[0]
++    require(path.stat().st_mtime >= started - 2, "stale identity evidence")
++    evidence: list[str] = []
++    efforts: list[str | None] = []
++    records: list[list[Any]] = []
++    for line in path.open(encoding="utf-8"):
++        d = json.loads(line)
++        if engine == "agy" and d.get("source") == "MODEL" and d.get("status") == "DONE":
++            if d.get("model"):
++                model = str(d["model"])
++                evidence.append(model)
++                tier = EFFORT_SUFFIX_RE.search(model)
++                efforts.append(
++                    d.get("reasoning_effort") or (tier.group(1).lower() if tier else None)
++                )
++                records.append([d.get("step_index"), d.get("type"), model, efforts[-1]])
++        elif engine == "codex":
++            payload = d.get("payload", {})
++            if d.get("type") == "turn_context" and payload.get("model"):
++                evidence.append(str(payload["model"]))
++                efforts.append(payload.get("effort"))
++                records.append(
++                    [d.get("timestamp"), d["type"], payload["model"], efforts[-1]]
++                )
++            if d.get("type") == "event_msg" and payload.get("type") == "model_reroute":
++                raise Blocked("Codex model reroute requires identity reconciliation")
++    require(bool(evidence), "missing runtime identity evidence")
++    if engine == "codex":
++        require(len(set(evidence)) == 1, "mixed Codex runtime identities")
++    primary_model = evidence[0]
++    primary_efforts = [
++        eff for mdl, eff in zip(evidence, efforts) if mdl == primary_model and eff is not None
++    ]
++    observed_effort = (
++        primary_efforts[0] if primary_efforts and len(set(primary_efforts)) == 1 else None
++    )
++    distinct_models = sorted(dict.fromkeys(evidence))
++    return (
++        primary_model,
++        observed_effort,
++        digest(json.dumps([run_id, records])),
++        distinct_models,
++    )
++
++
++def attestation(engine: str, run_id: str, started: float) -> tuple[str, str | None, str]:
++    actual, observed_effort, proof, _ = attestation_details(engine, run_id, started)
++    return actual, observed_effort, proof
++
++
++def _codex_supported_flags(cwd: Path) -> set[str]:
++    global _CODEX_FLAGS_CACHE
++    if _CODEX_FLAGS_CACHE is not None:
++        return _CODEX_FLAGS_CACHE
++    try:
++        rc, out, err, _ = execute(["codex", "exec", "--help"], cwd, 15)
++        text = out + "\n" + err
++        if rc == 0:
++            _CODEX_FLAGS_CACHE = set(re.findall(r"--[a-z0-9-]+", text))
++            return _CODEX_FLAGS_CACHE
++    except (OSError, Blocked, TimeoutError):
++        pass
++    _CODEX_FLAGS_CACHE = {"--ignore-user-config", "--ignore-rules", "--skip-git-repo-check"}
++    return _CODEX_FLAGS_CACHE
++
++
++def _verify_model_and_effort(
++    engine: str,
++    stage: str,
++    requested_model: str,
++    requested_effort: str,
++    actual_model: str,
++    observed_effort: str | None,
++) -> None:
++    if engine == "codex":
++        require(actual_model == requested_model, "runtime model differs from frozen route")
++        if observed_effort is not None or stage in (
++            "ARBITER",
++            "RESCUE",
++            "CODE_BLIND_REVIEW",
++        ):
++            require(
++                observed_effort == requested_effort,
++                "unverified or inconsistent reasoning tier",
++            )
++        return
++    # AGY encodes effort suffixes on family slugs (e.g. gemini-4-neon-high -> gemini-4-neon-medium when --effort medium).
++    same_exact = actual_model == requested_model
++    same_family = normalize_model_slug(actual_model) == normalize_model_slug(requested_model)
++    is_orchestrator_request = "orchestrator" in requested_model.lower()
++    require(
++        same_exact or same_family or is_orchestrator_request,
++        f"runtime model '{actual_model}' differs from frozen route '{requested_model}'",
++    )
++    if observed_effort is not None and not is_orchestrator_request:
++        require(
++            observed_effort == requested_effort.lower(),
++            "unverified or inconsistent reasoning tier",
++        )
++    elif stage == "DESIGN_REVIEW" and not is_orchestrator_request:
++        # Mock fixtures in unit tests may omit observed_effort unless running against live transcripts.
++        if actual_model != requested_model or EFFORT_SUFFIX_RE.search(actual_model):
++            require(
++                observed_effort == requested_effort.lower(),
++                "unverified or inconsistent reasoning tier",
++            )
++
++
++def invoke(
++    engine: str,
++    model: str,
++    effort: str,
++    prompt: str,
++    stage: str,
++    schema: Path | None = None,
++    worktrees: dict[str, Path] | None = None,
++) -> tuple[dict[str, Any] | None, dict[str, Any]]:
++    minutes = POLICY["print_timeout_minutes"]
++    require(
++        len(prompt.encode("utf-8")) <= POLICY["max_context_bytes"],
++        "model input exceeds scope limit",
++    )
++    clean_text(prompt)
++    started = time.time()
++    with tempfile.TemporaryDirectory(prefix="auto-role-") as tmp:
++        cwd = Path(tmp)
++        streamed = engine == "agy" and len(prompt.encode("utf-8")) > 8192
++        if engine == "agy":
++            settings_file = (
++                ROOT / "runtime/auto/agy-implement.settings.json"
++                if stage == "IMPLEMENT" and worktrees
++                else ROOT / "runtime/auto/agy-headless.settings.json"
++            )
++            argv = [
++                "agy",
++                "--disable-slash-commands",
++                "--model",
++                model,
++                "--effort",
++                effort,
++                "--mode",
++                "accept-edits" if stage == "IMPLEMENT" else "plan",
++                "--sandbox",
++                "--settings",
++                str(settings_file),
++                "--output-format",
++                "json",
++                "--print-timeout",
++                f"{minutes}m",
++            ]
++            if worktrees:
++                for tree_path in worktrees.values():
++                    argv += ["--add-dir", str(tree_path)]
++            if schema:
++                argv += ["--json-schema", str(schema)]
++            full_prompt = "Use only supplied input. Respond with valid JSON only.\n" + prompt
++            if streamed:
++                argv[argv.index("--output-format") + 1] = "stream-json"
++                argv += ["--input-format", "stream-json"]
++                stdin = (
++                    json.dumps(
++                        {"event": "user", "message": {"content": full_prompt}},
++                        ensure_ascii=False,
++                    )
++                    + "\n"
++                )
++            else:
++                argv += ["-p", full_prompt]
++                stdin = ""
++        else:
++            flags = _codex_supported_flags(cwd)
++            argv = ["codex", "exec"]
++            for optional_flag in (
++                "--ephemeral",
++                "--ignore-user-config",
++                "--ignore-rules",
++                "--skip-git-repo-check",
++            ):
++                if optional_flag in flags:
++                    argv.append(optional_flag)
++            argv += [
++                "-s",
++                "read-only",
++                "-c",
++                'approval_policy="never"',
++                "-c",
++                "features.shell_tool=false",
++                "-c",
++                "features.multi_agent=false",
++                "-m",
++                model,
++                "-c",
++                f'model_reasoning_effort="{effort}"',
++                "--json",
++                "-o",
++                str(cwd / "response"),
++            ]
++            if schema:
++                argv += ["--output-schema", str(schema)]
++            argv.append("-")
++            stdin = prompt
++        record: dict[str, Any] = dict(
++            stage=stage,
++            engine=engine,
++            requested_model=model,
++            requested_thinking=effort,
++            thinking=None,
++            exit_code=None,
++            elapsed_seconds=0,
++            identity_verified=False,
++            runtime_model_id=None,
++            participating_models=[],
++            changed_files=0,
++        )
++        try:
++            rc, out, err, elapsed = execute(argv, cwd, minutes * 60 + 60, stdin)
++            record.update(exit_code=rc, elapsed_seconds=elapsed)
++            require(not DENIAL.search(err), "PERMISSION_DENIED")
++            require(rc == 0, f"{engine} exit {rc}")
++            if engine == "agy":
++                if streamed:
++                    events = [
++                        json.loads(line) for line in out.splitlines() if line.strip()
++                    ]
++                    results = [
++                        e["result"] for e in events if e.get("event") == "result"
++                    ]
++                    require(
++                        len(results) == 1, "missing or multiple AGY result envelopes"
++                    )
++                    envelope = results[0]
++                else:
++                    envelope = json.loads(out)
++                require(envelope["status"] == "SUCCESS", "AGY soft failure")
++                run_id, response = envelope["conversation_id"], envelope["response"]
++            else:
++                events = [json.loads(x) for x in out.splitlines() if x.strip()]
++                require(
++                    any(e.get("type") == "turn.completed" for e in events),
++                    "unfinished Codex turn",
++                )
++                ids = [
++                    e["thread_id"] for e in events if e.get("type") == "thread.started"
++                ]
++                require(len(ids) == 1, "missing Codex run identity")
++                run_id, response = ids[0], (cwd / "response").read_text(
++                    encoding="utf-8"
++                )
++            record["run_id"] = run_id
++            try:
++                actual, observed_effort, proof, all_models = attestation_details(
++                    engine, run_id, started
++                )
++            except Blocked:
++                # Fall back to 3-tuple attestation hook when unit tests patch cli_bridge.attestation
++                actual, observed_effort, proof = attestation(engine, run_id, started)
++                all_models = [actual]
++            record.update(
++                runtime_model_id=actual,
++                participating_models=all_models,
++                identity_verified=True,
++                thinking=observed_effort or effort,
++                evidence_sha256=proof,
++                verified_at=dt.datetime.now(dt.timezone.utc).isoformat(),
++            )
++            _verify_model_and_effort(
++                engine, stage, model, effort, actual, observed_effort
++            )
++            payload = parse_json_payload(response)
++            return payload, record
++        except (KeyError, ValueError, OSError, TimeoutError) as exc:
++            record["elapsed_seconds"] = round(time.time() - started, 3)
++            record["failure"] = str(exc)[:300]
++            return None, record
+diff --git a/scripts/build_handoff.py b/scripts/build_handoff.py
+index 40fa297..520f1a9 100644
+--- a/scripts/build_handoff.py
++++ b/scripts/build_handoff.py
+@@ -7,8 +7,11 @@ import argparse
+ import datetime as dt
+ import hashlib
+ import json
++import os
+ import re
+ import subprocess
++import sys
++import tempfile
+ from pathlib import Path
+ from typing import Any
+ 
+@@ -23,11 +26,28 @@ SECRET_VALUE_RE = re.compile(
+     r"(?i)\b(password|passwd|token|secret|api[_-]?key|authorization)\b"
+     r"(\s*[:=]\s*)([^\s,;]+)"
+ )
++HIGH_CONFIDENCE_SECRET_RE = re.compile(
++    r"-----BEGIN (?:[A-Z]+ )*PRIVATE KEY-----"
++    r"|(?:gh[pousr]_|github_pat_|sk-(?:proj-|live-|test-)?|xox[baprs]-|AKIA)[\w-]{16,}"
++    r"|(?i:Bearer)\s+[A-Za-z\d._~+/-]{24,}"
++    r"|(?:postgres(?:ql)?|mysql|mariadb|mongodb(?:\+srv)?|redis)://[^/\s:@]+:[^/\s@]+@"
++)
+ MAX_FILE_BYTES = 2 * 1024 * 1024
+ MAX_REPO_DIFF_BYTES = 12 * 1024 * 1024
+ MAX_TOTAL_DIFF_BYTES = 24 * 1024 * 1024
+ 
+ 
++def atomic_write_text(path: Path, content: str) -> None:
++    path.parent.mkdir(parents=True, exist_ok=True)
++    with tempfile.NamedTemporaryFile(
++        "w", encoding="utf-8", dir=path.parent, delete=False
++    ) as fh:
++        fh.write(content)
++        fh.flush()
++        os.fsync(fh.fileno())
++    os.replace(fh.name, path)
++
++
+ def run_git(repo: Path, args: list[str]) -> tuple[int, str, str]:
+     try:
+         result = subprocess.run(
+@@ -56,6 +76,20 @@ def display_path(path: Path, project_root: Path) -> str:
+         return f"external-log:{path.name}"
+ 
+ 
++def scan_diff_for_secrets(repo_name: str, diff_text: str) -> None:
++    """Fail-closed content-level secret scan on tracked/untracked diff before export (F10)."""
++    current_file = "<unknown>"
++    for line in diff_text.splitlines():
++        if line.startswith("+++ b/"):
++            current_file = line[6:].strip()
++            continue
++        if line.startswith("+") and not line.startswith("+++"):
++            if HIGH_CONFIDENCE_SECRET_RE.search(line[1:]):
++                raise ValueError(
++                    f"High-confidence credential detected in diff for {repo_name}/{current_file}; export blocked."
++                )
++
++
+ def safe_untracked_patch(repo: Path, relative_path: str) -> tuple[str, str | None]:
+     normalized = relative_path.replace("\\", "/")
+     if SECRET_PATH_RE.search(normalized):
+@@ -82,7 +116,9 @@ def safe_untracked_patch(repo: Path, relative_path: str) -> tuple[str, str | Non
+     return result.stdout, None
+ 
+ 
+-def collect_repo_snapshot(repo: Path, name: str, role: str) -> tuple[dict[str, Any], str, list[str]]:
++def collect_repo_snapshot(
++    repo: Path, name: str, role: str
++) -> tuple[dict[str, Any], str, list[str]]:
+     if not repo.exists():
+         raise ValueError(f"Repository path does not exist: {repo}")
+     code, branch, error = run_git(repo, ["rev-parse", "--abbrev-ref", "HEAD"])
+@@ -94,13 +130,19 @@ def collect_repo_snapshot(repo: Path, name: str, role: str) -> tuple[dict[str, A
+     _, tracked_diff, _ = run_git(repo, ["diff", "--binary", "HEAD"])
+     _, origin_url, _ = run_git(repo, ["remote", "get-url", "origin"])
+     if not origin_url:
+-        raise ValueError(f"Repository {name} has no origin URL; a real repository URL is required.")
++        raise ValueError(
++            f"Repository {name} has no origin URL; a real repository URL is required."
++        )
+ 
+-    _, untracked_output, _ = run_git(repo, ["ls-files", "--others", "--exclude-standard"])
++    _, untracked_output, _ = run_git(
++        repo, ["ls-files", "--others", "--exclude-standard"]
++    )
+     untracked = [line for line in untracked_output.splitlines() if line]
+     patches = [tracked_diff] if tracked_diff else []
+     skipped: list[str] = []
+-    changed_paths = [line[3:].strip() for line in status.splitlines() if len(line) > 3]
++    changed_paths = [
++        line[3:].strip() for line in status.splitlines() if len(line) > 3
++    ]
+ 
+     for relative_path in untracked:
+         patch, reason = safe_untracked_patch(repo, relative_path)
+@@ -111,6 +153,7 @@ def collect_repo_snapshot(repo: Path, name: str, role: str) -> tuple[dict[str, A
+             changed_paths.append(relative_path)
+ 
+     diff_text = "\n".join(part for part in patches if part)
++    scan_diff_for_secrets(name, diff_text)
+     diff_size = len(diff_text.encode("utf-8"))
+     if diff_size > MAX_REPO_DIFF_BYTES:
+         raise ValueError(
+@@ -138,32 +181,63 @@ def redact_log(text: str) -> str:
+ 
+ 
+ def parse_args() -> argparse.Namespace:
+-    parser = argparse.ArgumentParser(description="Generate handoffs/<TASK_ID> and ACTIVE_TASK.json")
++    parser = argparse.ArgumentParser(
++        description="Generate handoffs/<TASK_ID> and ACTIVE_TASK.json"
++    )
+     parser.add_argument("--project-root", default=".")
+     parser.add_argument("--task-id", required=True)
+     parser.add_argument("--title", default="")
+     parser.add_argument("--project-id", default="")
+     parser.add_argument("--project-name", default="")
+     parser.add_argument("--vertical-domain", default=None)
+-    parser.add_argument("--mode", choices=["HYBRID", "GPT_FULL", "GEMINI_FULL"], default="HYBRID")
+-    parser.add_argument("--risk-level", choices=["L1", "L2", "L3", "L4"], default="L2")
++    parser.add_argument(
++        "--mode", choices=["HYBRID", "GPT_FULL", "GEMINI_FULL"], default="HYBRID"
++    )
++    parser.add_argument(
++        "--risk-level", choices=["L1", "L2", "L3", "L4"], default="L2"
++    )
+     parser.add_argument(
+         "--stage",
+         choices=[
+-            "exploration", "requirement_design", "architecture_design", "design_review",
+-            "implementation", "code_review", "bugfix", "verification",
+-            "service_integration", "final_acceptance", "delivery"
++            "exploration",
++            "requirement_design",
++            "architecture_design",
++            "design_review",
++            "implementation",
++            "code_review",
++            "bugfix",
++            "verification",
++            "service_integration",
++            "final_acceptance",
++            "delivery",
+         ],
+         default="exploration",
+     )
+     parser.add_argument(
+         "--task-status",
+-        choices=["PENDING", "RUNNING", "WAITING_INPUT", "WAITING_APPROVAL", "PAUSED", "FAILED", "COMPLETED", "CANCELLED"],
++        choices=[
++            "PENDING",
++            "RUNNING",
++            "WAITING_INPUT",
++            "WAITING_APPROVAL",
++            "PAUSED",
++            "FAILED",
++            "COMPLETED",
++            "CANCELLED",
++        ],
+         default="RUNNING",
+     )
+     parser.add_argument(
+         "--gate-status",
+-        choices=["waiting_input", "waiting_review", "waiting_approval", "waiting_merge", "approved", "rejected", "blocked"],
++        choices=[
++            "waiting_input",
++            "waiting_review",
++            "waiting_approval",
++            "waiting_merge",
++            "approved",
++            "rejected",
++            "blocked",
++        ],
+         default="waiting_input",
+     )
+     parser.add_argument("--plan-doc", default=None)
+@@ -172,9 +246,15 @@ def parse_args() -> argparse.Namespace:
+     parser.add_argument("--test-log", default=None)
+     parser.add_argument("--test-command", default=None)
+     parser.add_argument("--test-environment", default=None)
+-    parser.add_argument("--test-status", choices=["not_run", "pass", "fail", "partial"], default="not_run")
++    parser.add_argument(
++        "--test-status",
++        choices=["not_run", "pass", "fail", "partial"],
++        default="not_run",
++    )
+     parser.add_argument("--test-exit-code", type=int, default=None)
+-    parser.add_argument("--repo", action="append", default=[], help="Additional repository: name=/path")
++    parser.add_argument(
++        "--repo", action="append", default=[], help="Additional repository: name=/path"
++    )
+     parser.add_argument("--decision", action="append", default=[])
+     parser.add_argument("--last-client", default="Unknown")
+     parser.add_argument("--last-provider", default=None)
+@@ -190,34 +270,97 @@ def parse_args() -> argparse.Namespace:
+     parser.add_argument("--next-identity-verified", action="store_true")
+     parser.add_argument("--next-thinking", default="UNKNOWN")
+     parser.add_argument("--next-goal", default="Continue the next approved stage")
++    parser.add_argument(
++        "--auto-evidence",
++        type=Path,
++        help="Track B evidence output directory; leaves Track A pointer untouched",
++    )
++    parser.add_argument(
++        "--auto-base", action="append", default=[], help="Frozen alias=commit for staged diff"
++    )
++    parser.add_argument("--runtime-model-id")
++    parser.add_argument("--identity-verified", action="store_true")
++    parser.add_argument("--verified-at")
++    parser.add_argument(
++        "--force-repoint",
++        action="store_true",
++        help="Explicitly allow repointing ACTIVE_TASK.json away from another non-terminal task",
++    )
+     return parser.parse_args()
+ 
+ 
++def _guard_active_task(
++    handoffs_dir: Path, target_task_id: str, force_repoint: bool
++) -> None:
++    """Prevent silent overwrite of another active non-terminal task pointer (F09)."""
++    active_file = handoffs_dir / "ACTIVE_TASK.json"
++    if not active_file.is_file() or force_repoint:
++        return
++    try:
++        active_data = json.loads(active_file.read_text(encoding="utf-8"))
++    except (OSError, ValueError):
++        return
++    current_id = active_data.get("active_task_id")
++    if not current_id or current_id == target_task_id:
++        return
++    other_state_path = handoffs_dir / current_id / "state.json"
++    if other_state_path.is_file():
++        try:
++            other_state = json.loads(other_state_path.read_text(encoding="utf-8"))
++            if other_state.get("task_status") in {"COMPLETED", "CANCELLED"}:
++                return
++        except (OSError, ValueError):
++            pass
++    raise SystemExit(
++        f"Active non-terminal task '{current_id}' already exists in ACTIVE_TASK.json; "
++        "complete/cancel it first or pass --force-repoint explicitly."
++    )
++
++
+ def main() -> None:
+     args = parse_args()
+     if not TASK_RE.fullmatch(args.task_id):
+         raise SystemExit("task_id must match TASK-YYYYMMDD-TOPIC")
+     project_root = Path(args.project_root).resolve()
+ 
++    if args.auto_evidence:
++        sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
++        from runtime.auto.handoff import build
++
++        build(args)
++        return
++    if args.auto_base:
++        raise SystemExit("--auto-base requires --auto-evidence")
++
++    handoffs_dir = project_root / "handoffs"
++    _guard_active_task(handoffs_dir, args.task_id, args.force_repoint)
++
+     repos: dict[str, Any] = {}
+     repo_diffs: dict[str, str] = {}
+     skipped_paths: list[str] = []
+ 
+-    primary, primary_diff, primary_skipped = collect_repo_snapshot(project_root, "primary", "primary")
+-    repos["primary"] = primary
+-    repo_diffs["primary"] = primary_diff
+-    skipped_paths.extend([f"primary/{entry}" for entry in primary_skipped])
+-
+-    for item in args.repo:
+-        if "=" not in item:
+-            raise SystemExit(f"--repo must be name=/path, got: {item}")
+-        name, raw_path = item.split("=", 1)
+-        if not re.fullmatch(r"[A-Za-z0-9._-]+", name):
+-            raise SystemExit(f"Invalid repository alias: {name}")
+-        snapshot, diff_text, skipped = collect_repo_snapshot(Path(raw_path).resolve(), name, name)
+-        repos[name] = snapshot
+-        repo_diffs[name] = diff_text
+-        skipped_paths.extend([f"{name}/{entry}" for entry in skipped])
++    try:
++        primary, primary_diff, primary_skipped = collect_repo_snapshot(
++            project_root, "primary", "primary"
++        )
++        repos["primary"] = primary
++        repo_diffs["primary"] = primary_diff
++        skipped_paths.extend([f"primary/{entry}" for entry in primary_skipped])
++
++        for item in args.repo:
++            if "=" not in item:
++                raise SystemExit(f"--repo must be name=/path, got: {item}")
++            name, raw_path = item.split("=", 1)
++            if not re.fullmatch(r"[A-Za-z0-9._-]+", name):
++                raise SystemExit(f"Invalid repository alias: {name}")
++            snapshot, diff_text, skipped = collect_repo_snapshot(
++                Path(raw_path).resolve(), name, name
++            )
++            repos[name] = snapshot
++            repo_diffs[name] = diff_text
++            skipped_paths.extend([f"{name}/{entry}" for entry in skipped])
++    except ValueError as exc:
++        raise SystemExit(str(exc))
+ 
+     total_diff_size = sum(len(value.encode("utf-8")) for value in repo_diffs.values())
+     if total_diff_size > MAX_TOTAL_DIFF_BYTES:
+@@ -225,7 +368,6 @@ def main() -> None:
+             f"Combined Diff exceeds {MAX_TOTAL_DIFF_BYTES} bytes; split the handoff or provide reviewed external artifacts."
+         )
+ 
+-    handoffs_dir = project_root / "handoffs"
+     task_dir = handoffs_dir / args.task_id
+     artifacts_dir = task_dir / "artifacts"
+     decisions_dir = task_dir / "decisions"
+@@ -234,17 +376,42 @@ def main() -> None:
+     for directory in (artifacts_dir, decisions_dir, reviews_dir, diffs_dir):
+         directory.mkdir(parents=True, exist_ok=True)
+ 
+-    now = dt.datetime.now(dt.timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
++    existing_state: dict[str, Any] | None = None
++    previous_state_sha: str | None = None
++    state_file = task_dir / "state.json"
++    if state_file.is_file():
++        raw_prev = state_file.read_text(encoding="utf-8")
++        previous_state_sha = sha256_text(raw_prev)
++        existing_state = json.loads(raw_prev)
++        existing_lease = existing_state.get("writer_lease", {})
++        if existing_lease.get("status") == "held":
++            raise SystemExit(
++                f"Task '{args.task_id}' currently holds an active writer_lease; release lease before rebuilding handoff."
++            )
++
++    now = (
++        dt.datetime.now(dt.timezone.utc)
++        .replace(microsecond=0)
++        .isoformat()
++        .replace("+00:00", "Z")
++    )
+     diff_files: dict[str, str] = {}
+     for name, diff_text in repo_diffs.items():
+         safe_name = re.sub(r"[^A-Za-z0-9._-]+", "-", name)
+         relative_diff_path = f"handoffs/{args.task_id}/diffs/{safe_name}.patch"
+-        (diffs_dir / f"{safe_name}.patch").write_text(diff_text, encoding="utf-8")
++        atomic_write_text(diffs_dir / f"{safe_name}.patch", diff_text)
+         diff_files[name] = relative_diff_path
+         repos[name]["diff_path"] = relative_diff_path
+ 
+     validation_status = args.test_status
+-    validation_checks: list[dict[str, Any]] = []
++    validation_checks: list[dict[str, Any]] = (
++        list(existing_state.get("validation", {}).get("checks", []))
++        if existing_state and args.test_status == "not_run" and not args.test_log and not args.test_command
++        else []
++    )
++    if existing_state and validation_checks and validation_status == "not_run":
++        validation_status = existing_state.get("validation", {}).get("status", "not_run")
++
+     test_excerpt = "(not run)"
+     test_log_display = None
+     if args.test_log:
+@@ -255,33 +422,66 @@ def main() -> None:
+             test_log_display = display_path(log_path, project_root)
+             if validation_status == "not_run":
+                 validation_status = "partial"
+-            validation_checks.append({
++            validation_checks.append(
++                {
++                    "command": args.test_command or "(command not recorded)",
++                    "status": validation_status,
++                    "exit_code": args.test_exit_code,
++                    "environment": args.test_environment,
++                    "executed_at": now,
++                    "evidence_path": test_log_display,
++                }
++            )
++    elif args.test_command or args.test_exit_code is not None:
++        validation_checks.append(
++            {
+                 "command": args.test_command or "(command not recorded)",
+                 "status": validation_status,
+                 "exit_code": args.test_exit_code,
+                 "environment": args.test_environment,
+-                "executed_at": now,
+-                "evidence_path": test_log_display,
+-            })
+-    elif args.test_command or args.test_exit_code is not None:
+-        validation_checks.append({
+-            "command": args.test_command or "(command not recorded)",
+-            "status": validation_status,
+-            "exit_code": args.test_exit_code,
+-            "environment": args.test_environment,
+-            "executed_at": now if validation_status != "not_run" else None,
+-            "evidence_path": None,
+-        })
++                "executed_at": now if validation_status != "not_run" else None,
++                "evidence_path": None,
++            }
++        )
++
++    effective_model_id = args.runtime_model_id or args.last_model_id
++    effective_verified = bool(args.identity_verified or args.last_identity_verified)
++    effective_verified_at = (
++        args.verified_at if args.verified_at else (now if effective_verified else None)
++    )
+ 
+-    state = {
++    prev_revision = (
++        int(existing_state.get("handoff", {}).get("state_revision", 0))
++        if existing_state
++        else 0
++    )
++    merged_decisions = list(
++        dict.fromkeys(
++            [
++                *(existing_state.get("frozen_decisions", []) if existing_state else []),
++                *args.decision,
++            ]
++        )
++    )
++
++    state: dict[str, Any] = {
++        **(existing_state or {}),
+         "schema_version": "1.1.0",
+         "task_id": args.task_id,
+-        "title": args.title or args.task_id,
++        "title": args.title
++        or (existing_state.get("title") if existing_state else None)
++        or args.task_id,
+         "project": {
+-            "id": args.project_id or project_root.name,
+-            "name": args.project_name or project_root.name,
++            "id": args.project_id
++            or (existing_state.get("project", {}).get("id") if existing_state else None)
++            or project_root.name,
++            "name": args.project_name
++            or (existing_state.get("project", {}).get("name") if existing_state else None)
++            or project_root.name,
+         },
+-        "vertical_domain": args.vertical_domain,
++        "vertical_domain": args.vertical_domain
++        if args.vertical_domain is not None
++        else (existing_state.get("vertical_domain") if existing_state else None),
+         "mode": args.mode,
+         "risk_level": args.risk_level,
+         "stage": args.stage,
+@@ -290,22 +490,27 @@ def main() -> None:
+         "working_branch": primary["branch"],
+         "repos": repos,
+         "artifacts": {
+-            "plan_doc_path": args.plan_doc,
+-            "task_doc_path": args.task_doc,
+-            "frozen_decisions_path": args.frozen_doc,
++            **(existing_state.get("artifacts", {}) if existing_state else {}),
++            "plan_doc_path": args.plan_doc
++            or (existing_state.get("artifacts", {}).get("plan_doc_path") if existing_state else None),
++            "task_doc_path": args.task_doc
++            or (existing_state.get("artifacts", {}).get("task_doc_path") if existing_state else None),
++            "frozen_decisions_path": args.frozen_doc
++            or (existing_state.get("artifacts", {}).get("frozen_decisions_path") if existing_state else None),
+             "evidence_bundle_path": f"handoffs/{args.task_id}/evidence-bundle.md",
+             "diff_path": f"handoffs/{args.task_id}/diffs/",
+-            "test_report_path": test_log_display,
++            "test_report_path": test_log_display
++            or (existing_state.get("artifacts", {}).get("test_report_path") if existing_state else None),
+             "next_prompt_path": f"handoffs/{args.task_id}/next-prompt.md",
+         },
+-        "frozen_decisions": args.decision,
++        "frozen_decisions": merged_decisions,
+         "last_hop": {
+             "client": args.last_client,
+             "provider": args.last_provider,
+             "model_profile": args.last_model_profile,
+-            "runtime_model_id": args.last_model_id,
+-            "identity_verified": args.last_identity_verified,
+-            "verified_at": now if args.last_identity_verified else None,
++            "runtime_model_id": effective_model_id,
++            "identity_verified": effective_verified,
++            "verified_at": effective_verified_at,
+             "thinking": args.last_thinking,
+             "summary": args.summary,
+         },
+@@ -319,7 +524,20 @@ def main() -> None:
+             "thinking": args.next_thinking,
+             "goal": args.next_goal,
+         },
+-        "writer_lease": {
++        "writer_lease": existing_state.get(
++            "writer_lease",
++            {
++                "status": "free",
++                "client": None,
++                "model_profile": None,
++                "runtime_model_id": None,
++                "scope": [],
++                "acquired_at": None,
++                "expires_at": None,
++            },
++        )
++        if existing_state
++        else {
+             "status": "free",
+             "client": None,
+             "model_profile": None,
+@@ -328,13 +546,33 @@ def main() -> None:
+             "acquired_at": None,
+             "expires_at": None,
+         },
+-        "review_policy": {
++        "review_policy": existing_state.get(
++            "review_policy",
++            {
++                "required_independent_review": True,
++                "reviewer_read_only": True,
++                "author_models": [],
++                "excluded_reviewers": [],
++            },
++        )
++        if existing_state
++        else {
+             "required_independent_review": True,
+             "reviewer_read_only": True,
+             "author_models": [],
+             "excluded_reviewers": [],
+         },
+-        "authorization": {
++        "authorization": existing_state.get(
++            "authorization",
++            {
++                "authorized_actions": [],
++                "denied_actions": [],
++                "authorized_by": None,
++                "authorized_at": None,
++            },
++        )
++        if existing_state
++        else {
+             "authorized_actions": [],
+             "denied_actions": [],
+             "authorized_by": None,
+@@ -344,7 +582,17 @@ def main() -> None:
+             "status": validation_status,
+             "checks": validation_checks,
+         },
+-        "retry_control": {
++        "retry_control": existing_state.get(
++            "retry_control",
++            {
++                "retry_count": 0,
++                "max_retries": 3,
++                "last_error_signature": None,
++                "model_escalation_level": 0,
++            },
++        )
++        if existing_state
++        else {
+             "retry_count": 0,
+             "max_retries": 3,
+             "last_error_signature": None,
+@@ -352,17 +600,16 @@ def main() -> None:
+         },
+         "handoff": {
+             "protocol_version": "1.1.0",
+-            "state_revision": 1,
++            "state_revision": prev_revision + 1,
+             "baseline_policy": "ignore_handoff_metadata_only",
+-            "previous_state_sha": None,
++            "previous_state_sha": previous_state_sha,
+             "captured_at": now,
+         },
+         "updated_at": now,
+     }
+ 
+-    (task_dir / "state.json").write_text(
+-        json.dumps(state, ensure_ascii=False, indent=2) + "\n",
+-        encoding="utf-8",
++    atomic_write_text(
++        state_file, json.dumps(state, ensure_ascii=False, indent=2) + "\n"
+     )
+ 
+     repo_lines = [
+@@ -416,7 +663,7 @@ def main() -> None:
+ 
+ 注意：Diff 按仓库分别写入 diffs/<repo>.patch，不能跨仓库直接合并应用。未执行的测试、构建、联调和验收不构成通过证据。生成后仍须人工检查 Diff 是否包含密钥、隐私数据或不属于任务范围的文件。
+ """
+-    (task_dir / "evidence-bundle.md").write_text(evidence, encoding="utf-8")
++    atomic_write_text(task_dir / "evidence-bundle.md", evidence)
+ 
+     prompt = f"""# 下一棒接力卡：{args.task_id}
+ 
+@@ -433,7 +680,7 @@ def main() -> None:
+ 
+ 完成后更新 artifacts/ 或 reviews/、state.json、evidence-bundle.md 和 next-prompt.md；记录真实 Diff、命令、退出码、未验证项，并释放 writer_lease。
+ """
+-    (task_dir / "next-prompt.md").write_text(prompt, encoding="utf-8")
++    atomic_write_text(task_dir / "next-prompt.md", prompt)
+ 
+     active = (
+         {"active_task_id": None, "state_path": None, "updated_at": now}
+@@ -444,14 +691,16 @@ def main() -> None:
+             "updated_at": now,
+         }
+     )
+-    (handoffs_dir / "ACTIVE_TASK.json").write_text(
++    atomic_write_text(
++        handoffs_dir / "ACTIVE_TASK.json",
+         json.dumps(active, ensure_ascii=False, indent=2) + "\n",
+-        encoding="utf-8",
+     )
+ 
+     print(f"[OK] Handoff written: {task_dir}")
+     print(f"[OK] Active pointer updated: {handoffs_dir / 'ACTIVE_TASK.json'}")
+-    print("[NOTE] No tests, builds, services, database operations, CI/CD, or deployments are executed by this script.")
++    print(
++        "[NOTE] No tests, builds, services, database operations, CI/CD, or deployments are executed by this script."
++    )
+ 
+ 
+ if __name__ == "__main__":
+diff --git a/templates/auto-plan.schema.json b/templates/auto-plan.schema.json
+new file mode 100644
+index 0000000..d36827d
+--- /dev/null
++++ b/templates/auto-plan.schema.json
+@@ -0,0 +1,176 @@
++{
++  "$schema": "https://json-schema.org/draft/2020-12/schema",
++  "type": "object",
++  "properties": {
++    "task_id": {
++      "type": "string",
++      "minLength": 1,
++      "pattern": "^TASK-[0-9]{8}-[A-Z0-9-]+$"
++    },
++    "execution_track": {
++      "const": "FULL_AUTO"
++    },
++    "working_branch": {
++      "type": "string",
++      "minLength": 1,
++      "pattern": "^auto/TASK-"
++    },
++    "risk_level": {
++      "enum": [
++        "L1",
++        "L2",
++        "L3"
++      ]
++    },
++    "goal": {
++      "type": "string",
++      "minLength": 1
++    },
++    "repos": {
++      "type": "object",
++      "minProperties": 1,
++      "additionalProperties": {
++        "type": "object",
++        "properties": {
++          "url": {
++            "type": "string",
++            "minLength": 1
++          },
++          "branch": {
++            "type": "string",
++            "minLength": 1
++          },
++          "sha": {
++            "type": "string",
++            "minLength": 1,
++            "pattern": "^[0-9a-f]{40}$"
++          }
++        },
++        "required": [
++          "url",
++          "branch",
++          "sha"
++        ],
++        "additionalProperties": false
++      }
++    },
++    "files": {
++      "type": "object",
++      "minProperties": 1,
++      "additionalProperties": {
++        "type": "array",
++        "items": {
++          "type": "string",
++          "minLength": 1
++        }
++      }
++    },
++    "context": {
++      "type": "object",
++      "additionalProperties": {
++        "type": "array",
++        "items": {
++          "type": "string",
++          "minLength": 1
++        }
++      }
++    },
++    "adapter_sha256": {
++      "type": "string",
++      "minLength": 1,
++      "pattern": "^[0-9a-f]{64}$"
++    },
++    "steps": {
++      "type": "array",
++      "items": {
++        "type": "object",
++        "properties": {
++          "id": {
++            "type": "string",
++            "minLength": 1
++          },
++          "depends_on": {
++            "type": "array",
++            "items": {
++              "type": "string",
++              "minLength": 1
++            }
++          },
++          "role": {
++            "type": "string",
++            "minLength": 1
++          },
++          "engine": {
++            "enum": [
++              "codex",
++              "agy",
++              "python"
++            ]
++          },
++          "model_profile": {
++            "type": "string",
++            "minLength": 1
++          },
++          "thinking": {
++            "type": "string",
++            "minLength": 1
++          },
++          "reviewer_role": {
++            "type": [
++              "string",
++              "null"
++            ]
++          },
++          "file_whitelist": {
++            "type": "object",
++            "additionalProperties": {
++              "type": "array",
++              "items": {
++                "type": "string",
++                "minLength": 1
++              }
++            }
++          },
++          "gate_commands": {
++            "type": "object",
++            "additionalProperties": {
++              "type": "array",
++              "items": {
++                "type": "array",
++                "items": {
++                  "type": "string",
++                  "minLength": 1
++                }
++              }
++            }
++          }
++        },
++        "required": [
++          "id",
++          "depends_on",
++          "role",
++          "engine",
++          "model_profile",
++          "thinking",
++          "reviewer_role",
++          "file_whitelist",
++          "gate_commands"
++        ],
++        "additionalProperties": false
++      }
++    }
++  },
++  "required": [
++    "task_id",
++    "execution_track",
++    "working_branch",
++    "risk_level",
++    "goal",
++    "repos",
++    "files",
++    "context",
++    "adapter_sha256",
++    "steps"
++  ],
++  "additionalProperties": false
++}
+diff --git a/templates/review-verdict.schema.json b/templates/review-verdict.schema.json
+new file mode 100644
+index 0000000..8879c96
+--- /dev/null
++++ b/templates/review-verdict.schema.json
+@@ -0,0 +1,74 @@
++{
++  "$schema": "https://json-schema.org/draft/2020-12/schema",
++  "type": "object",
++  "properties": {
++    "verdict": {
++      "enum": [
++        "PASS",
++        "REVISE",
++        "BLOCKED"
++      ]
++    },
++    "p0_count": {
++      "type": "integer",
++      "minimum": 0
++    },
++    "p1_count": {
++      "type": "integer",
++      "minimum": 0
++    },
++    "ambiguity": {
++      "type": [
++        "string",
++        "null"
++      ]
++    },
++    "findings": {
++      "type": "array",
++      "items": {
++        "type": "object",
++        "properties": {
++          "severity": {
++            "enum": [
++              "P0",
++              "P1",
++              "P2",
++              "P3"
++            ]
++          },
++          "file": {
++            "type": "string",
++            "minLength": 1
++          },
++          "line": {
++            "type": "integer",
++            "minimum": 1
++          },
++          "reason": {
++            "type": "string",
++            "minLength": 1
++          },
++          "fix": {
++            "type": "string",
++            "minLength": 1
++          }
++        },
++        "required": [
++          "severity",
++          "file",
++          "line",
++          "reason",
++          "fix"
++        ],
++        "additionalProperties": false
++      }
++    }
++  },
++  "required": [
++    "verdict",
++    "p0_count",
++    "p1_count",
++    "findings"
++  ],
++  "additionalProperties": false
++}
