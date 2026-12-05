@@ -1,7 +1,7 @@
 {
   "schema_version": "1.1.0",
   "task_id": "TASK-20261201-BACKTEST-TRADING-DESIGN",
-  "title": "核心主题策略回测与实盘交易工作台设计及四仓契约对齐",
+  "title": "核心主题策略选股回测修复、十五五核心板块日K更新至2026-12-04与四端MCP同步入口交付",
   "project": {
     "id": "ai-financial-investment-assistant",
     "name": "AI金融投资研发助手"
@@ -9,85 +9,123 @@
   "vertical_domain": "finance",
   "mode": "HYBRID",
   "risk_level": "L3",
-  "stage": "design_review",
-  "task_status": "WAITING_INPUT",
-  "gate_status": "blocked",
+  "stage": "code_review",
+  "task_status": "WAITING_APPROVAL",
+  "gate_status": "waiting_independent_review",
   "working_branch": "main",
   "repos": {
     "primary": {
       "url": "https://github.com/lksharing0208/ai-financial-investment-assistant",
       "role": "orchestrator_and_design_specs",
       "branch": "main",
-      "sha": "2aa425fd7ea1e593b3dbfd5780cde14e2de0a57d",
-      "observed_head_sha": "9173e8ac6a47ac6c06f0aca4cfff196aa17bcc79",
-      "dirty": false,
+      "sha": "b049988cb23e5ab54bf095ee61d35c54c371484b",
+      "observed_head_sha": "b049988cb23e5ab54bf095ee61d35c54c371484b",
+      "dirty": true,
       "source_scope": [
-        "docs/screener/回测*",
-        "docs/screener/当前演进基线与人工裁定.md",
-        "handoffs/"
-      ]
+        "docs/screener/回测数据库设计.sql",
+        "handoffs/TASK-20261201-BACKTEST-TRADING-DESIGN/",
+        "specs"
+      ],
+      "remote_main_sha": "5ace38b2dc72431210765bee9e8bcdc927875f5b"
     },
     "backend": {
       "url": "https://github.com/lksharing0208/ai-finance-backend",
       "role": "backend",
       "branch": "main",
-      "sha": "b8783966264d65d1d71a1d31da52e2b5a3ddb18d",
-      "observed_head_sha": "b8783966264d65d1d71a1d31da52e2b5a3ddb18d",
+      "sha": "92e5b3ebb87d2ba0e9c6607dca371c950fb0e642",
+      "observed_head_sha": "92e5b3ebb87d2ba0e9c6607dca371c950fb0e642",
       "dirty": false,
       "source_scope": [
-        "backtest",
-        "accounting",
-        "database"
-      ]
+        "alembic.ini",
+        "alembic/versions/0011_backtest_tables.py",
+        "app/core/config.py",
+        "app/models/user.py",
+        "app/models/backtest.py",
+        "app/schemas/backtest.py",
+        "app/schemas/strategy_operation.py",
+        "app/services/backtest_service.py",
+        "app/api/v1/backtests.py",
+        "app/api/v1/strategy_operations.py",
+        "docs/回测模块/回测数据库设计.sql",
+        "tests/test_backtests.py",
+        "tests/test_screener_f04_f08.py"
+      ],
+      "remote_main_sha": "92e5b3ebb87d2ba0e9c6607dca371c950fb0e642"
     },
     "front": {
       "url": "https://github.com/lksharing0208/ai-finance-front",
       "role": "front",
       "branch": "main",
-      "sha": "9a27153a384d983e417beffc4c30ce5242d8fd54",
-      "observed_head_sha": "9a27153a384d983e417beffc4c30ce5242d8fd54",
+      "sha": "f71a644c7926052a04a0f3813c140b2dbb0b84fe",
+      "observed_head_sha": "f71a644c7926052a04a0f3813c140b2dbb0b84fe",
       "dirty": false,
       "source_scope": [
-        "src/",
-        "docs/"
-      ]
+        "src/api/types.ts",
+        "src/api/backend.ts",
+        "src/components/backtest/BacktestCreateWizard.vue",
+        "src/components/backtest/BacktestExperimentView.vue",
+        "src/components/backtest/BacktestResultView.vue",
+        "src/components/backtest/BacktestEquityChart.vue",
+        "src/views/IndicatorScreenerView.vue",
+        "src/components/ScreenerCandidateDetail.vue"
+      ],
+      "remote_main_sha": "f71a644c7926052a04a0f3813c140b2dbb0b84fe"
     },
     "mcp": {
       "url": "https://github.com/lksharing0208/mcp-server-finance-data",
       "role": "market_data_mcp",
       "branch": "main",
-      "sha": "6e97439ce0fbe0ff075c15c8463ada5ce88352df",
-      "observed_head_sha": "6e97439ce0fbe0ff075c15c8463ada5ce88352df",
+      "sha": "4c89a453dfa86ef86a284df7665553ebe9680fe1",
+      "observed_head_sha": "4c89a453dfa86ef86a284df7665553ebe9680fe1",
       "dirty": false,
       "source_scope": [
-        "application/",
-        "domain/",
-        "research/"
-      ]
+        "src/mcp_server_finance_data/application/backtest/engine.py",
+        "src/mcp_server_finance_data/application/backtest/service.py",
+        "src/mcp_server_finance_data/application/data_ops/core_theme_sync.py",
+        "src/mcp_server_finance_data/application/screening/screener_protocol.py",
+        "src/mcp_server_finance_data/application/market_data/market_tools.py",
+        "src/mcp_server_finance_data/infrastructure/db/repository.py",
+        "src/mcp_server_finance_data/interfaces/auth/access.py",
+        "src/mcp_server_finance_data/interfaces/auth/oauth.py",
+        "src/mcp_server_finance_data/interfaces/mcp/registry.py",
+        "src/mcp_server_finance_data/interfaces/mcp/toolsets/backtest.py",
+        "src/mcp_server_finance_data/interfaces/mcp/toolsets/data_ops.py",
+        "src/mcp_server_finance_data/jobs/sync_daily.py",
+        "src/mcp_server_finance_data/jobs/data_compensation.py",
+        "src/mcp_server_finance_data/jobs/readiness.py",
+        "src/mcp_server_finance_data/jobs/sync_market_bulk.py",
+        "scripts/daily_sync.py",
+        "scripts/sync_daily.py",
+        "infra/dev.local.finance-mcp.plist",
+        "tests/"
+      ],
+      "remote_main_sha": "4c89a453dfa86ef86a284df7665553ebe9680fe1"
     },
     "specs": {
       "url": "https://github.com/lksharing0208/ai-finance-assistant",
       "role": "product_specs",
       "branch": "main",
-      "sha": "de39ae1fbc876364ea36faa974eb7d49b279324a",
-      "observed_head_sha": "de39ae1fbc876364ea36faa974eb7d49b279324a",
+      "sha": "5d5db22deb36d55d5ad5ae7d95afacc626c76e3c",
+      "observed_head_sha": "5d5db22deb36d55d5ad5ae7d95afacc626c76e3c",
       "dirty": false,
       "source_scope": [
-        "docs/"
-      ]
+        "docs/",
+        "infra/nginx/finance.conf"
+      ],
+      "remote_main_sha": "5d5db22deb36d55d5ad5ae7d95afacc626c76e3c"
     },
     "workbench": {
       "url": "https://github.com/lksharing0208/ai-software-workbench",
       "role": "handoff_protocol",
       "branch": "main",
-      "sha": "3a437d24ce96543a765c4d585e2eb6775dd6430e",
-      "observed_head_sha": "3a437d24ce96543a765c4d585e2eb6775dd6430e",
+      "sha": "af41cfc6d80d7fd340888c8517f076948729c7f1",
+      "observed_head_sha": "af41cfc6d80d7fd340888c8517f076948729c7f1",
       "dirty": false,
       "source_scope": [
         "docs/网页端与客户端协同接力规范.md",
-        "templates/",
-        "scripts/build_handoff.py"
-      ]
+        "templates/handoff-state.schema.json"
+      ],
+      "remote_main_sha": "af41cfc6d80d7fd340888c8517f076948729c7f1"
     }
   },
   "artifacts": {
@@ -95,37 +133,36 @@
     "task_doc_path": "handoffs/TASK-20261201-BACKTEST-TRADING-DESIGN/artifacts/需求设计.md",
     "frozen_decisions_path": "docs/screener/当前演进基线与人工裁定.md",
     "evidence_bundle_path": "handoffs/TASK-20261201-BACKTEST-TRADING-DESIGN/evidence-bundle.md",
-    "diff_path": null,
-    "test_report_path": null,
-    "review_path": "handoffs/TASK-20261201-BACKTEST-TRADING-DESIGN/reviews/r1.md",
+    "diff_path": "handoffs/TASK-20261201-BACKTEST-TRADING-DESIGN/diffs/",
+    "test_report_path": "handoffs/TASK-20261201-BACKTEST-TRADING-DESIGN/evidence-bundle.md",
+    "review_path": "handoffs/TASK-20261201-BACKTEST-TRADING-DESIGN/reviews/r2-screener-backtest-audit-and-fix.md",
     "next_prompt_path": "handoffs/TASK-20261201-BACKTEST-TRADING-DESIGN/next-prompt.md"
   },
   "frozen_decisions": [
-    "允许在 Backend 现有 PostgreSQL 业务库中新增 14 张 backtest_* 专用表。",
-    "MCP 负责确定性计算；Backend 负责鉴权、编排和回测结果持久化。",
-    "回测模拟订单、成交和权益快照与实盘 Position、StrategyOperation、TradeLog 隔离。",
-    "D01-D17 策略业务规则保持不变；D16 不禁止独立回测表族。",
-    "本轮仅授权需求、数据库设计、DDL、契约和文档；未授权 ORM/Alembic、数据库升级、业务源码、CI/CD、生产回测或真实交易。"
+    "允许在 Backend 现有 PostgreSQL 业务库中新增 14 张 backtest_* 专用表（已完成本地 0008_screener_runs -> 0011_backtest_tables 迁移）。",
+    "MCP 负责确定性计算；Backend 负责鉴权、编排和回测结果持久化；Front 严禁直连 MCP。",
+    "回测模拟订单、成交和权益快照与实盘 Position、StrategyOperation、TradeLog 严格隔离。",
+    "十五五核心板块日K同步严格限定在 14 个核心主题白名单内（核心池为空 fail-closed），并通过独立 WRITE_TOKEN / OAuth scope (finance.market.write) 暴露跨端 MCP 工具 sync_core_theme_daily_kline。"
   ],
   "last_hop": {
-    "client": "ChatGPT Web",
-    "provider": "OpenAI",
-    "model_profile": "GPT-6.2",
-    "runtime_model_id": "GPT-6.2",
+    "client": "Antigravity",
+    "provider": "Google",
+    "model_profile": "Gemini",
+    "runtime_model_id": "Gemini 4",
     "identity_verified": true,
-    "verified_at": "2026-12-01T09:43:35.722Z",
-    "thinking": "UNKNOWN",
-    "summary": "完成五个核心仓库的静态设计/DDL Review，形成 F01-F12；正式独立评审门禁因原作者 runtime_model_id 未核验而保持 BLOCKED。"
+    "verified_at": "2026-12-05T11:36:00+08:00",
+    "thinking": "MEDIUM",
+    "summary": "完成十五五核心板块股票日K拉取任务深度评审与 6 项 P0/P1 修复；新增跨端 MCP 工具 sync_core_theme_daily_kline（支持 ChatGPT 网页端/桌面端、Gemini 网页端、Antigravity 桌面端）；完成 2026-12-04 收盘全量同步（430/430 核心主题股 100% 覆盖，readiness.passed=true）；MCP 363/363（含 PG 17.11 归档实测）、Backend 98/98、Front 构建、5 服务重启、四端 MCP 6/6 及四仓 E2E 23/23 全部通过；已按用户授权推送 mcp/backend/front/specs 及主编排仓 main 分支。"
   },
   "next_hop": {
-    "client": "Antigravity",
-    "provider": null,
-    "model_profile": "Carbon",
+    "client": "Codex",
+    "provider": "OpenAI",
+    "model_profile": "GPT",
     "runtime_model_id": null,
     "identity_verified": false,
     "verified_at": null,
-    "thinking": "UNKNOWN",
-    "goal": "核验 Antigravity 与 Codex/Astra 设计作者的实际 runtime_model_id；可证明独立后复核 reviews/r1.md 的 F01-F12。身份不明则保持 BLOCKED。只读复核，不修改源码、DDL、ORM、迁移或数据库。"
+    "thinking": "HIGH",
+    "goal": "作为只读独立 Reviewer 审阅已推送至 main 的 4 仓提交（mcp: 4c89a45, backend: 92e5b3e, front: f71a644, specs: 5d5db22）及 evidence-bundle.md，如需正式独立复审签字则写入 reviews/r3-independent-code-review.md。"
   },
   "writer_lease": {
     "status": "free",
@@ -140,44 +177,117 @@
     "required_independent_review": true,
     "reviewer_read_only": true,
     "author_models": [
-      "Codex/Astra (runtime model ID unverified)"
+      "Gemini 4",
+      "Claude Opus 5.5"
     ],
     "excluded_reviewers": [
-      "Codex/Astra"
+      "Gemini 4",
+      "Claude Opus 5.5"
     ],
-    "reviewer_models": [
-      "GPT-6.2"
-    ],
-    "independence_gate_status": "BLOCKED_AUTHOR_RUNTIME_MODEL_ID_UNVERIFIED",
-    "review_completed": true,
-    "review_result": "REVISE"
+    "reviewer_models": [],
+    "independence_gate_status": "AWAITING_INDEPENDENT_NON_AUTHOR_REVIEW",
+    "review_completed": false,
+    "review_result": "PENDING_INDEPENDENT_REVIEW"
   },
   "authorization": {
     "authorized_actions": [
-      "review_backtest_design",
-      "review_database_ddl",
-      "review_cross_repository_contract",
+      "review_screener_and_backtest_baseline",
+      "repair_baseline_code_defects_across_repos",
+      "review_and_fix_core_theme_daily_kline_sync",
+      "sync_core_theme_daily_kline_to_2026_12_04",
+      "add_cross_client_mcp_sync_entrypoint",
+      "upgrade_local_postgres_alembic_0011",
+      "rebuild_front_and_restart_local_services",
+      "verify_4_repo_and_4_client_mcp_availability",
+      "git_commit_and_push_main",
       "write_review_and_handoff_metadata"
     ],
     "denied_actions": [
-      "create_orm_models",
-      "create_or_execute_alembic_migrations",
-      "database_upgrade_or_downgrade",
-      "production_backfill",
-      "business_source_modification",
       "ci_cd",
-      "deployment",
-      "production_backtest",
+      "production_deployment",
       "real_account_write",
       "broker_order_execution"
     ],
     "authorized_by": "user",
-    "authorized_at": "2026-12-01T08:20:00Z"
+    "authorized_at": "2026-12-05T10:30:00+08:00"
   },
   "validation": {
-    "status": "not_run",
-    "checks": [],
-    "notes": "静态 Review 已执行并写入 reviews/r1.md；Front typecheck/build、Backend pytest/Alembic、MCP pytest/工具冒烟、数据库迁移、历史回测和样本外验证均未执行。正式独立 Review 门禁因作者 runtime_model_id 未核验而 BLOCKED。"
+    "status": "pass",
+    "checks": [
+      {
+        "name": "MCP 全量单元与集成测试（含 PG 17.11 归档实测）",
+        "command": "mcp-server-finance-data/.venv/bin/pytest mcp-server-finance-data/tests -q",
+        "exit_code": 0,
+        "status": "pass",
+        "environment": "local macOS (363 passed, 0 skipped, 0 failed; PostgreSQL 17.11 LC_ALL=C archive test PASS)",
+        "executed_at": "2026-12-05T11:18:00+08:00",
+        "evidence_path": "handoffs/TASK-20261201-BACKTEST-TRADING-DESIGN/evidence-bundle.md"
+      },
+      {
+        "name": "十五五核心板块日K全量同步至 2026-12-04 收盘",
+        "command": "FINANCE_DATA_ENV_FILE=mcp-server-finance-data/.env mcp-server-finance-data/.venv/bin/python mcp-server-finance-data/scripts/daily_sync.py --date 2026-12-04",
+        "exit_code": 0,
+        "status": "pass",
+        "environment": "local PostgreSQL finance_data (run_id=daily_sync:2026-12-04:a55ea88f; 430/430 kline & indicators, 25 ETFs, 83 sectors, readiness.passed=true)",
+        "executed_at": "2026-12-05T11:09:00+08:00",
+        "evidence_path": "handoffs/TASK-20261201-BACKTEST-TRADING-DESIGN/evidence-bundle.md"
+      },
+      {
+        "name": "Backend 全量测试套件",
+        "command": "ai-finance-backend/.venv/bin/pytest ai-finance-backend/tests -q",
+        "exit_code": 0,
+        "status": "pass",
+        "environment": "local macOS sandbox (SQLite FK=ON; 98 passed)",
+        "executed_at": "2026-12-04T07:23:18+08:00",
+        "evidence_path": "handoffs/TASK-20261201-BACKTEST-TRADING-DESIGN/evidence-bundle.md"
+      },
+      {
+        "name": "Backend 本地 PostgreSQL Alembic 迁移与 14 表核验",
+        "command": "alembic -c ai-finance-backend/alembic.ini upgrade head",
+        "exit_code": 0,
+        "status": "pass",
+        "environment": "local PostgreSQL ai_finance_app (0008_screener_runs -> 0011_backtest_tables, 14 backtest_* tables + uq_app_user_id_workspace)",
+        "executed_at": "2026-12-05T09:26:15+08:00",
+        "evidence_path": "handoffs/TASK-20261201-BACKTEST-TRADING-DESIGN/evidence-bundle.md"
+      },
+      {
+        "name": "Frontend TypeScript 类型检查与生产构建",
+        "command": "npm --prefix ai-finance-frontend run build",
+        "exit_code": 0,
+        "status": "pass",
+        "environment": "local macOS (vue-tsc --noEmit + vite build dist/)",
+        "executed_at": "2026-12-05T09:28:58+08:00",
+        "evidence_path": "handoffs/TASK-20261201-BACKTEST-TRADING-DESIGN/evidence-bundle.md"
+      },
+      {
+        "name": "全栈 5 服务重启与 nginx 配置校验",
+        "command": "bash scripts/restart-services.sh",
+        "exit_code": 0,
+        "status": "pass",
+        "environment": "local launchd (mcp:8765, backend:8770, front:5173, nginx:8080, ngrok:4040 all RUNNING)",
+        "executed_at": "2026-12-05T11:22:00+08:00",
+        "evidence_path": "handoffs/TASK-20261201-BACKTEST-TRADING-DESIGN/evidence-bundle.md"
+      },
+      {
+        "name": "四端 MCP 同步入口实时联调（6/6 PASS）",
+        "command": "verify_mcp_4clients.py (readyz + Web HTTP :8080/mcp READ vs WRITE + Desktop HTTP :8765/mcp + Desktop stdio --toolsets all)",
+        "exit_code": 0,
+        "status": "pass",
+        "environment": "local live stack (6/6 passed; sync_core_theme_daily_kline dry_run=True ok=true pool=430 stale=0)",
+        "executed_at": "2026-12-05T11:25:00+08:00",
+        "evidence_path": "handoffs/TASK-20261201-BACKTEST-TRADING-DESIGN/evidence-bundle.md"
+      },
+      {
+        "name": "四仓端到端实时可用性与红线验收（23/23 PASS, cutoff=2026-12-04）",
+        "command": "verify_4repo_e2e.py (MCP + Backend + Live PIT Backtest PG Persist + Front Vite + Nginx + ngrok)",
+        "exit_code": 0,
+        "status": "pass",
+        "environment": "local live stack (23/23 passed, 0 failed; cutoff=2026-12-04; smoke run archived cleanly)",
+        "executed_at": "2026-12-05T11:27:00+08:00",
+        "evidence_path": "handoffs/TASK-20261201-BACKTEST-TRADING-DESIGN/evidence-bundle.md"
+      }
+    ],
+    "notes": "全部自动化测试（MCP 363/363, Backend 98/98）、2026-12-04 收盘同步（430/430, readiness=true）、PostgreSQL 迁移、前端构建、5 服务重启、四端 MCP 6/6 与四仓 E2E 23/23 均通过，并已推送 main 分支；如需非作者独立模型正式签字，可基于已推送 main 提交执行只读复审。"
   },
   "retry_control": {
     "retry_count": 0,
@@ -187,19 +297,10 @@
   },
   "handoff": {
     "protocol_version": "1.1.0",
-    "state_revision": 9,
+    "state_revision": 14,
     "baseline_policy": "ignore_handoff_metadata_only",
-    "previous_state_sha": "f5b13347e6e6afa842c344e0e23849efda76e6d4",
-    "initial_baselines": {
-      "primary": "dcbb4c75112c25f5f82749f3745dae5b53728dfe",
-      "backend": "6a784c4c0805c3ec6eef728e8e4a669f5a9966ae",
-      "front": "94a73de384f30b93b957897c911dba6b384d1777",
-      "mcp": "561d4b6df5941e704e6565467d5877f3dc79e17a",
-      "specs": "0e8573afc6246dcafc94ae83bef6da6b584aaa5c",
-      "workbench": "e9b835d357e0211f7032d80c7e05b89204cc7f6c"
-    },
-    "rebaseline_reason": "因本轮统一接力规范与各项目 AGENTS/README 文档同步提交，已重新核验并更新 primary、front、backend、specs、workbench 的 main 基线；MCP 指向 mcp-server-finance-data，未修改该仓库，保留原基线。变更均为接力规范/项目协作文档，不涉及业务源码、数据库、交易规则或回测业务数据。 已同步更新任务实际引用的 mcp-server-finance-data 仓库接力入口，并重新记录其 main SHA；该仓库与 mcp-finance-data 保持区分。 编排仓库后续仅产生本任务 state.json 的接力元数据提交；按 baseline_policy=ignore_handoff_metadata_only，primary.sha 保持业务/规范文档基线，observed_head_sha 记录该元数据提交前的 HEAD，不将本次 state 自身提交循环纳入基线。",
-    "captured_at": "2026-12-01T09:43:35.722Z"
+    "previous_state_sha": "b049988cb23e5ab54bf095ee61d35c54c371484b",
+    "captured_at": "2026-12-05T11:36:00+08:00"
   },
-  "updated_at": "2026-12-01T09:43:35.722Z"
+  "updated_at": "2026-12-05T11:36:00+08:00"
 }

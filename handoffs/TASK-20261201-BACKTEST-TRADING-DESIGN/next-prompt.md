@@ -1,25 +1,12 @@
-# 下一棒接力卡：TASK-20261201-BACKTEST-TRADING-DESIGN
+# Next Hop Relay Prompt（已推送 main 后的可选独立只读复审）
 
-目标客户端：Antigravity
-模型 Profile：Carbon；实际 runtime_model_id：UNKNOWN
-思考档位：UNKNOWN；模式/风险：HYBRID / L3
+任务 `TASK-20261201-BACKTEST-TRADING-DESIGN` 已完成研发修复、`2026-12-04` 收盘日K同步、四端 MCP 同步入口接入与本地全栈验收，并已按用户授权推送 `main` 分支。如需正式补签非作者独立 Code Review，请由排除 `Gemini 4` / `Claude Opus 5.5` 的只读独立 Reviewer 审阅以下已推送提交：
 
-## 唯一目标
-
-先核验当前 Antigravity 会话实际 runtime_model_id，并要求任务作者补齐 Codex/Astra 的实际 runtime_model_id。只有能证明 Reviewer 与全部设计作者身份不重叠时，才对以下报告进行正式独立复核：
-
-handoffs/TASK-20261201-BACKTEST-TRADING-DESIGN/reviews/r1.md
-
-## 接手前必须
-
-1. 读取 ACTIVE_TASK.json、state.json、本 evidence-bundle.md 和本文件。
-2. 核验五个核心仓库 URL、main、冻结 SHA、观察 HEAD 和工作区状态。
-3. 核验 Reviewer 与作者的实际模型身份；不同客户端、Profile 或会话不能证明模型独立。
-4. 若任一身份无法核验或存在重叠，保持 BLOCKED，不得签独立 PASS。
-5. 对 F01–F12 逐项给出确认、反证或补充，不覆盖 r1.md。
-
-## 权限边界
-
-本棒仅允许独立复核和写入 reviews/ 及接力元数据。不得修改业务源码、Specs、DDL、ORM、Alembic、数据库或策略规则；不得运行生产回测、CI/CD、部署或真实交易。用户未明确授权前不得进入设计整改或实施。
-
-完成后更新 state.json、evidence-bundle.md、next-prompt.md；测试/构建/迁移/回测未执行时保持 not_run。
+1. 读取 `ai-finance-investment-assistant/handoffs/TASK-20261201-BACKTEST-TRADING-DESIGN/{state.json,evidence-bundle.md}`。
+2. 基于已推送 `main` 分支真实提交执行只读 Code Review：
+   - `mcp-server-finance-data`: `0e27dd2..4c89a45`
+   - `ai-finance-backend`: `b878396..92e5b3e`
+   - `ai-finance-frontend`: `9a27153..f71a644`
+   - `specs` (`ai-finance-assistant`): `de39ae1..5d5db22`
+3. 重点核验：十五五核心板块白名单 fail-closed、MCP 读写 Token 隔离、`sync_core_theme_daily_kline` 异步锁与防重入、Front 禁直连 MCP、回测与实盘台账隔离、零未来函数。
+4. 将复审结论写入 `reviews/r3-independent-code-review.md` 并更新 `state.json` 的 `review_policy`。

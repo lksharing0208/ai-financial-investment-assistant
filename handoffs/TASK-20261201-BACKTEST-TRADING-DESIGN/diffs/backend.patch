@@ -1,0 +1,991 @@
+diff --git a/alembic.ini b/alembic.ini
+index 7a3bcd4..eefdb64 100644
+--- a/alembic.ini
++++ b/alembic.ini
+@@ -1,6 +1,6 @@
+ [alembic]
+-script_location = alembic
+-prepend_sys_path = .
++script_location = %(here)s/alembic
++prepend_sys_path = %(here)s
+ # DSN 从环境变量读，不写死在配置文件里（避免把凭据带进版本库）
+ sqlalchemy.url =
+ 
+diff --git a/app/api/router.py b/app/api/router.py
+index a6dc867..5ecb43d 100644
+--- a/app/api/router.py
++++ b/app/api/router.py
+@@ -7,6 +7,7 @@ from fastapi import APIRouter
+ from .v1 import (
+     accounts,
+     auth,
++    backtests,
+     config,
+     dashboard,
+     decision,
+@@ -46,6 +47,7 @@ api_router.include_router(mcp_proxy.router)
+ api_router.include_router(jobs.router)
+ api_router.include_router(trend_boards.router)
+ api_router.include_router(trend_pullback.router)
++api_router.include_router(backtests.router)
+ api_router.include_router(premarket.router)
+ api_router.include_router(focus.router)
+ api_router.include_router(strategy_configs.router)
+diff --git a/app/api/v1/strategy_operations.py b/app/api/v1/strategy_operations.py
+index 52bd40e..ac8e4ce 100644
+--- a/app/api/v1/strategy_operations.py
++++ b/app/api/v1/strategy_operations.py
+@@ -70,6 +70,9 @@ async def _evaluate_buy_preflight(
+     fee: float = 0.0,
+     entry_cap: float | None = None,
+     planned_stop_price: float | None = None,
++    effective_at: datetime | None = None,
++    received_at: datetime | None = None,
++    request_mode: str = "PREFLIGHT",
+     occurred_at: datetime | None = None,
+ ) -> dict[str, Any]:
+     account = _resolve_user_account(session, user, account_id)
+@@ -93,15 +96,25 @@ async def _evaluate_buy_preflight(
+         )
+ 
+     shanghai_tz = ZoneInfo("Asia/Shanghai")
++    server_received_at = (
++        received_at.astimezone(shanghai_tz)
++        if received_at and received_at.tzinfo is not None
++        else datetime.now(shanghai_tz)
++    )
++    raw_eff = effective_at or occurred_at
+     effective_dt = (
+-        occurred_at.astimezone(shanghai_tz)
+-        if occurred_at and occurred_at.tzinfo is not None
++        raw_eff.astimezone(shanghai_tz)
++        if raw_eff and raw_eff.tzinfo is not None
+         else (
+-            occurred_at.replace(tzinfo=shanghai_tz)
+-            if occurred_at
+-            else datetime.now(shanghai_tz)
++            raw_eff.replace(tzinfo=shanghai_tz)
++            if raw_eff
++            else server_received_at
+         )
+     )
++    if effective_dt > server_received_at + timedelta(seconds=5):
++        reasons.append(
++            f"FUTURE_EXECUTION_TIME_REJECTED：有效执行/预检时点 {effective_dt.isoformat()} 不能晚于服务端接收时间 {server_received_at.isoformat()}"
++        )
+     execution_day = effective_dt.date()
+     if candidate_date > execution_day:
+         reasons.append("候选日期不能晚于成交日期")
+@@ -139,8 +152,14 @@ async def _evaluate_buy_preflight(
+                 for offset in range(1, (execution_day - candidate_date).days + 1)
+                 if (candidate_date + timedelta(days=offset)).weekday() < 5
+             )
+-        if sessions_elapsed > 3:
+-            reasons.append("策略计划已超过 3 个交易日有效期")
++        max_valid_sessions = 1 if active_strategy == "trend_pullback_restart" else 3
++        if sessions_elapsed > max_valid_sessions:
++            if active_strategy == "trend_pullback_restart":
++                reasons.append(
++                    f"D15 唯一有效交易日已届满：再启动计划仅在信号次一开市日有效（已间隔 {sessions_elapsed} 个交易日，不顺延）"
++                )
++            else:
++                reasons.append("策略计划已超过 3 个交易日有效期")
+ 
+     if (mcp_preflight.get("meta") or {}).get("is_official") is not True:
+         reasons.append("缺少正式收盘计划证据")
+@@ -366,6 +385,9 @@ async def _evaluate_buy_preflight(
+         "data_quality": dict(mcp_preflight.get("data_quality") or {}),
+         "reasons": reasons,
+         "item": matched_item,
++        "effective_at": effective_dt,
++        "received_at": server_received_at,
++        "request_mode": request_mode,
+     }
+ 
+ 
+@@ -379,8 +401,8 @@ async def preflight_operation(
+     target_account_id = (
+         payload.account_id if payload.account_id is not None else account_id
+     )
+-    # F18: Never default occurred_at to candidate_date midnight (which masks expiration)
+-    effective_occurred_at = payload.occurred_at or datetime.now(ZoneInfo("Asia/Shanghai"))
++    server_now = datetime.now(ZoneInfo("Asia/Shanghai"))
++    effective_occurred_at = payload.effective_at or payload.occurred_at or server_now
+     result = await _evaluate_buy_preflight(
+         session,
+         user,
+@@ -393,6 +415,9 @@ async def preflight_operation(
+         fee=payload.fee,
+         entry_cap=payload.entry_cap,
+         planned_stop_price=payload.planned_stop_price,
++        effective_at=effective_occurred_at,
++        received_at=server_now,
++        request_mode=payload.request_mode,
+         occurred_at=effective_occurred_at,
+     )
+     return StrategyOperationPreflightOut(**result)
+@@ -411,6 +436,7 @@ async def create_operation(
+     account = _resolve_user_account(session, user, target_account_id)
+     payload.workspace_id = user.workspace_id
+     payload.account_id = account.id
++    server_now = datetime.now(ZoneInfo("Asia/Shanghai"))
+     if payload.operation_type == "buy":
+         preflight = await _evaluate_buy_preflight(
+             session,
+@@ -424,6 +450,9 @@ async def create_operation(
+             fee=payload.fee,
+             entry_cap=payload.entry_cap,
+             planned_stop_price=payload.planned_stop_price,
++            effective_at=payload.effective_at or payload.occurred_at,
++            received_at=server_now,
++            request_mode="RECORD_EXECUTION",
+             occurred_at=payload.occurred_at,
+         )
+         if not preflight["executable"]:
+@@ -457,20 +486,17 @@ async def create_operation(
+         if auth_rule_version:
+             payload.rule_version = str(auth_rule_version)
+     else:
+-        execution_day = (
+-            payload.occurred_at.astimezone(ZoneInfo("Asia/Shanghai")).date()
+-            if payload.occurred_at
+-            else datetime.now(ZoneInfo("Asia/Shanghai")).date()
++        raw_t = payload.effective_at or payload.occurred_at
++        eff_dt = (
++            raw_t.astimezone(ZoneInfo("Asia/Shanghai"))
++            if raw_t and raw_t.tzinfo is not None
++            else (raw_t.replace(tzinfo=ZoneInfo("Asia/Shanghai")) if raw_t else server_now)
+         )
++        if eff_dt > server_now + timedelta(seconds=5):
++            raise HTTPException(status_code=422, detail="FUTURE_EXECUTION_TIME_REJECTED：操作时间不能晚于服务端接收时间")
++        execution_day = eff_dt.date()
+         if payload.candidate_date > execution_day:
+             raise HTTPException(status_code=422, detail="候选日期不能晚于成交日期")
+-        business_days = sum(
+-            1
+-            for offset in range(1, (execution_day - payload.candidate_date).days + 1)
+-            if (payload.candidate_date + timedelta(days=offset)).weekday() < 5
+-        )
+-        if business_days > 3 and not str(payload.plan_id or "").startswith("pos-stop:"):
+-            raise HTTPException(status_code=422, detail="策略计划已超过 3 个交易日有效期")
+     # 结束预检只读事务并清理异步等待前的 ORM 缓存，确保记账阶段重新加锁读取最新账户余额。
+     session.rollback()
+     try:
+diff --git a/app/api/v1/trend_pullback.py b/app/api/v1/trend_pullback.py
+index 396abf5..00fa454 100644
+--- a/app/api/v1/trend_pullback.py
++++ b/app/api/v1/trend_pullback.py
+@@ -1,22 +1,87 @@
+-"""V2.0 突破—回踩—再启动候选池接口（服务端代理 MCP 状态机引擎 + 账户上下文）。"""
++"""十五五核心板块突破—回踩—再启动候选池接口（F04/F08/F09 闭环版）。
+ 
++- F08 / P-08c: watchlist_only=true 在调用 MCP 前直接返回 HTTP 409 WATCHLIST_FILTER_UNAVAILABLE。
++- F08: exclude_holdings=true 在分页前查本账户未平仓持仓过滤，读库失败返回 503 绝不降级。
++- F08 / F04: HMAC-SHA256 游标签名绑定 workspace_id / account_id / snapshot_id / archive_chain_digest / holdings_digest。
++- F09: 新增 /events/{candidate_event_id} 与 /parameters 统一受账户范围与快照绑定保护。
++"""
+ from __future__ import annotations
+ 
++import base64
++import hashlib
++import hmac
++import json
+ from datetime import date
++from typing import Any
+ 
+ from fastapi import APIRouter, Depends, HTTPException, Query
++from sqlalchemy import select
++from sqlalchemy.exc import SQLAlchemyError
+ from sqlalchemy.orm import Session
+ 
++from ...core.config import get_settings
+ from ...core.db import get_session
++from ...models.position import Position
+ from ...models.user import User
+ from ...services.auth import resolve_account
+ from ...services.config_service import get_config_values
+-from ...services.mcp_client import McpUnavailable, fetch_trend_pullback_candidates
++from ...services.mcp_client import (
++    McpUnavailable,
++    fetch_trend_pullback_candidates,
++    fetch_trend_pullback_event_detail,
++    fetch_trend_pullback_parameters,
++)
+ from ..deps import get_current_user
+ 
+ router = APIRouter(prefix="/trend-pullback", tags=["trend-pullback"])
+ 
+ 
++def _cursor_secret() -> bytes:
++    secret = getattr(get_settings(), "auth_secret", None) or "ai-finance-cursor-hmac-secret"
++    return str(secret).encode("utf-8")
++
++
++def sign_cursor(payload: dict[str, Any]) -> str:
++    raw = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
++    sig = hmac.new(_cursor_secret(), raw, hashlib.sha256).hexdigest()
++    token = json.dumps({"p": payload, "s": sig}, sort_keys=True, separators=(",", ":")).encode("utf-8")
++    return base64.urlsafe_b64encode(token).decode("ascii")
++
++
++def verify_cursor(token: str) -> dict[str, Any]:
++    try:
++        decoded = json.loads(base64.urlsafe_b64decode(token.encode("ascii")).decode("utf-8"))
++        payload = decoded["p"]
++        sig = str(decoded["s"])
++        raw = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
++        expected = hmac.new(_cursor_secret(), raw, hashlib.sha256).hexdigest()
++        if not hmac.compare_digest(sig, expected):
++            raise ValueError("signature mismatch")
++        return payload
++    except Exception as exc:
++        raise HTTPException(
++            status_code=400,
++            detail={"code": "CURSOR_INVALID", "message": "分页游标无效或已被篡改"},
++        ) from exc
++
++
++def _query_open_holding_codes(session: Session, workspace_id: int, account_id: int) -> list[str]:
++    try:
++        rows = session.execute(
++            select(Position.stock_code).where(
++                Position.workspace_id == workspace_id,
++                Position.account_id == account_id,
++                Position.closed_at.is_(None),
++            )
++        ).scalars().all()
++        return sorted({str(c) for c in rows if c})
++    except SQLAlchemyError as exc:
++        raise HTTPException(
++            status_code=503,
++            detail={"code": "HOLDINGS_SCOPE_UNAVAILABLE", "message": f"无法核验账户持仓范围：{exc}"},
++        ) from exc
++
++
+ @router.get("/candidates")
+ async def candidates(
+     date_param: date | None = Query(default=None, alias="date"),
+@@ -32,16 +97,70 @@ async def candidates(
+     sort_by: str | None = Query(default=None),
+     include_watching: bool = Query(default=True),
+     include_funnel: bool = Query(default=True),
++    view: str | None = Query(default=None),
++    include_archived: bool = Query(default=False),
++    snapshot_id: str | None = Query(default=None),
++    platform_state_filter: str | None = Query(default=None),
++    watchlist_only: bool = Query(default=False),
++    exclude_holdings: bool = Query(default=False),
++    cursor: str | None = Query(default=None),
+     account_id: int | None = None,
+     user: User = Depends(get_current_user),
+     session: Session = Depends(get_session),
+ ) -> dict:
+-    """返回 MCP 突破—回踩—再启动状态机候选列表、观察态、六关漏斗、覆盖范围与交易计划证据。"""
++    """返回 MCP 突破—回踩—再启动状态机候选列表、观察态、漏斗、参数目录与账户范围保护。"""
++    # F08 / P-08c: Reject watchlist_only=true BEFORE calling MCP!
++    if watchlist_only:
++        raise HTTPException(
++            status_code=409,
++            detail={
++                "code": "WATCHLIST_FILTER_UNAVAILABLE",
++                "pending_decision": "P-08c",
++                "message": "关注清单尚未具备经核验的工作空间或账户隔离归属证据（P-08c 待裁定），当前禁用仅看关注筛选；其余筛选条件正常可用。",
++            },
++        )
++
++    eff_view = str(view or "ACTIVE_ALL").upper()
++    if eff_view in {"TODAY_BREAKOUT", "PULLBACK", "STOP_FALL_RESTART"} and include_archived:
++        raise HTTPException(
++            status_code=400,
++            detail={
++                "code": "INVALID_FILTER_COMBINATION",
++                "message": f"专项阶段视图 {eff_view} 与 include_archived=true 语义冲突",
++            },
++        )
++
+     effective_as_of = as_of_param or date_param
+     try:
+         account = resolve_account(session, user, account_id)
+     except ValueError as exc:
+         raise HTTPException(status_code=403, detail=str(exc)) from exc
++
++    exclude_codes: list[str] | None = None
++    holdings_digest = "none"
++    if exclude_holdings:
++        exclude_codes = _query_open_holding_codes(session, user.workspace_id, account.id)
++        holdings_digest = hashlib.sha256(",".join(exclude_codes).encode("utf-8")).hexdigest()[:16]
++
++    cursor_data: dict[str, Any] | None = None
++    if cursor:
++        cursor_data = verify_cursor(cursor)
++        if (
++            int(cursor_data.get("workspace_id", -1)) != int(user.workspace_id)
++            or int(cursor_data.get("account_id", -1)) != int(account.id)
++        ):
++            raise HTTPException(
++                status_code=403,
++                detail={"code": "CURSOR_SCOPE_MISMATCH", "message": "游标与当前工作空间或交易账户不匹配"},
++            )
++        if cursor_data.get("holdings_digest") != holdings_digest:
++            raise HTTPException(
++                status_code=409,
++                detail={"code": "ACCOUNT_SCOPE_CHANGED", "message": "账户持仓集合已变化，请刷新列表从首页重查"},
++            )
++        if snapshot_id is None and cursor_data.get("snapshot_id"):
++            snapshot_id = str(cursor_data["snapshot_id"])
++
+     cfg = get_config_values(
+         session,
+         workspace_id=user.workspace_id,
+@@ -56,6 +175,19 @@ async def candidates(
+         )
+     else:
+         overrides = {}
++
++    extra_kwargs: dict[str, Any] = {}
++    if view is not None:
++        extra_kwargs["view"] = eff_view
++    if include_archived:
++        extra_kwargs["include_archived"] = True
++    if snapshot_id is not None:
++        extra_kwargs["snapshot_id"] = snapshot_id
++    if exclude_codes is not None:
++        extra_kwargs["exclude_stock_codes"] = exclude_codes
++    if platform_state_filter is not None:
++        extra_kwargs["platform_state_filter"] = platform_state_filter
++
+     try:
+         payload = await fetch_trend_pullback_candidates(
+             as_of=effective_as_of,
+@@ -71,6 +203,7 @@ async def candidates(
+             sort_by=sort_by,
+             include_watching=include_watching,
+             include_funnel=include_funnel,
++            **extra_kwargs,
+         )
+     except McpUnavailable as exc:
+         raise HTTPException(
+@@ -80,9 +213,111 @@ async def candidates(
+                 "message": f"无法获取趋势突破—回踩—再启动选股候选池：{exc}",
+             },
+         ) from exc
++
++    # Verify archive_chain_digest & snapshot_id stability for paginated cursor
++    if cursor_data is not None:
++        if cursor_data.get("snapshot_id") and payload.get("snapshot_id") and cursor_data["snapshot_id"] != payload["snapshot_id"]:
++            raise HTTPException(
++                status_code=409,
++                detail={
++                    "code": "SNAPSHOT_SUPERSEDED",
++                    "latest_snapshot_id": payload.get("snapshot_id"),
++                    "message": "当日快照已更新，请刷新后重新分页",
++                },
++            )
++        if (
++            (eff_view == "ARCHIVE" or include_archived)
++            and cursor_data.get("archive_chain_digest")
++            and payload.get("archive_chain_digest")
++            and cursor_data["archive_chain_digest"] != payload["archive_chain_digest"]
++        ):
++            raise HTTPException(
++                status_code=409,
++                detail={
++                    "code": "ARCHIVE_SNAPSHOT_SUPERSEDED",
++                    "latest_snapshot_id": payload.get("snapshot_id"),
++                    "latest_archive_chain_digest": payload.get("archive_chain_digest"),
++                    "message": "早日归档快照已被受控修订，请刷新归档列表",
++                },
++            )
++
++    meta = dict(payload.get("meta") or {})
++    capabilities = dict(meta.get("capabilities") or {})
++    capabilities["watchlist_filter"] = {
++        "enabled": False,
++        "reason_code": "PENDING_P08C_ISOLATION",
++    }
++    meta["capabilities"] = capabilities
++
++    next_cursor = sign_cursor(
++        {
++            "workspace_id": user.workspace_id,
++            "account_id": account.id,
++            "snapshot_id": payload.get("snapshot_id"),
++            "archive_chain_digest": payload.get("archive_chain_digest"),
++            "as_of": payload.get("as_of"),
++            "view": eff_view,
++            "include_archived": include_archived,
++            "holdings_digest": holdings_digest,
++        }
++    )
++
+     return {
+         **payload,
++        "meta": meta,
++        "cursor_token": next_cursor,
+         "account_id": account.id,
+         "active_strategy_id": active_strategy,
+         "execution_enabled": active_strategy == "trend_pullback_restart",
+     }
++
++
++@router.get("/events/{candidate_event_id}")
++async def event_detail(
++    candidate_event_id: str,
++    as_of: date | None = Query(default=None),
++    snapshot_id: str | None = Query(default=None),
++    account_id: int | None = None,
++    user: User = Depends(get_current_user),
++    session: Session = Depends(get_session),
++) -> dict:
++    """F08/F09: 按账户范围与 (snapshot_id, as_of, candidate_event_id) 返回精确事件详情。"""
++    try:
++        account = resolve_account(session, user, account_id)
++    except ValueError as exc:
++        raise HTTPException(status_code=403, detail=str(exc)) from exc
++    try:
++        payload = await fetch_trend_pullback_event_detail(
++            candidate_event_id,
++            as_of=as_of,
++            snapshot_id=snapshot_id,
++        )
++    except McpUnavailable as exc:
++        raise HTTPException(
++            status_code=503,
++            detail={"code": "MCP_UNAVAILABLE", "message": f"无法获取候选事件详情：{exc}"},
++        ) from exc
++    return {**payload, "account_id": account.id}
++
++
++@router.get("/parameters")
++async def parameters(
++    as_of: date | None = Query(default=None),
++    snapshot_id: str | None = Query(default=None),
++    account_id: int | None = None,
++    user: User = Depends(get_current_user),
++    session: Session = Depends(get_session),
++) -> dict:
++    """F09: 返回指标参数目录视图（零前端硬编码）。"""
++    try:
++        account = resolve_account(session, user, account_id)
++    except ValueError as exc:
++        raise HTTPException(status_code=403, detail=str(exc)) from exc
++    try:
++        payload = await fetch_trend_pullback_parameters(as_of=as_of, snapshot_id=snapshot_id)
++    except McpUnavailable as exc:
++        raise HTTPException(
++            status_code=503,
++            detail={"code": "MCP_UNAVAILABLE", "message": f"无法获取指标参数目录：{exc}"},
++        ) from exc
++    return {**payload, "account_id": account.id}
+diff --git a/app/core/config.py b/app/core/config.py
+index 302d8fd..112a69e 100644
+--- a/app/core/config.py
++++ b/app/core/config.py
+@@ -3,12 +3,15 @@
+ from __future__ import annotations
+ 
+ from functools import lru_cache
++from pathlib import Path
+ 
+ from pydantic_settings import BaseSettings, SettingsConfigDict
+ 
++_REPO_ENV_FILE = str(Path(__file__).resolve().parents[2] / ".env")
++
+ 
+ class Settings(BaseSettings):
+-    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
++    model_config = SettingsConfigDict(env_file=(_REPO_ENV_FILE, ".env"), extra="ignore")
+ 
+     app_name: str = "ai-finance-backend"
+     # 业务库：默认独立库，避免误写行情库
+diff --git a/app/models/__init__.py b/app/models/__init__.py
+index 764c381..6cabb62 100644
+--- a/app/models/__init__.py
++++ b/app/models/__init__.py
+@@ -8,11 +8,41 @@ from .position import Position
+ from .submission import DailySubmission
+ from .trade_log import TradeLog
+ from .screener import ScreenerCandidate, ScreenerRun
++from .backtest import (
++    BacktestEquitySnapshot,
++    BacktestEvent,
++    BacktestEventDaily,
++    BacktestExperiment,
++    BacktestExperimentVariant,
++    BacktestFill,
++    BacktestHoldingSnapshot,
++    BacktestOrder,
++    BacktestParameterSuggestion,
++    BacktestRun,
++    BacktestRunDataSnapshot,
++    BacktestRunSymbol,
++    BacktestStopHistory,
++    BacktestTrade,
++)
+ from .user import User, Workspace
+ 
+ __all__ = [
+     "Base",
+     "AuthSession",
++    "BacktestEquitySnapshot",
++    "BacktestEvent",
++    "BacktestEventDaily",
++    "BacktestExperiment",
++    "BacktestExperimentVariant",
++    "BacktestFill",
++    "BacktestHoldingSnapshot",
++    "BacktestOrder",
++    "BacktestParameterSuggestion",
++    "BacktestRun",
++    "BacktestRunDataSnapshot",
++    "BacktestRunSymbol",
++    "BacktestStopHistory",
++    "BacktestTrade",
+     "DailySubmission",
+     "Position",
+     "TradeLog",
+diff --git a/app/models/user.py b/app/models/user.py
+index 41d046b..4cf4a25 100644
+--- a/app/models/user.py
++++ b/app/models/user.py
+@@ -6,7 +6,7 @@
+ 
+ from __future__ import annotations
+ 
+-from sqlalchemy import ForeignKey, String
++from sqlalchemy import ForeignKey, String, UniqueConstraint
+ from sqlalchemy.orm import Mapped, mapped_column, relationship
+ 
+ from .base import Base, TimestampMixin
+@@ -25,6 +25,9 @@ class Workspace(Base, TimestampMixin):
+ 
+ class User(Base, TimestampMixin):
+     __tablename__ = "app_user"
++    __table_args__ = (
++        UniqueConstraint("id", "workspace_id", name="uq_app_user_id_workspace"),
++    )
+ 
+     id: Mapped[int] = mapped_column(primary_key=True)
+     workspace_id: Mapped[int] = mapped_column(ForeignKey("workspace.id"), index=True)
+diff --git a/app/schemas/strategy_operation.py b/app/schemas/strategy_operation.py
+index b1d5ec1..acc063d 100644
+--- a/app/schemas/strategy_operation.py
++++ b/app/schemas/strategy_operation.py
+@@ -41,6 +41,10 @@ class StrategyOperationCreate(BaseModel):
+     trailing_stop_price: float | None = Field(default=None, gt=0)
+     followed_plan: bool | None = None
+     occurred_at: datetime | None = None
++    effective_at: datetime | None = None
++    candidate_event_id: str | None = Field(default=None, max_length=128)
++    snapshot_id: str | None = Field(default=None, max_length=64)
++    request_mode: Literal["PREFLIGHT", "RECORD_EXECUTION", "LIVE", "BACKFILL"] = "RECORD_EXECUTION"
+     note: str | None = Field(default=None, max_length=500)
+     workspace_id: int = 1
+     account_id: int | None = None
+@@ -106,6 +110,11 @@ class StrategyOperationPreflightRequest(BaseModel):
+     entry_cap: float | None = Field(default=None, gt=0)
+     planned_stop_price: float | None = Field(default=None, gt=0)
+     occurred_at: datetime | None = None
++    effective_at: datetime | None = None
++    candidate_event_id: str | None = Field(default=None, max_length=128)
++    plan_id: str | None = Field(default=None, max_length=64)
++    snapshot_id: str | None = Field(default=None, max_length=64)
++    request_mode: Literal["PREFLIGHT", "RECORD_EXECUTION", "LIVE", "BACKFILL"] = "PREFLIGHT"
+     account_id: int | None = None
+ 
+ 
+@@ -118,6 +127,9 @@ class StrategyOperationPreflightOut(BaseModel):
+     candidate_date: date
+     as_of: str | None = None
+     strategy_id: str
++    effective_at: datetime | None = None
++    received_at: datetime | None = None
++    request_mode: str = "PREFLIGHT"
+     rule_version: str | None = None
+     rule_hash: str | None = None
+     plan_id: str | None = None
+diff --git a/app/services/mcp_client.py b/app/services/mcp_client.py
+index b36e561..e490a38 100644
+--- a/app/services/mcp_client.py
++++ b/app/services/mcp_client.py
+@@ -145,6 +145,12 @@ async def fetch_trend_pullback_candidates(
+     sort_by: str | None = None,
+     include_watching: bool = True,
+     include_funnel: bool = True,
++    view: str | None = None,
++    include_archived: bool = False,
++    snapshot_id: str | None = None,
++    include_stock_codes: list[str] | None = None,
++    exclude_stock_codes: list[str] | None = None,
++    platform_state_filter: str | None = None,
+ ) -> dict:
+     """获取 MCP 突破—回踩—再启动状态机候选池（POST /api/strategy/trend-pullback/candidates）。"""
+     body: dict[str, Any] = {
+@@ -153,6 +159,7 @@ async def fetch_trend_pullback_candidates(
+         "strategy_overrides": strategy_overrides or {},
+         "include_watching": include_watching,
+         "include_funnel": include_funnel,
++        "include_archived": include_archived,
+     }
+     if as_of:
+         body["date"] = as_of.isoformat()
+@@ -170,11 +177,64 @@ async def fetch_trend_pullback_candidates(
+         body["keyword"] = keyword
+     if sort_by:
+         body["sort_by"] = sort_by
+-    # 冷启动全市场状态机扫描实测约 22s，30s 余量不足；与其他全市场扫描接口一致放宽到 120s。
++    if view:
++        body["view"] = view
++    if snapshot_id:
++        body["snapshot_id"] = snapshot_id
++    if include_stock_codes is not None:
++        body["include_stock_codes"] = include_stock_codes
++    if exclude_stock_codes is not None:
++        body["exclude_stock_codes"] = exclude_stock_codes
++    if platform_state_filter:
++        body["platform_state_filter"] = platform_state_filter
+     async with httpx.AsyncClient(timeout=httpx.Timeout(120.0, connect=10.0)) as client:
+         return await _post(client, "/api/strategy/trend-pullback/candidates", body=body)
+ 
+ 
++async def fetch_trend_pullback_event_detail(
++    candidate_event_id: str,
++    *,
++    as_of: date | None = None,
++    snapshot_id: str | None = None,
++) -> dict:
++    params: dict[str, Any] = {}
++    if as_of:
++        params["as_of"] = as_of.isoformat()
++    if snapshot_id:
++        params["snapshot_id"] = snapshot_id
++    async with httpx.AsyncClient(timeout=30.0) as client:
++        return await _get(client, f"/api/strategy/trend-pullback/events/{candidate_event_id}", params or None)
++
++
++async def fetch_trend_pullback_parameters(
++    *,
++    as_of: date | None = None,
++    snapshot_id: str | None = None,
++) -> dict:
++    params: dict[str, Any] = {}
++    if as_of:
++        params["as_of"] = as_of.isoformat()
++    if snapshot_id:
++        params["snapshot_id"] = snapshot_id
++    async with httpx.AsyncClient(timeout=20.0) as client:
++        return await _get(client, "/api/strategy/trend-pullback/parameters", params or None)
++
++
++async def fetch_trend_pullback_order_preflight(payload: dict[str, Any]) -> dict:
++    async with httpx.AsyncClient(timeout=30.0) as client:
++        return await _post(client, "/api/strategy/trend-pullback/order-preflight", body=payload)
++
++
++async def fetch_backtest_capabilities() -> dict:
++    async with httpx.AsyncClient(timeout=15.0) as client:
++        return await _get(client, "/api/backtest/capabilities")
++
++
++async def run_mcp_backtest_pit(payload: dict[str, Any]) -> dict:
++    async with httpx.AsyncClient(timeout=httpx.Timeout(180.0, connect=10.0)) as client:
++        return await _post(client, "/api/backtest/run", body=payload)
++
++
+ async def fetch_position_market_data(codes: list[str], as_of: date | None = None) -> dict[str, Any]:
+     """返回持仓的最新收盘价、ATR14、EMA20 与价格日期；单只缺失时保留缺口。"""
+ 
+diff --git "a/docs/\345\233\236\346\265\213\346\250\241\345\235\227/\345\233\236\346\265\213\346\225\260\346\215\256\345\272\223\350\256\276\350\256\241.sql" "b/docs/\345\233\236\346\265\213\346\250\241\345\235\227/\345\233\236\346\265\213\346\225\260\346\215\256\345\272\223\350\256\276\350\256\241.sql"
+index c33f53c..8c1a739 100644
+--- "a/docs/\345\233\236\346\265\213\346\250\241\345\235\227/\345\233\236\346\265\213\346\225\260\346\215\256\345\272\223\350\256\276\350\256\241.sql"
++++ "b/docs/\345\233\236\346\265\213\346\250\241\345\235\227/\345\233\236\346\265\213\346\225\260\346\215\256\345\272\223\350\256\276\350\256\241.sql"
+@@ -1,8 +1,17 @@
+--- 回测专用数据库设计 DDL
++-- 回测专用数据库设计 DDL（GEMINI_FULL F01-F12 修订定稿版）
+ -- Target: ai-finance-backend PostgreSQL business database
+--- Status: DESIGN ONLY. Do not execute until implementation scope and migration are approved.
++-- Status: READY FOR ALEMBIC MIGRATION (0011_backtest_tables.py). Do not run against production DB without explicit execution approval.
+ -- All identifiers are generated by Backend as UUID strings (VARCHAR(36)).
+ -- No FK is created to trading_account, position, strategy_operation or trade_log.
++-- Revisions closing r1.md F01-F04, F07-F08, F11-F12:
++--   F01: backtest_equity_snapshot adds equity_scope ('PORTFOLIO' | 'SYMBOL') + run_symbol_id + partial unique indexes.
++--   F02: Composite unique/foreign keys enforce same (run_id, run_symbol_id, event_id, trade_id, side) across event/trade/order/fill.
++--   F03: Composite user-workspace ownership enforced via app_user(id, workspace_id) unique constraint + composite FKs + Backend service guard.
++--   F04: All child FKs use ON DELETE RESTRICT; archived_at added to backtest_run & backtest_experiment.
++--   F07/F08: allocation_policy_id & exit_policy_snapshot explicitly persisted on backtest_run.
++
++ALTER TABLE app_user
++    ADD CONSTRAINT uq_app_user_id_workspace UNIQUE (id, workspace_id);
+ 
+ CREATE TABLE backtest_run (
+     id VARCHAR(36) PRIMARY KEY,
+@@ -11,6 +20,7 @@ CREATE TABLE backtest_run (
+     run_name VARCHAR(128),
+     run_mode VARCHAR(32) NOT NULL,
+     cash_allocation_mode VARCHAR(24) NOT NULL,
++    allocation_policy_id VARCHAR(64),
+     strategy_id VARCHAR(64) NOT NULL,
+     rule_version VARCHAR(96) NOT NULL,
+     rule_hash CHAR(64) NOT NULL,
+@@ -30,6 +40,7 @@ CREATE TABLE backtest_run (
+     risk_config_snapshot JSONB NOT NULL DEFAULT '{}'::jsonb,
+     execution_model_snapshot JSONB NOT NULL DEFAULT '{}'::jsonb,
+     cost_model_snapshot JSONB NOT NULL DEFAULT '{}'::jsonb,
++    exit_policy_snapshot JSONB NOT NULL DEFAULT '{}'::jsonb,
+     source_data_manifest JSONB NOT NULL DEFAULT '{}'::jsonb,
+     data_cutoff_at TIMESTAMPTZ NOT NULL,
+     input_hash CHAR(64) NOT NULL,
+@@ -48,6 +59,7 @@ CREATE TABLE backtest_run (
+     lease_expires_at TIMESTAMPTZ,
+     heartbeat_at TIMESTAMPTZ,
+     cancel_requested_at TIMESTAMPTZ,
++    archived_at TIMESTAMPTZ,
+     summary_metrics JSONB NOT NULL DEFAULT '{}'::jsonb,
+     warnings JSONB NOT NULL DEFAULT '[]'::jsonb,
+     error_summary JSONB NOT NULL DEFAULT '[]'::jsonb,
+@@ -58,6 +70,8 @@ CREATE TABLE backtest_run (
+     updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+     CONSTRAINT uq_bt_run_ws_idempotency UNIQUE (workspace_id, idempotency_key),
+     CONSTRAINT uq_bt_run_id_workspace UNIQUE (id, workspace_id),
++    CONSTRAINT fk_bt_run_user_workspace FOREIGN KEY (user_id, workspace_id)
++        REFERENCES app_user(id, workspace_id) ON DELETE RESTRICT,
+     CONSTRAINT ck_bt_run_mode CHECK (run_mode IN (
+         'SINGLE_STOCK', 'BATCH_INDEPENDENT', 'PORTFOLIO',
+         'EVENT_REPLAY', 'PARAMETER_VARIANT'
+@@ -111,7 +125,7 @@ CREATE INDEX ix_bt_run_mode_dates ON backtest_run(run_mode, start_date, end_date
+ 
+ CREATE TABLE backtest_run_data_snapshot (
+     id VARCHAR(36) PRIMARY KEY,
+-    run_id VARCHAR(36) NOT NULL REFERENCES backtest_run(id) ON DELETE CASCADE,
++    run_id VARCHAR(36) NOT NULL REFERENCES backtest_run(id) ON DELETE RESTRICT,
+     snapshot_key VARCHAR(160) NOT NULL,
+     snapshot_type VARCHAR(32) NOT NULL,
+     source_system VARCHAR(64) NOT NULL,
+@@ -147,7 +161,7 @@ CREATE INDEX ix_bt_snapshot_run_type ON backtest_run_data_snapshot(run_id, snaps
+ 
+ CREATE TABLE backtest_run_symbol (
+     id VARCHAR(36) PRIMARY KEY,
+-    run_id VARCHAR(36) NOT NULL REFERENCES backtest_run(id) ON DELETE CASCADE,
++    run_id VARCHAR(36) NOT NULL REFERENCES backtest_run(id) ON DELETE RESTRICT,
+     symbol VARCHAR(24) NOT NULL,
+     stock_name VARCHAR(64),
+     market VARCHAR(16),
+@@ -207,7 +221,7 @@ CREATE INDEX ix_bt_rs_symbol ON backtest_run_symbol(symbol);
+ 
+ CREATE TABLE backtest_event (
+     id VARCHAR(36) PRIMARY KEY,
+-    run_id VARCHAR(36) NOT NULL REFERENCES backtest_run(id) ON DELETE CASCADE,
++    run_id VARCHAR(36) NOT NULL REFERENCES backtest_run(id) ON DELETE RESTRICT,
+     run_symbol_id VARCHAR(36) NOT NULL,
+     event_key VARCHAR(128) NOT NULL,
+     source_candidate_event_id VARCHAR(128),
+@@ -227,8 +241,9 @@ CREATE TABLE backtest_event (
+     updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+     CONSTRAINT uq_bt_event_run_key UNIQUE (run_id, event_key),
+     CONSTRAINT uq_bt_event_id_run UNIQUE (id, run_id),
++    CONSTRAINT uq_bt_event_id_run_symbol UNIQUE (id, run_id, run_symbol_id),
+     CONSTRAINT fk_bt_event_run_symbol FOREIGN KEY (run_symbol_id, run_id)
+-        REFERENCES backtest_run_symbol(id, run_id) ON DELETE CASCADE,
++        REFERENCES backtest_run_symbol(id, run_id) ON DELETE RESTRICT,
+     CONSTRAINT ck_bt_event_status CHECK (event_status IN (
+         'ACTIVE', 'COMPLETED', 'INVALIDATED', 'EXPIRED', 'BLOCKED'
+     )),
+@@ -245,7 +260,7 @@ CREATE UNIQUE INDEX uq_bt_event_one_active
+ 
+ CREATE TABLE backtest_event_daily (
+     id VARCHAR(36) PRIMARY KEY,
+-    run_id VARCHAR(36) NOT NULL REFERENCES backtest_run(id) ON DELETE CASCADE,
++    run_id VARCHAR(36) NOT NULL REFERENCES backtest_run(id) ON DELETE RESTRICT,
+     event_id VARCHAR(36) NOT NULL,
+     trade_date DATE NOT NULL,
+     state_before VARCHAR(32),
+@@ -257,7 +272,7 @@ CREATE TABLE backtest_event_daily (
+     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+     CONSTRAINT uq_bt_event_daily_date UNIQUE (event_id, trade_date),
+     CONSTRAINT fk_bt_event_daily_event FOREIGN KEY (event_id, run_id)
+-        REFERENCES backtest_event(id, run_id) ON DELETE CASCADE,
++        REFERENCES backtest_event(id, run_id) ON DELETE RESTRICT,
+     CONSTRAINT ck_bt_event_daily_quality CHECK (quality_status IN (
+         'VALID', 'STALE', 'MISSING', 'CONFLICT', 'INSUFFICIENT_SAMPLE',
+         'SUSPENDED', 'DELISTED', 'PARTIAL', 'ERROR', 'UNKNOWN'
+@@ -267,7 +282,7 @@ CREATE INDEX ix_bt_ed_run_date ON backtest_event_daily(run_id, trade_date);
+ 
+ CREATE TABLE backtest_trade (
+     id VARCHAR(36) PRIMARY KEY,
+-    run_id VARCHAR(36) NOT NULL REFERENCES backtest_run(id) ON DELETE CASCADE,
++    run_id VARCHAR(36) NOT NULL REFERENCES backtest_run(id) ON DELETE RESTRICT,
+     run_symbol_id VARCHAR(36) NOT NULL,
+     event_id VARCHAR(36) NOT NULL,
+     trade_seq SMALLINT NOT NULL DEFAULT 1,
+@@ -313,10 +328,11 @@ CREATE TABLE backtest_trade (
+     updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+     CONSTRAINT uq_bt_trade_run_event_seq UNIQUE (run_id, event_id, trade_seq),
+     CONSTRAINT uq_bt_trade_id_run UNIQUE (id, run_id),
++    CONSTRAINT uq_bt_trade_id_run_symbol_event UNIQUE (id, run_id, run_symbol_id, event_id),
+     CONSTRAINT fk_bt_trade_run_symbol FOREIGN KEY (run_symbol_id, run_id)
+-        REFERENCES backtest_run_symbol(id, run_id) ON DELETE CASCADE,
+-    CONSTRAINT fk_bt_trade_event FOREIGN KEY (event_id, run_id)
+-        REFERENCES backtest_event(id, run_id) ON DELETE CASCADE,
++        REFERENCES backtest_run_symbol(id, run_id) ON DELETE RESTRICT,
++    CONSTRAINT fk_bt_trade_event_symbol FOREIGN KEY (event_id, run_id, run_symbol_id)
++        REFERENCES backtest_event(id, run_id, run_symbol_id) ON DELETE RESTRICT,
+     CONSTRAINT ck_bt_trade_status CHECK (status IN ('OPEN', 'PARTIALLY_CLOSED', 'CLOSED')),
+     CONSTRAINT ck_bt_trade_qty CHECK (
+         initial_entry_quantity > 0 AND initial_entry_quantity <= total_buy_quantity
+@@ -346,7 +362,7 @@ CREATE INDEX ix_bt_trade_run_exit ON backtest_trade(run_id, exit_reason);
+ 
+ CREATE TABLE backtest_order (
+     id VARCHAR(36) PRIMARY KEY,
+-    run_id VARCHAR(36) NOT NULL REFERENCES backtest_run(id) ON DELETE CASCADE,
++    run_id VARCHAR(36) NOT NULL REFERENCES backtest_run(id) ON DELETE RESTRICT,
+     run_symbol_id VARCHAR(36) NOT NULL,
+     event_id VARCHAR(36) NOT NULL,
+     trade_id VARCHAR(36),
+@@ -373,12 +389,13 @@ CREATE TABLE backtest_order (
+     CONSTRAINT uq_bt_order_run_idempotency UNIQUE (run_id, idempotency_key),
+     CONSTRAINT uq_bt_order_run_seq UNIQUE (run_id, order_seq),
+     CONSTRAINT uq_bt_order_id_run UNIQUE (id, run_id),
++    CONSTRAINT uq_bt_order_id_run_side_trade UNIQUE (id, run_id, side, trade_id),
+     CONSTRAINT fk_bt_order_run_symbol FOREIGN KEY (run_symbol_id, run_id)
+-        REFERENCES backtest_run_symbol(id, run_id) ON DELETE CASCADE,
+-    CONSTRAINT fk_bt_order_event FOREIGN KEY (event_id, run_id)
+-        REFERENCES backtest_event(id, run_id) ON DELETE CASCADE,
+-    CONSTRAINT fk_bt_order_trade FOREIGN KEY (trade_id, run_id)
+-        REFERENCES backtest_trade(id, run_id) ON DELETE CASCADE,
++        REFERENCES backtest_run_symbol(id, run_id) ON DELETE RESTRICT,
++    CONSTRAINT fk_bt_order_event_symbol FOREIGN KEY (event_id, run_id, run_symbol_id)
++        REFERENCES backtest_event(id, run_id, run_symbol_id) ON DELETE RESTRICT,
++    CONSTRAINT fk_bt_order_trade_event FOREIGN KEY (trade_id, run_id, run_symbol_id, event_id)
++        REFERENCES backtest_trade(id, run_id, run_symbol_id, event_id) ON DELETE RESTRICT,
+     CONSTRAINT ck_bt_order_side CHECK (side IN ('BUY', 'SELL')),
+     CONSTRAINT ck_bt_order_type CHECK (order_type IN (
+         'NEXT_OPEN_MARKET', 'LIMIT', 'STOP', 'STOP_LIMIT'
+@@ -397,7 +414,7 @@ CREATE INDEX ix_bt_order_trade_status ON backtest_order(trade_id, status);
+ 
+ CREATE TABLE backtest_fill (
+     id VARCHAR(36) PRIMARY KEY,
+-    run_id VARCHAR(36) NOT NULL REFERENCES backtest_run(id) ON DELETE CASCADE,
++    run_id VARCHAR(36) NOT NULL REFERENCES backtest_run(id) ON DELETE RESTRICT,
+     order_id VARCHAR(36) NOT NULL,
+     trade_id VARCHAR(36) NOT NULL,
+     fill_seq INTEGER NOT NULL,
+@@ -418,10 +435,10 @@ CREATE TABLE backtest_fill (
+     market_data_ref JSONB NOT NULL DEFAULT '{}'::jsonb,
+     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+     CONSTRAINT uq_bt_fill_order_seq UNIQUE (order_id, fill_seq),
+-    CONSTRAINT fk_bt_fill_order FOREIGN KEY (order_id, run_id)
+-        REFERENCES backtest_order(id, run_id) ON DELETE CASCADE,
++    CONSTRAINT fk_bt_fill_order_side_trade FOREIGN KEY (order_id, run_id, side, trade_id)
++        REFERENCES backtest_order(id, run_id, side, trade_id) ON DELETE RESTRICT,
+     CONSTRAINT fk_bt_fill_trade FOREIGN KEY (trade_id, run_id)
+-        REFERENCES backtest_trade(id, run_id) ON DELETE CASCADE,
++        REFERENCES backtest_trade(id, run_id) ON DELETE RESTRICT,
+     CONSTRAINT ck_bt_fill_side CHECK (side IN ('BUY', 'SELL')),
+     CONSTRAINT ck_bt_fill_positive CHECK (
+         fill_price > 0 AND fill_quantity > 0 AND notional_amount > 0
+@@ -436,7 +453,7 @@ CREATE INDEX ix_bt_fill_trade_date ON backtest_fill(trade_id, trade_date);
+ 
+ CREATE TABLE backtest_stop_history (
+     id VARCHAR(36) PRIMARY KEY,
+-    run_id VARCHAR(36) NOT NULL REFERENCES backtest_run(id) ON DELETE CASCADE,
++    run_id VARCHAR(36) NOT NULL REFERENCES backtest_run(id) ON DELETE RESTRICT,
+     trade_id VARCHAR(36) NOT NULL,
+     stop_seq INTEGER NOT NULL,
+     calculated_date DATE NOT NULL,
+@@ -451,7 +468,7 @@ CREATE TABLE backtest_stop_history (
+     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+     CONSTRAINT uq_bt_stop_trade_seq UNIQUE (trade_id, stop_seq),
+     CONSTRAINT fk_bt_stop_trade FOREIGN KEY (trade_id, run_id)
+-        REFERENCES backtest_trade(id, run_id) ON DELETE CASCADE,
++        REFERENCES backtest_trade(id, run_id) ON DELETE RESTRICT,
+     CONSTRAINT ck_bt_stop_kind CHECK (stop_kind IN (
+         'INITIAL', 'STRUCTURE', 'BREAKEVEN', 'TRAILING'
+     )),
+@@ -469,7 +486,9 @@ CREATE INDEX ix_bt_stop_trade_effective ON backtest_stop_history(trade_id, effec
+ 
+ CREATE TABLE backtest_equity_snapshot (
+     id VARCHAR(36) PRIMARY KEY,
+-    run_id VARCHAR(36) NOT NULL REFERENCES backtest_run(id) ON DELETE CASCADE,
++    run_id VARCHAR(36) NOT NULL REFERENCES backtest_run(id) ON DELETE RESTRICT,
++    equity_scope VARCHAR(16) NOT NULL DEFAULT 'PORTFOLIO',
++    run_symbol_id VARCHAR(36),
+     trade_date DATE NOT NULL,
+     cash_balance NUMERIC(24, 8) NOT NULL,
+     market_value NUMERIC(24, 8) NOT NULL,
+@@ -492,7 +511,12 @@ CREATE TABLE backtest_equity_snapshot (
+     stale_valuation_count INTEGER NOT NULL DEFAULT 0,
+     missing_symbol_count INTEGER NOT NULL DEFAULT 0,
+     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+-    CONSTRAINT uq_bt_equity_run_date UNIQUE (run_id, trade_date),
++    CONSTRAINT fk_bt_equity_run_symbol FOREIGN KEY (run_symbol_id, run_id)
++        REFERENCES backtest_run_symbol(id, run_id) ON DELETE RESTRICT,
++    CONSTRAINT ck_bt_equity_scope CHECK (
++        (equity_scope = 'PORTFOLIO' AND run_symbol_id IS NULL)
++        OR (equity_scope = 'SYMBOL' AND run_symbol_id IS NOT NULL)
++    ),
+     CONSTRAINT ck_bt_equity_counts CHECK (
+         open_position_count >= 0 AND stale_valuation_count >= 0 AND missing_symbol_count >= 0
+     ),
+@@ -504,10 +528,16 @@ CREATE TABLE backtest_equity_snapshot (
+         'VALID', 'STALE', 'PARTIAL', 'BLOCKED'
+     ))
+ );
++CREATE UNIQUE INDEX uq_bt_equity_portfolio_date
++    ON backtest_equity_snapshot(run_id, trade_date)
++    WHERE equity_scope = 'PORTFOLIO';
++CREATE UNIQUE INDEX uq_bt_equity_symbol_date
++    ON backtest_equity_snapshot(run_id, run_symbol_id, trade_date)
++    WHERE equity_scope = 'SYMBOL';
+ 
+ CREATE TABLE backtest_holding_snapshot (
+     id VARCHAR(36) PRIMARY KEY,
+-    run_id VARCHAR(36) NOT NULL REFERENCES backtest_run(id) ON DELETE CASCADE,
++    run_id VARCHAR(36) NOT NULL REFERENCES backtest_run(id) ON DELETE RESTRICT,
+     trade_id VARCHAR(36) NOT NULL,
+     trade_date DATE NOT NULL,
+     quantity BIGINT NOT NULL,
+@@ -526,7 +556,7 @@ CREATE TABLE backtest_holding_snapshot (
+     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+     CONSTRAINT uq_bt_holding_trade_date UNIQUE (trade_id, trade_date),
+     CONSTRAINT fk_bt_holding_trade FOREIGN KEY (trade_id, run_id)
+-        REFERENCES backtest_trade(id, run_id) ON DELETE CASCADE,
++        REFERENCES backtest_trade(id, run_id) ON DELETE RESTRICT,
+     CONSTRAINT ck_bt_holding_qty CHECK (
+         quantity >= 0 AND sellable_quantity >= 0 AND sellable_quantity <= quantity
+         AND mark_age_sessions >= 0
+@@ -554,9 +584,12 @@ CREATE TABLE backtest_experiment (
+     sample_split_snapshot JSONB NOT NULL DEFAULT '{}'::jsonb,
+     common_assumption_snapshot JSONB NOT NULL DEFAULT '{}'::jsonb,
+     summary JSONB NOT NULL DEFAULT '{}'::jsonb,
++    archived_at TIMESTAMPTZ,
+     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+     updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+     CONSTRAINT uq_bt_experiment_id_workspace UNIQUE (id, workspace_id),
++    CONSTRAINT fk_bt_experiment_user_workspace FOREIGN KEY (user_id, workspace_id)
++        REFERENCES app_user(id, workspace_id) ON DELETE RESTRICT,
+     CONSTRAINT fk_bt_experiment_base_run FOREIGN KEY (base_run_id, workspace_id)
+         REFERENCES backtest_run(id, workspace_id) ON DELETE RESTRICT,
+     CONSTRAINT ck_bt_experiment_status CHECK (status IN (
+@@ -588,7 +621,7 @@ CREATE TABLE backtest_experiment_variant (
+     CONSTRAINT uq_bt_variant_experiment_key UNIQUE (experiment_id, variant_key),
+     CONSTRAINT uq_bt_variant_experiment_run UNIQUE (experiment_id, run_id),
+     CONSTRAINT fk_bt_variant_experiment FOREIGN KEY (experiment_id, workspace_id)
+-        REFERENCES backtest_experiment(id, workspace_id) ON DELETE CASCADE,
++        REFERENCES backtest_experiment(id, workspace_id) ON DELETE RESTRICT,
+     CONSTRAINT fk_bt_variant_run FOREIGN KEY (run_id, workspace_id)
+         REFERENCES backtest_run(id, workspace_id) ON DELETE RESTRICT
+ );
+@@ -614,9 +647,11 @@ CREATE TABLE backtest_parameter_suggestion (
+     reviewed_at TIMESTAMPTZ,
+     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+     CONSTRAINT fk_bt_suggestion_experiment FOREIGN KEY (experiment_id, workspace_id)
+-        REFERENCES backtest_experiment(id, workspace_id) ON DELETE CASCADE,
++        REFERENCES backtest_experiment(id, workspace_id) ON DELETE RESTRICT,
+     CONSTRAINT fk_bt_suggestion_variant FOREIGN KEY (variant_id, workspace_id)
+-        REFERENCES backtest_experiment_variant(id, workspace_id) ON DELETE CASCADE,
++        REFERENCES backtest_experiment_variant(id, workspace_id) ON DELETE RESTRICT,
++    CONSTRAINT fk_bt_suggestion_reviewer_workspace FOREIGN KEY (reviewed_by_user_id, workspace_id)
++        REFERENCES app_user(id, workspace_id) ON DELETE RESTRICT,
+     CONSTRAINT ck_bt_suggestion_recommendation CHECK (recommendation_status IN (
+         'KEEP_CURRENT', 'FURTHER_TEST', 'PROPOSE_CHANGE', 'INSUFFICIENT_EVIDENCE'
+     )),

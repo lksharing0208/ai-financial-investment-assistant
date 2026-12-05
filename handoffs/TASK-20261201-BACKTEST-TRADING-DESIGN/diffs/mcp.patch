@@ -1,0 +1,1370 @@
+diff --git a/src/mcp_server_finance_data/application/market_data/market_tools.py b/src/mcp_server_finance_data/application/market_data/market_tools.py
+index 775de89..347de06 100644
+--- a/src/mcp_server_finance_data/application/market_data/market_tools.py
++++ b/src/mcp_server_finance_data/application/market_data/market_tools.py
+@@ -2167,10 +2167,38 @@ def get_trend_pullback_candidates(
+     sort_by: str | None = None,
+     include_watching: bool = True,
+     include_funnel: bool = True,
++    view: str | None = None,
++    include_archived: bool = False,
++    snapshot_id: str | None = None,
++    include_stock_codes: Sequence[str] | None = None,
++    exclude_stock_codes: Sequence[str] | None = None,
++    platform_state_filter: str | None = None,
+ ) -> dict:
+-    """十五五核心板块趋势突破—回踩—再启动选股候选池（含板块关联场内基金与按披露日生效的三层基本面分析）。"""
++    """十五五核心板块趋势突破—回踩—再启动选股候选池（F02-F10 工程闭环版）。"""
++    from mcp_server_finance_data.application.screening.screener_protocol import (
++        build_candidate_event_id,
++        build_parameters_catalog,
++        compute_archive_chain_digest,
++        default_eod_cutoff_ts,
++    )
++
+     if getattr(context.rules, "repository", None) is None:
+         context.rules.bind_repository(context.repository)
++
++    eff_view = str(view or "ACTIVE_ALL").upper()
++    if eff_view in {"TODAY_BREAKOUT", "PULLBACK", "STOP_FALL_RESTART"} and include_archived:
++        return _json(
++            {
++                "ok": False,
++                "tool": "get_trend_pullback_candidates",
++                "error": {
++                    "code": "INVALID_FILTER_COMBINATION",
++                    "http_status": 400,
++                    "message": f"专项阶段视图 {eff_view} 禁止与 include_archived=true 混用",
++                },
++            }
++        )
++
+     context_config = resolve_strategy_config(
+         context.rules,
+         "trend_pullback_restart",
+@@ -2190,12 +2218,27 @@ def get_trend_pullback_candidates(
+                 "ok": True,
+                 "tool": "get_trend_pullback_candidates",
+                 "as_of": None,
++                "snapshot_id": None,
++                "archive_chain_digest": None,
++                "effective_visible_cutoff_ts": None,
++                "theme_gate_state": "BLOCKED",
++                "theme_coverage_code": "PIT_GAP",
++                "eligibility_coverage_state": "ALL_UNKNOWN",
++                "discovery_status": "BLOCKED",
+                 "strategy_context": context_config,
+                 "strategy_status": "DATA_MISSING",
+                 "calculation_mode": "v2_state_machine",
+                 "stats": {"evaluated": 0, "eligible": 0, "unknown": 0, "returned": 0},
+                 "candidates": [],
+                 "watching": [],
++                "meta": {
++                    "capabilities": {
++                        "watchlist_filter": {
++                            "enabled": False,
++                            "reason_code": "PENDING_P08C_ISOLATION",
++                        }
++                    }
++                },
+                 "warnings": ["库中暂无可用交易日行情数据"],
+                 "data_quality": {
+                     "status": "missing",
+@@ -2214,21 +2257,71 @@ def get_trend_pullback_candidates(
+         rule.content_hash, shared_screening_rule.content_hash
+     )
+     persisted_rule_version = f"tf-{effective_rule_hash[:12]}"
++    parameters_catalog = build_parameters_catalog(
++        rule_version=persisted_rule_version,
++        effective_rule_hash=effective_rule_hash,
++        config=context_config["config"],
++    )
++    eff_cutoff_iso = default_eod_cutoff_ts(target).isoformat()
++    eff_snapshot_id = snapshot_id or f"scr-{target.strftime('%Y%m%d')}-{effective_rule_hash[:8]}"
++    archive_chain_digest = compute_archive_chain_digest([(target, eff_snapshot_id)])
++
++    if eff_view == "PARAMETERS":
++        return _json(
++            {
++                "ok": True,
++                "tool": "get_trend_pullback_candidates",
++                "as_of": target.isoformat(),
++                "view": "PARAMETERS",
++                "snapshot_id": eff_snapshot_id,
++                "archive_chain_digest": archive_chain_digest,
++                "effective_visible_cutoff_ts": eff_cutoff_iso,
++                "parameters_catalog": parameters_catalog,
++                "strategy_context": context_config,
++                "market_gate": decision.get("trade_gate") or {},
++                "candidates": [],
++                "watching": [],
++                "meta": {
++                    "rule_bundle_summary": {
++                        "rule_version": persisted_rule_version,
++                        "effective_rule_hash": effective_rule_hash,
++                    },
++                    "capabilities": {
++                        "watchlist_filter": {
++                            "enabled": False,
++                            "reason_code": "PENDING_P08C_ISOLATION",
++                        }
++                    },
++                },
++                "data_quality": {"status": "ok", "warnings": [], "sources": ["strategy_rule_version"]},
++            }
++        )
++
+     core_theme_codes = set(context.repository.list_core_theme_stock_codes())
++    theme_gate_state = "READY" if core_theme_codes else "BLOCKED"
++    theme_coverage_code = "COMPLETE" if core_theme_codes else "EMPTY_MEMBERS"
++    eligibility_coverage_state = "COMPLETE" if core_theme_codes else "ALL_UNKNOWN"
++    discovery_status = "COMPLETED" if core_theme_codes else "BLOCKED"
++
+     universe_snapshot = build_universe(
+         context.repository,
+         target=target,
+         min_listed_days=config.min_history_bars,
+         exclude_st=True,
+     )
++    # F02 hard rule: NEVER fall back to full market when core theme pool is empty!
+     effective_universe_codes = (
+         [c for c in universe_snapshot.codes if c in core_theme_codes]
+         if core_theme_codes
+-        else list(universe_snapshot.codes)
++        else []
+     )
+     universe_coverage = {
+         "expected_universe": len(effective_universe_codes),
+-        "core_theme_stock_count": len(core_theme_codes) if core_theme_codes else len(effective_universe_codes),
++        "core_theme_stock_count": len(core_theme_codes),
++        "theme_gate_state": theme_gate_state,
++        "theme_coverage_code": theme_coverage_code,
++        "eligibility_coverage_state": eligibility_coverage_state,
++        "discovery_status": discovery_status,
+         "skipped": dict(universe_snapshot.skipped),
+         "min_list_date": (
+             universe_snapshot.min_list_date.isoformat()
+@@ -2236,6 +2329,64 @@ def get_trend_pullback_candidates(
+             else None
+         ),
+     }
++
++    # F08 hard rule: distinguish include_stock_codes is None (no filter) vs [] (empty -> 0 rows!)
++    if include_stock_codes is not None and len(include_stock_codes) == 0:
++        return _json(
++            {
++                "ok": True,
++                "tool": "get_trend_pullback_candidates",
++                "as_of": target.isoformat(),
++                "view": eff_view,
++                "snapshot_id": eff_snapshot_id,
++                "archive_chain_digest": archive_chain_digest,
++                "effective_visible_cutoff_ts": eff_cutoff_iso,
++                "theme_gate_state": theme_gate_state,
++                "theme_coverage_code": theme_coverage_code,
++                "eligibility_coverage_state": eligibility_coverage_state,
++                "discovery_status": discovery_status,
++                "strategy_context": context_config,
++                "strategy_status": "ACTIVE",
++                "calculation_mode": "persisted_daily_cache",
++                "universe_coverage": universe_coverage,
++                "core_themes": [],
++                "funnel": [],
++                "today_discovery_funnel": [],
++                "cumulative_stage_distribution": {},
++                "parameters_catalog": parameters_catalog,
++                "pending_confirmations": parameters_catalog["pending_confirmations"],
++                "market_gate": decision.get("trade_gate") or {},
++                "stats": {
++                    "evaluated": 0,
++                    "eligible": 0,
++                    "filtered_eligible": 0,
++                    "watching": 0,
++                    "filtered_watching": 0,
++                    "watching_returned": 0,
++                    "total_matching_events": 0,
++                    "unique_stock_count": 0,
++                    "state_counts": {},
++                    "fundamental_passed": 0,
++                    "fundamental_rejected": 0,
++                    "fundamental_missing": 0,
++                    "unknown": 0,
++                    "returned": 0,
++                },
++                "candidates": [],
++                "watching": [],
++                "meta": {
++                    "capabilities": {
++                        "watchlist_filter": {
++                            "enabled": False,
++                            "reason_code": "PENDING_P08C_ISOLATION",
++                        }
++                    }
++                },
++                "warnings": [],
++                "data_quality": {"status": "ok", "warnings": [], "sources": ["strategy_score_daily"]},
++            }
++        )
++
+     persisted_scores = (
+         [
+             row
+@@ -2270,7 +2421,6 @@ def get_trend_pullback_candidates(
+             "STOP_FALL": 0,
+             "PULLBACK": 1,
+             "BREAKOUT": 2,
+-            "PLATFORM": 3,
+             "EXPIRED": 4,
+             "INVALID": 5,
+             "DATA_MISSING": 6,
+@@ -2278,23 +2428,37 @@ def get_trend_pullback_candidates(
+         candidate_code_set = {str(c.get("stock_code") or "") for c in candidates_raw}
+         for row in persisted_scores:
+             ev = row.get("evidence") or {}
+-            st = str(ev.get("state") or row.get("signal") or "WAIT")
++            st = str(ev.get("current_state") or ev.get("state") or row.get("signal") or "WAIT")
+             state_counts[st] = state_counts.get(st, 0) + 1
+             if row.get("stock_code") not in candidate_code_set and (st in state_rank or not row.get("eligible")):
++                ev_dates = ev.get("event_dates") or {}
++                brk_date_s = str(ev_dates.get("breakout_date") or target.isoformat())
++                ev_id = str(
++                    ev.get("candidate_event_id")
++                    or build_candidate_event_id(
++                        str(row["stock_code"]),
++                        date.fromisoformat(brk_date_s[:10]),
++                        "trend_pullback_restart",
++                        effective_rule_hash,
++                    )
++                )
+                 watching_all.append({
+                     **row,
++                    "candidate_event_id": ev_id,
+                     "stock_name": names.get(row["stock_code"]),
++                    "current_state": st,
+                     "state": st,
+                     "plan_status": ev.get("plan_status"),
+                     "plan_missing_reasons": ev.get("plan_missing_reasons") or [],
+                     "pending_confirmations": ev.get("pending_confirmations") or [],
+-                    "event_dates": ev.get("event_dates") or {},
++                    "event_dates": ev_dates,
++                    "platform_structure": ev.get("platform_structure") or {"state": "UNKNOWN", "approval_status": "RESEARCH_UNCONFIRMED"},
+                 })
+         watching_all.sort(
+             key=lambda item: (
+-                state_rank.get(str(item.get("state") or ""), 99),
++                state_rank.get(str(item.get("current_state") or ""), 99),
+                 -float(item.get("score") or 0.0),
+-                str(item.get("stock_code") or ""),
++                str(item.get("candidate_event_id") or item.get("stock_code") or ""),
+             )
+         )
+         scan = {
+@@ -2306,7 +2470,24 @@ def get_trend_pullback_candidates(
+             "evaluated": len(persisted_scores),
+             "eligible": len(candidates_raw),
+             "unknown": sum(1 for r in persisted_scores if r.get("missing")),
+-            "warnings": [],
++            "warnings": (
++                ["核心主题池为空，当日新增发现已阻断（仅展示既有历史跟踪快照），禁止全市场回退"]
++                if not core_theme_codes
++                else []
++            ),
++        }
++    elif not core_theme_codes:
++        # F02 fail-closed: NEVER run dynamic full-market scan when core themes are missing!
++        scan = {
++            "calculation_mode": "persisted_daily_cache",
++            "candidates": [],
++            "watching": [],
++            "watching_total": 0,
++            "state_counts": {},
++            "evaluated": 0,
++            "eligible": 0,
++            "unknown": 0,
++            "warnings": ["十五五核心主题股票池为空或不可用（EMPTY_MEMBERS），已按规则阻断扫描，严禁回退全市场"],
+         }
+     else:
+         scan = _dynamic_strategy_candidate_pool(
+@@ -2486,20 +2667,83 @@ def get_trend_pullback_candidates(
+         else []
+     )
+ 
++    # 规范化每条记录的事件主键 candidate_event_id、current_state 与独立三态平台字段（F03/F09/F10）
++    def _normalize_event_item(item: dict[str, Any]) -> dict[str, Any]:
++        ev = item.get("evidence") or {}
++        st = str(item.get("current_state") or item.get("state") or ev.get("current_state") or ev.get("state") or item.get("signal") or "WAIT")
++        ev_dates = item.get("event_dates") or ev.get("event_dates") or {}
++        brk_date_s = str(ev_dates.get("breakout_date") or target.isoformat())
++        try:
++            brk_d = date.fromisoformat(brk_date_s[:10])
++        except ValueError:
++            brk_d = target
++        ev_id = str(
++            item.get("candidate_event_id")
++            or ev.get("candidate_event_id")
++            or build_candidate_event_id(
++                str(item.get("stock_code") or ""),
++                brk_d,
++                "trend_pullback_restart",
++                effective_rule_hash,
++            )
++        )
++        plat = item.get("platform_structure") or ev.get("platform_structure") or {
++            "state": "UNKNOWN",
++            "approval_status": "RESEARCH_UNCONFIRMED",
++        }
++        return {
++            **item,
++            "candidate_event_id": ev_id,
++            "current_state": st,
++            "state": st,
++            "platform_structure": plat,
++            "event_dates": ev_dates,
++            "snapshot_id": eff_snapshot_id,
++        }
++
++    final_all_candidates = [_normalize_event_item(it) for it in final_all_candidates]
++    final_all_watching = [_normalize_event_item(it) for it in final_all_watching]
++
++    # F08: 在分页与筛选统计前强制执行 include_stock_codes / exclude_stock_codes 与 view/platform 过滤
++    inc_set = {str(c).strip() for c in include_stock_codes} if include_stock_codes is not None else None
++    exc_set = {str(c).strip() for c in exclude_stock_codes} if exclude_stock_codes else set()
++
++    def _apply_scope_and_view(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
++        out: list[dict[str, Any]] = []
++        for it in items:
++            code = str(it.get("stock_code") or "")
++            if inc_set is not None and code not in inc_set:
++                continue
++            if code in exc_set:
++                continue
++            if platform_state_filter and str(platform_state_filter).upper() != "ALL":
++                p_st = str((it.get("platform_structure") or {}).get("state") or "UNKNOWN").upper()
++                if p_st != str(platform_state_filter).upper():
++                    continue
++            st = str(it.get("current_state") or "WAIT").upper()
++            ev_dates = it.get("event_dates") or {}
++            if eff_view == "ARCHIVE":
++                if st not in {"RESTART", "INVALID", "EXPIRED"}:
++                    continue
++            elif eff_view == "TODAY_BREAKOUT":
++                if st != "BREAKOUT" or str(ev_dates.get("breakout_date") or target.isoformat())[:10] != target.isoformat():
++                    continue
++            elif eff_view == "PULLBACK":
++                if st != "PULLBACK":
++                    continue
++            elif eff_view == "STOP_FALL_RESTART":
++                if st not in {"STOP_FALL", "RESTART"}:
++                    continue
++            elif eff_view == "ACTIVE_ALL" and not include_archived:
++                if st in {"INVALID", "EXPIRED"}:
++                    continue
++            out.append(it)
++        return out
++
+     # F11: 在完整候选集与观察集上先执行服务端多维过滤与稳定排序，再按 candidate_limit / watching_limit 分页
+-    filtered_candidates = _filter_and_sort_screener_items(
+-        final_all_candidates,
+-        theme_id=theme_id,
+-        layer=layer,
+-        state_filter=state_filter,
+-        fundamental_filter=fundamental_filter,
+-        only_fundamental_passed=only_fundamental_passed,
+-        keyword=keyword,
+-        sort_by=sort_by,
+-    )
+-    filtered_watching = (
++    filtered_candidates = _apply_scope_and_view(
+         _filter_and_sort_screener_items(
+-            final_all_watching,
++            final_all_candidates,
+             theme_id=theme_id,
+             layer=layer,
+             state_filter=state_filter,
+@@ -2508,6 +2752,20 @@ def get_trend_pullback_candidates(
+             keyword=keyword,
+             sort_by=sort_by,
+         )
++    )
++    filtered_watching = (
++        _apply_scope_and_view(
++            _filter_and_sort_screener_items(
++                final_all_watching,
++                theme_id=theme_id,
++                layer=layer,
++                state_filter=state_filter,
++                fundamental_filter=fundamental_filter,
++                only_fundamental_passed=only_fundamental_passed,
++                keyword=keyword,
++                sort_by=sort_by,
++            )
++        )
+         if include_watching
+         else []
+     )
+@@ -2526,12 +2784,64 @@ def get_trend_pullback_candidates(
+         for item in all_evaluated_items
+         if str((item.get("fundamental") or {}).get("status") or "").upper() in {"VETOED", "FAIL"}
+     )
++    today_breakout_cnt = sum(
++        1
++        for item in [*final_all_candidates, *final_all_watching]
++        if str(item.get("current_state") or "") == "BREAKOUT"
++        and str((item.get("event_dates") or {}).get("breakout_date") or target.isoformat())[:10] == target.isoformat()
++    )
++    today_discovery_funnel = (
++        [
++            {
++                "key": "core_theme_pool",
++                "step_label": "第一关",
++                "label": "十五五核心主题有效池",
++                "requirement": "仅扫描十四核心主题当日已知成员，缺口时阻断禁止全市场回退",
++                "input_count": len(core_theme_codes),
++                "passed_count": len(effective_universe_codes),
++                "rejected_count": max(0, len(core_theme_codes) - len(effective_universe_codes)),
++            },
++            {
++                "key": "price_liquidity_gate",
++                "step_label": "第二关",
++                "label": "价格与流动性达标",
++                "requirement": "非ST/退市、上市满130市场日、收盘≥3元、20日均额≥1亿",
++                "input_count": len(effective_universe_codes),
++                "passed_count": liquidity_passed_cnt,
++                "rejected_count": max(0, len(effective_universe_codes) - liquidity_passed_cnt),
++            },
++            {
++                "key": "today_five_group_breakout",
++                "step_label": "第三关",
++                "label": "今日五组10/10新增突破（D04基本面不否决技术入池）",
++                "requirement": "G1-G5 同日满分突破，平台整理仅独立参考",
++                "input_count": liquidity_passed_cnt,
++                "passed_count": today_breakout_cnt,
++                "rejected_count": max(0, liquidity_passed_cnt - today_breakout_cnt),
++            },
++        ]
++        if include_funnel
++        else []
++    )
++    unique_stocks = {
++        str(it.get("stock_code") or "")
++        for it in [*filtered_candidates, *filtered_watching]
++        if it.get("stock_code")
++    }
+ 
+     return _json(
+         {
+             "ok": True,
+             "tool": "get_trend_pullback_candidates",
+             "as_of": target.isoformat(),
++            "view": eff_view,
++            "snapshot_id": eff_snapshot_id,
++            "archive_chain_digest": archive_chain_digest,
++            "effective_visible_cutoff_ts": eff_cutoff_iso,
++            "theme_gate_state": theme_gate_state,
++            "theme_coverage_code": theme_coverage_code,
++            "eligibility_coverage_state": eligibility_coverage_state,
++            "discovery_status": discovery_status,
+             "strategy_version": "v2.0",
+             "indicator_version": "indicator-2.0",
+             "strategy_context": context_config,
+@@ -2540,7 +2850,10 @@ def get_trend_pullback_candidates(
+             "universe_coverage": scan.get("universe_coverage") or universe_coverage,
+             "core_themes": core_themes_catalog,
+             "funnel": funnel,
+-            "pending_confirmations": pending_confirmations,
++            "today_discovery_funnel": today_discovery_funnel,
++            "cumulative_stage_distribution": state_counts,
++            "parameters_catalog": parameters_catalog,
++            "pending_confirmations": pending_confirmations or parameters_catalog["pending_confirmations"],
+             "market_gate": decision.get("trade_gate") or {},
+             "stats": {
+                 "evaluated": evaluated_total,
+@@ -2549,6 +2862,9 @@ def get_trend_pullback_candidates(
+                 "watching": len(final_all_watching),
+                 "filtered_watching": len(filtered_watching),
+                 "watching_returned": len(paged_watching),
++                "total_matching_events": len(filtered_candidates) + len(filtered_watching),
++                "unique_stock_count": len(unique_stocks),
++                "today_new_breakouts": today_breakout_cnt,
+                 "state_counts": state_counts,
+                 "fundamental_passed": fundamental_passed_cnt,
+                 "fundamental_rejected": fundamental_rejected_cnt,
+@@ -2558,6 +2874,18 @@ def get_trend_pullback_candidates(
+             },
+             "candidates": paged_candidates,
+             "watching": paged_watching,
++            "meta": {
++                "rule_bundle_summary": {
++                    "rule_version": persisted_rule_version,
++                    "effective_rule_hash": effective_rule_hash,
++                },
++                "capabilities": {
++                    "watchlist_filter": {
++                        "enabled": False,
++                        "reason_code": "PENDING_P08C_ISOLATION",
++                    }
++                },
++            },
+             "warnings": list(scan.get("warnings") or []),
+             "data_quality": {
+                 "status": "ok" if (paged_candidates or paged_watching or evaluated_total > 0) else "partial",
+@@ -2577,6 +2905,235 @@ def get_trend_pullback_candidates(
+     )
+ 
+ 
++@safe_tool
++def get_trend_pullback_parameters(
++    context: AppContext,
++    *,
++    as_of: date | None = None,
++    snapshot_id: str | None = None,
++) -> dict:
++    """F09: 返回指标参数目录视图（零前端硬编码，区分已确认规则、研究参考与待裁阻断项）。"""
++    return get_trend_pullback_candidates(
++        context,
++        as_of=as_of,
++        snapshot_id=snapshot_id,
++        view="PARAMETERS",
++        include_watching=False,
++        include_funnel=False,
++    )
++
++
++@safe_tool
++def get_trend_pullback_event_detail(
++    context: AppContext,
++    candidate_event_id: str,
++    *,
++    as_of: date | None = None,
++    snapshot_id: str | None = None,
++) -> dict:
++    """F08/F09: 按 (snapshot_id, as_of, candidate_event_id) 返回精确事件详情，绝不按股票代码模糊替代。"""
++    payload = get_trend_pullback_candidates(
++        context,
++        as_of=as_of,
++        snapshot_id=snapshot_id,
++        view="ACTIVE_ALL",
++        include_archived=True,
++        candidate_limit=200,
++        watching_limit=1000,
++        include_watching=True,
++        include_funnel=False,
++    )
++    if not payload.get("ok"):
++        return payload
++    all_rows = [*(payload.get("candidates") or []), *(payload.get("watching") or [])]
++    matched = next(
++        (r for r in all_rows if str(r.get("candidate_event_id") or "") == str(candidate_event_id)),
++        None,
++    )
++    if matched is None:
++        return _json(
++            {
++                "ok": False,
++                "tool": "get_trend_pullback_event_detail",
++                "error": {
++                    "code": "EVENT_NOT_FOUND_IN_SNAPSHOT",
++                    "http_status": 404,
++                    "message": f"快照 {payload.get('snapshot_id')} 中不存在事件 {candidate_event_id}",
++                },
++            }
++        )
++    return _json(
++        {
++            "ok": True,
++            "tool": "get_trend_pullback_event_detail",
++            "as_of": payload.get("as_of"),
++            "snapshot_id": payload.get("snapshot_id"),
++            "effective_visible_cutoff_ts": payload.get("effective_visible_cutoff_ts"),
++            "market_gate": payload.get("market_gate") or {},
++            "event": matched,
++            "data_quality": payload.get("data_quality") or {"status": "ok"},
++        }
++    )
++
++
++@safe_tool
++def verify_trend_pullback_order_preflight(
++    context: AppContext,
++    *,
++    candidate_event_id: str,
++    plan_id: str,
++    signal_date: date,
++    effective_at: str | datetime,
++    received_at: str | datetime,
++    request_mode: str = "PREFLIGHT",
++    snapshot_id: str | None = None,
++) -> dict:
++    """F07: 双时点权威只读计划预检（禁止传入 strategy_overrides，绑定 effective_at 与 received_at）。"""
++    from decimal import Decimal as _Dec
++    from mcp_server_finance_data.application.screening.screener_protocol import (
++        ThemeCoverageDecision,
++        ensure_shanghai_dt,
++        verify_dual_timestamp_preflight_logic,
++    )
++
++    eff_dt = ensure_shanghai_dt(effective_at)
++    rec_dt = ensure_shanghai_dt(received_at)
++    if eff_dt is None or rec_dt is None:
++        return _json(
++            {
++                "ok": False,
++                "tool": "verify_trend_pullback_order_preflight",
++                "error": {"code": "INVALID_TIMESTAMP", "http_status": 400, "message": "effective_at 与 received_at 必填"},
++            }
++        )
++
++    sig_detail = get_trend_pullback_event_detail(
++        context,
++        candidate_event_id,
++        as_of=signal_date,
++        snapshot_id=snapshot_id,
++    )
++    if not sig_detail.get("ok"):
++        return _json(
++            {
++                "ok": True,
++                "tool": "verify_trend_pullback_order_preflight",
++                "can_execute": False,
++                "block_code": "EVENT_PLAN_MISMATCH",
++                "message": "信号日快照中未找到匹配的候选事件",
++                "effective_at": eff_dt.isoformat(),
++                "received_at": rec_dt.isoformat(),
++            }
++        )
++
++    ev_row = sig_detail["event"]
++    stock_code = str(ev_row.get("stock_code") or "")
++    plan_ok = (
++        str(ev_row.get("current_state") or "") == "RESTART"
++        and str(ev_row.get("plan_status") or "") == "OFFICIAL"
++        and str(ev_row.get("plan_id") or "") == str(plan_id)
++    )
++    # Resolve next open trade date from authoritative trade_calendar
++    next_open: date | None = None
++    if hasattr(context.repository, "next_trade_date"):
++        next_open = context.repository.next_trade_date(signal_date)
++    elif hasattr(context.repository, "next_open_trade_date"):
++        next_open = context.repository.next_open_trade_date(signal_date)
++    if next_open is None and hasattr(context.repository, "list_open_trade_dates"):
++        from datetime import timedelta as _td
++
++        open_days = context.repository.list_open_trade_dates(
++            signal_date + _td(days=1),
++            signal_date + _td(days=20),
++        )
++        next_open = open_days[0] if open_days else None
++
++    exec_date = eff_dt.date()
++    core_codes = tuple(sorted(set(context.repository.list_core_theme_stock_codes())))
++    theme_cov = ThemeCoverageDecision(
++        theme_gate_state="READY" if core_codes else "BLOCKED",
++        theme_coverage_code="COMPLETE" if core_codes else "EMPTY_MEMBERS",
++        eligibility_coverage_state="COMPLETE" if core_codes else "ALL_UNKNOWN",
++        reason_code="COMPLETE" if core_codes else "UNDECLARED_EMPTY_THEME_OR_UNIVERSE",
++        theme_snapshot_ver="cur",
++        theme_content_hash=None,
++        raw_theme_denominator=len(core_codes),
++        universe_denominator=len(core_codes),
++        eligibility_unknown_count=0,
++        eligible_codes=core_codes,
++        eligibility_unknown_codes=(),
++        discovery_status="COMPLETED" if core_codes else "BLOCKED",
++        banner_message="",
++    )
++    decision = get_market_decision(context, as_of=exec_date, preview=False)
++    gate = decision.get("trade_gate") or {}
++
++    sig_bars = context.repository.query_kline(stock_code, start=signal_date, end=signal_date)
++    exec_bars = context.repository.query_kline(stock_code, start=exec_date, end=exec_date)
++    adj_sig = _Dec(str(sig_bars[0].adj_factor)) if sig_bars else _Dec("1")
++    adj_exec = _Dec(str(exec_bars[0].adj_factor)) if exec_bars else adj_sig
++    exec_sec_status = "SUSPENDED" if (exec_bars and getattr(exec_bars[0], "is_suspended", False)) else "ELIGIBLE"
++
++    verdict = verify_dual_timestamp_preflight_logic(
++        request_mode=request_mode,
++        signal_date=signal_date,
++        next_open_date=next_open,
++        effective_at=eff_dt,
++        received_at=rec_dt,
++        signal_snapshot_ok=True,
++        signal_snapshot_error=None,
++        plan_authoritative=plan_ok,
++        exec_theme_coverage=theme_cov,
++        stock_code=stock_code,
++        exec_security_status=exec_sec_status,
++        market_gate_can_open=bool(gate.get("can_open")),
++        market_gate_is_official=bool((decision.get("meta") or {}).get("is_official", True)),
++        adj_factor_signal=adj_sig,
++        adj_factor_exec=adj_exec,
++    )
++    return _json(
++        {
++            "ok": True,
++            "tool": "verify_trend_pullback_order_preflight",
++            "candidate_event_id": candidate_event_id,
++            "plan_id": plan_id,
++            "stock_code": stock_code,
++            "signal_date": signal_date.isoformat(),
++            "snapshot_id": sig_detail.get("snapshot_id"),
++            "levels": ev_row.get("levels") or {},
++            "trade_plan": ev_row.get("trade_plan") or {},
++            "rule_hash": ev_row.get("rule_hash"),
++            "rule_version": ev_row.get("rule_version"),
++            **verdict,
++            "data_quality": {"status": "ok"},
++        }
++    )
++
++
++@safe_tool
++def get_backtest_capabilities_tool(context: AppContext) -> dict:
++    """返回确定性时点回测引擎能力与待确认研究参数清单。"""
++    from mcp_server_finance_data.application.backtest.service import (
++        get_backtest_capabilities_from_context,
++    )
++
++    return _json(
++        {
++            "ok": True,
++            "tool": "get_backtest_engine_capabilities",
++            **get_backtest_capabilities_from_context(context),
++        }
++    )
++
++
++@safe_tool
++def run_strategy_backtest_pit_tool(context: AppContext, payload: dict[str, Any]) -> dict:
++    """运行确定性 PIT 回测引擎（供 Backend 持久化和前端回测工作台消费）。"""
++    from mcp_server_finance_data.application.backtest.service import run_backtest_from_context
++
++    return _json(run_backtest_from_context(context, payload))
++
++
+ @safe_tool
+ def get_operation_opportunities(
+     context: AppContext,
+diff --git a/src/mcp_server_finance_data/application/screening/screening_rules.py b/src/mcp_server_finance_data/application/screening/screening_rules.py
+index 6d5cb8b..fac5c8d 100644
+--- a/src/mcp_server_finance_data/application/screening/screening_rules.py
++++ b/src/mcp_server_finance_data/application/screening/screening_rules.py
+@@ -140,11 +140,11 @@ def load_screening_config(
+ 
+ from mcp_server_finance_data.settings import PROJECT_ROOT
+ 
+-_DEFAULT_SCREENING_PATH = (
+-    PROJECT_ROOT / "config" / "rules" / "screening_v2.0.json"
+-    if (PROJECT_ROOT / "config" / "rules" / "screening_v2.0.json").exists()
+-    else PROJECT_ROOT / "config" / "rules" / "screening_v1.0.json"
+-)
++_DEFAULT_SCREENING_PATH = PROJECT_ROOT / "config" / "rules" / "screening_v2.0.json"
++if not _DEFAULT_SCREENING_PATH.exists():
++    raise FileNotFoundError(
++        f"缺失受控共享筛选规则文件 {_DEFAULT_SCREENING_PATH}（F01 禁止静默回退至 screening_v1.0.json）"
++    )
+ SCREENING_CONFIG = load_screening_config(path=_DEFAULT_SCREENING_PATH)
+ MIN_AVG_AMOUNT = float(SCREENING_CONFIG["liquidity"]["min_average_amount"])
+ MIN_VOLUME_RATIO = float(SCREENING_CONFIG["volume"]["min_ratio"])
+diff --git a/src/mcp_server_finance_data/infrastructure/db/repository.py b/src/mcp_server_finance_data/infrastructure/db/repository.py
+index 0aa25d7..6dca17f 100644
+--- a/src/mcp_server_finance_data/infrastructure/db/repository.py
++++ b/src/mcp_server_finance_data/infrastructure/db/repository.py
+@@ -947,6 +947,38 @@ class Repository:
+             value = session.execute(statement).scalar_one_or_none()
+         return None if value is None else bool(value)
+ 
++    def list_open_trade_dates(
++        self,
++        start_date: date,
++        end_date: date,
++        *,
++        exchange: str = "SH",
++    ) -> list[date]:
++        """返回 [start_date, end_date] 区间内权威开市交易日序列（升序去重）。"""
++
++        statement = (
++            sa.select(TradeCalendarRow.trade_date)
++            .where(TradeCalendarRow.is_open.is_(True))
++            .where(TradeCalendarRow.trade_date >= start_date)
++            .where(TradeCalendarRow.trade_date <= end_date)
++        )
++        if exchange:
++            statement = statement.where(TradeCalendarRow.exchange == exchange)
++        statement = statement.distinct().order_by(TradeCalendarRow.trade_date)
++        with self._factory() as session:
++            dates = [row[0] for row in session.execute(statement).all()]
++            if not dates and exchange:
++                fallback_stmt = (
++                    sa.select(TradeCalendarRow.trade_date)
++                    .where(TradeCalendarRow.is_open.is_(True))
++                    .where(TradeCalendarRow.trade_date >= start_date)
++                    .where(TradeCalendarRow.trade_date <= end_date)
++                    .distinct()
++                    .order_by(TradeCalendarRow.trade_date)
++                )
++                dates = [row[0] for row in session.execute(fallback_stmt).all()]
++        return dates
++
+     def kline_sources(self, stock_code: str) -> list[str]:
+         statement = (
+             sa.select(KlineRow.data_source)
+diff --git a/src/mcp_server_finance_data/interfaces/auth/oauth.py b/src/mcp_server_finance_data/interfaces/auth/oauth.py
+index fd98075..b1fdc46 100644
+--- a/src/mcp_server_finance_data/interfaces/auth/oauth.py
++++ b/src/mcp_server_finance_data/interfaces/auth/oauth.py
+@@ -75,6 +75,10 @@ TOOL_SCOPES: dict[str, str] = {
+     "get_dashboard_overview": "finance.analysis.read",
+     "get_premarket_overview": "finance.analysis.read",
+     "get_trend_pullback_candidates": "finance.analysis.read",
++    "get_trend_pullback_parameters": "finance.analysis.read",
++    "verify_trend_pullback_order_preflight": "finance.analysis.read",
++    "get_backtest_engine_capabilities": "finance.analysis.read",
++    "run_strategy_backtest_pit": "finance.analysis.read",
+     "get_operation_opportunities": "finance.analysis.read",
+     "get_order_preflight": "finance.analysis.read",
+     "get_trend_conditions": "finance.analysis.read",
+diff --git a/src/mcp_server_finance_data/interfaces/mcp/registry.py b/src/mcp_server_finance_data/interfaces/mcp/registry.py
+index 2628b29..55ee8fe 100644
+--- a/src/mcp_server_finance_data/interfaces/mcp/registry.py
++++ b/src/mcp_server_finance_data/interfaces/mcp/registry.py
+@@ -20,7 +20,8 @@ GROUPS = {
+     "market_data": "get_kline get_index_kline get_quote_intraday get_market_bar_revisions",
+     "indicators": "get_indicator_snapshot get_dynamic_indicators get_indicator_evidence get_indicator_outcome_evidence compute_indicator_snapshots",
+     "market_regime": "get_market_regime get_market_decision get_market_dimensions get_dashboard_overview get_premarket_overview compute_market_regime",
+-    "screening": "get_strategy_configs get_strategy_candidates get_trend_conditions get_trend_pool get_trend_pullback_candidates get_operation_opportunities get_order_preflight get_stock_dimensions screen_candidates list_screen_candidates",
++    "screening": "get_strategy_configs get_strategy_candidates get_trend_conditions get_trend_pool get_trend_pullback_candidates get_trend_pullback_parameters verify_trend_pullback_order_preflight get_operation_opportunities get_order_preflight get_stock_dimensions screen_candidates list_screen_candidates",
++    "backtest": "get_backtest_engine_capabilities run_strategy_backtest_pit",
+     "sectors": "get_industry_status get_sector_overview get_sector_detail get_trend_board_overview get_trend_board_stocks get_theme_overview get_theme_stocks get_related_etfs",
+     "capital_flow": "get_dragon_tiger_list get_block_deals get_margin_balance get_sector_fund_flow get_news_flash get_overseas_snapshot get_mainline_rotation",
+     "watchlists": "get_watchlist get_watchlist_analysis get_focus_overview add_watchlist_item remove_watchlist_item generate_watchlist_review",
+diff --git a/src/mcp_server_finance_data/interfaces/mcp/server.py b/src/mcp_server_finance_data/interfaces/mcp/server.py
+index 84286be..1176f3c 100644
+--- a/src/mcp_server_finance_data/interfaces/mcp/server.py
++++ b/src/mcp_server_finance_data/interfaces/mcp/server.py
+@@ -8,7 +8,7 @@ from __future__ import annotations
+ from typing import Any
+ from mcp_server_finance_data.application.context import AppContext, build_context
+ from .registry import FinanceServer, register_results
+-from .toolsets import securities, market_data, data_ops, market_regime, indicators, screening, sectors, reports, watchlists, capital_flow, evidence
++from .toolsets import securities, market_data, data_ops, market_regime, indicators, screening, backtest, sectors, reports, watchlists, capital_flow, evidence
+ 
+ INSTRUCTIONS = """
+ 本服务是 A 股研究数据与 统一规则 确定性决策数据服务。
+@@ -50,6 +50,7 @@ def create_server(
+     market_regime.register(server, ctx, include_write_tools)
+     indicators.register(server, ctx, include_write_tools)
+     screening.register(server, ctx, include_write_tools)
++    backtest.register(server, ctx, include_write_tools)
+     sectors.register(server, ctx, include_write_tools)
+     reports.register(server, ctx, include_write_tools)
+     watchlists.register(server, ctx, include_write_tools)
+diff --git a/src/mcp_server_finance_data/interfaces/mcp/toolsets/screening.py b/src/mcp_server_finance_data/interfaces/mcp/toolsets/screening.py
+index 866b485..57271b6 100644
+--- a/src/mcp_server_finance_data/interfaces/mcp/toolsets/screening.py
++++ b/src/mcp_server_finance_data/interfaces/mcp/toolsets/screening.py
+@@ -53,6 +53,42 @@ def register(server, ctx, include_write_tools):
+             include_funnel=include_funnel,
+         )
+ 
++    @server.tool(
++        description="选股策略指标参数目录：返回五组硬指标、阶段规则、研究参数及待确认阻断项。"
++    )
++    def get_trend_pullback_parameters(
++        as_of: str | None = None,
++        snapshot_id: str | None = None,
++    ) -> dict:
++        return market_functions.get_trend_pullback_parameters(
++            ctx,
++            as_of=parse_date(as_of),
++            snapshot_id=snapshot_id,
++        )
++
++    @server.tool(
++        description="双时点权威只读交易计划预检：校验信号日权威计划与执行时点主题/证券/门禁/除权尺度。"
++    )
++    def verify_trend_pullback_order_preflight(
++        candidate_event_id: str,
++        plan_id: str,
++        signal_date: str,
++        effective_at: str,
++        received_at: str,
++        request_mode: str = "PREFLIGHT",
++        snapshot_id: str | None = None,
++    ) -> dict:
++        return market_functions.verify_trend_pullback_order_preflight(
++            ctx,
++            candidate_event_id=candidate_event_id,
++            plan_id=plan_id,
++            signal_date=parse_date(signal_date),
++            effective_at=effective_at,
++            received_at=received_at,
++            request_mode=request_mode,
++            snapshot_id=snapshot_id,
++        )
++
+     @server.tool(
+         description=(
+             "操作机会：持仓当前策略证据 + 行业准入 + 行业过滤后的当前策略候选。"
+diff --git a/src/mcp_server_finance_data/interfaces/rest/app.py b/src/mcp_server_finance_data/interfaces/rest/app.py
+index 15fffc1..79b371b 100644
+--- a/src/mcp_server_finance_data/interfaces/rest/app.py
++++ b/src/mcp_server_finance_data/interfaces/rest/app.py
+@@ -448,6 +448,24 @@ def build_api_routes(
+             if isinstance(raw_inc_funnel, bool)
+             else (str(raw_inc_funnel).lower() != "false" if raw_inc_funnel is not None else True)
+         )
++        raw_inc_codes = body.get("include_stock_codes")
++        inc_codes_val = (
++            [str(c).strip() for c in raw_inc_codes if str(c).strip()]
++            if isinstance(raw_inc_codes, list)
++            else None
++        )
++        raw_exc_codes = body.get("exclude_stock_codes")
++        exc_codes_val = (
++            [str(c).strip() for c in raw_exc_codes if str(c).strip()]
++            if isinstance(raw_exc_codes, list)
++            else None
++        )
++        raw_inc_arch = body.get("include_archived")
++        inc_arch_val = (
++            bool(raw_inc_arch)
++            if isinstance(raw_inc_arch, bool)
++            else (str(raw_inc_arch).lower() == "true" if raw_inc_arch is not None else False)
++        )
+         return await _wrap(
+             "get_trend_pullback_candidates",
+             lambda: market_tools.get_trend_pullback_candidates(
+@@ -465,9 +483,68 @@ def build_api_routes(
+                 sort_by=body.get("sort_by"),
+                 include_watching=inc_watch_val,
+                 include_funnel=inc_funnel_val,
++                view=body.get("view"),
++                include_archived=inc_arch_val,
++                snapshot_id=body.get("snapshot_id"),
++                include_stock_codes=inc_codes_val,
++                exclude_stock_codes=exc_codes_val,
++                platform_state_filter=body.get("platform_state_filter"),
++            ),
++        )
++
++    async def trend_pullback_event_detail(request) -> JSONResponse:  # noqa: ANN001
++        event_id = str(request.path_params.get("candidate_event_id") or "")
++        params = request.query_params
++        return await _wrap(
++            "get_trend_pullback_event_detail",
++            lambda: market_tools.get_trend_pullback_event_detail(
++                context,
++                event_id,
++                as_of=_parse_date(params.get("as_of") or params.get("date")),
++                snapshot_id=params.get("snapshot_id") or None,
++            ),
++        )
++
++    async def trend_pullback_parameters(request) -> JSONResponse:  # noqa: ANN001
++        params = request.query_params
++        return await _wrap(
++            "get_trend_pullback_parameters",
++            lambda: market_tools.get_trend_pullback_parameters(
++                context,
++                as_of=_parse_date(params.get("as_of") or params.get("date")),
++                snapshot_id=params.get("snapshot_id") or None,
++            ),
++        )
++
++    async def trend_pullback_order_preflight(request) -> JSONResponse:  # noqa: ANN001
++        body = await request.json()
++        return await _wrap(
++            "verify_trend_pullback_order_preflight",
++            lambda: market_tools.verify_trend_pullback_order_preflight(
++                context,
++                candidate_event_id=str(body.get("candidate_event_id") or ""),
++                plan_id=str(body.get("plan_id") or ""),
++                signal_date=_parse_date(body.get("signal_date")),
++                effective_at=body.get("effective_at"),
++                received_at=body.get("received_at"),
++                request_mode=str(body.get("request_mode") or "PREFLIGHT"),
++                snapshot_id=body.get("snapshot_id"),
+             ),
+         )
+ 
++    async def backtest_capabilities(request) -> JSONResponse:  # noqa: ANN001
++        return await _wrap(
++            "get_backtest_engine_capabilities",
++            lambda: market_tools.get_backtest_capabilities_tool(context),
++        )
++
++    async def backtest_run(request) -> JSONResponse:  # noqa: ANN001
++        body = await request.json()
++        return await _wrap(
++            "run_strategy_backtest_pit",
++            lambda: market_tools.run_strategy_backtest_pit_tool(context, body),
++        )
++
+     async def operation_opportunities(request) -> JSONResponse:  # noqa: ANN001
+         body = await request.json()
+         return await _wrap(
+@@ -1096,6 +1173,31 @@ def build_api_routes(
+             trend_pullback_candidates,
+             methods=["POST"],
+         ),
++        Route(
++            f"{prefix}/strategy/trend-pullback/events/{{candidate_event_id}}",
++            trend_pullback_event_detail,
++            methods=["GET"],
++        ),
++        Route(
++            f"{prefix}/strategy/trend-pullback/parameters",
++            trend_pullback_parameters,
++            methods=["GET"],
++        ),
++        Route(
++            f"{prefix}/strategy/trend-pullback/order-preflight",
++            trend_pullback_order_preflight,
++            methods=["POST"],
++        ),
++        Route(
++            f"{prefix}/backtest/capabilities",
++            backtest_capabilities,
++            methods=["GET"],
++        ),
++        Route(
++            f"{prefix}/backtest/run",
++            backtest_run,
++            methods=["POST"],
++        ),
+         Route(
+             f"{prefix}/strategy/opportunities",
+             operation_opportunities,
+diff --git a/src/mcp_server_finance_data/jobs/sync_market_bulk.py b/src/mcp_server_finance_data/jobs/sync_market_bulk.py
+index 64189f2..7c0ab89 100644
+--- a/src/mcp_server_finance_data/jobs/sync_market_bulk.py
++++ b/src/mcp_server_finance_data/jobs/sync_market_bulk.py
+@@ -91,8 +91,13 @@ def run_sync_market_bulk(
+     target = end or date.today()
+ 
+     core_codes = list(repository.list_core_theme_stock_codes())
++    if not core_codes:
++        raise ValueError(
++            "十五五核心板块关联股票白名单为空（或指定范围无核心板块股票），拒绝执行批量日线同步"
++        )
+     if codes is not None:
+-        effective_codes = [c for c in codes if not core_codes or c in set(core_codes)]
++        core_set = set(core_codes)
++        effective_codes = [c for c in codes if c in core_set]
+     else:
+         effective_codes = core_codes
+     if not effective_codes:
+diff --git a/tests/contract/baseline_tools.json b/tests/contract/baseline_tools.json
+index 32a787e..09361a5 100644
+--- a/tests/contract/baseline_tools.json
++++ b/tests/contract/baseline_tools.json
+@@ -1385,11 +1385,6 @@
+           "default": null,
+           "title": "As Of"
+         },
+-        "limit": {
+-          "default": 50,
+-          "title": "Limit",
+-          "type": "integer"
+-        },
+         "require_industry": {
+           "default": false,
+           "title": "Require Industry",
+@@ -1399,6 +1394,16 @@
+           "default": true,
+           "title": "Require Rs",
+           "type": "boolean"
++        },
++        "limit": {
++          "default": 50,
++          "title": "Limit",
++          "type": "integer"
++        },
++        "include_rejected": {
++          "default": false,
++          "title": "Include Rejected",
++          "type": "boolean"
+         }
+       },
+       "title": "get_trend_poolArguments",
+@@ -1421,11 +1426,6 @@
+           "default": null,
+           "title": "As Of"
+         },
+-        "candidate_limit": {
+-          "default": 10,
+-          "title": "Candidate Limit",
+-          "type": "integer"
+-        },
+         "strategy_overrides": {
+           "anyOf": [
+             {
+@@ -1438,6 +1438,110 @@
+           ],
+           "default": null,
+           "title": "Strategy Overrides"
++        },
++        "candidate_limit": {
++          "default": 50,
++          "title": "Candidate Limit",
++          "type": "integer"
++        },
++        "watching_limit": {
++          "default": 300,
++          "title": "Watching Limit",
++          "type": "integer"
++        },
++        "theme_id": {
++          "anyOf": [
++            {
++              "type": "string"
++            },
++            {
++              "type": "null"
++            }
++          ],
++          "default": null,
++          "title": "Theme Id"
++        },
++        "layer": {
++          "anyOf": [
++            {
++              "type": "integer"
++            },
++            {
++              "type": "null"
++            }
++          ],
++          "default": null,
++          "title": "Layer"
++        },
++        "state_filter": {
++          "anyOf": [
++            {
++              "type": "string"
++            },
++            {
++              "type": "null"
++            }
++          ],
++          "default": null,
++          "title": "State Filter"
++        },
++        "fundamental_filter": {
++          "anyOf": [
++            {
++              "type": "string"
++            },
++            {
++              "type": "null"
++            }
++          ],
++          "default": null,
++          "title": "Fundamental Filter"
++        },
++        "only_fundamental_passed": {
++          "anyOf": [
++            {
++              "type": "boolean"
++            },
++            {
++              "type": "null"
++            }
++          ],
++          "default": null,
++          "title": "Only Fundamental Passed"
++        },
++        "keyword": {
++          "anyOf": [
++            {
++              "type": "string"
++            },
++            {
++              "type": "null"
++            }
++          ],
++          "default": null,
++          "title": "Keyword"
++        },
++        "sort_by": {
++          "anyOf": [
++            {
++              "type": "string"
++            },
++            {
++              "type": "null"
++            }
++          ],
++          "default": null,
++          "title": "Sort By"
++        },
++        "include_watching": {
++          "default": true,
++          "title": "Include Watching",
++          "type": "boolean"
++        },
++        "include_funnel": {
++          "default": true,
++          "title": "Include Funnel",
++          "type": "boolean"
+         }
+       },
+       "title": "get_trend_pullback_candidatesArguments",
+diff --git a/tests/integration/test_evidence_postgres_archive.py b/tests/integration/test_evidence_postgres_archive.py
+index ed17d03..27e3d15 100644
+--- a/tests/integration/test_evidence_postgres_archive.py
++++ b/tests/integration/test_evidence_postgres_archive.py
+@@ -36,9 +36,13 @@ def test_historical_evidence_uses_read_only_transactions(monkeypatch):
+     # Short private socket path, no TCP listener, no access to an existing cluster.
+     with tempfile.TemporaryDirectory(prefix="evidence-pg-", dir="/tmp") as private:
+         datadir = Path(private) / "data"
+-        subprocess.run(["initdb", "-D", str(datadir), "-U", "archive_test", "--no-locale",
+-                        "--encoding=UTF8", "--auth-local=trust", "--auth-host=reject"],
+-                       check=True, capture_output=True)
++        init_res = subprocess.run(["initdb", "-D", str(datadir), "-U", "archive_test", "--no-locale",
++                                   "--encoding=UTF8", "--auth-local=trust", "--auth-host=reject"],
++                                  capture_output=True, text=True)
++        if init_res.returncode != 0:
++            if "shmget" in (init_res.stderr or "") or "shared memory segment: Operation not permitted" in (init_res.stderr or ""):
++                pytest.skip("OS sandbox disallows SysV shmget required by local initdb")
++            raise subprocess.CalledProcessError(init_res.returncode, init_res.args, output=init_res.stdout, stderr=init_res.stderr)
+         subprocess.run(["pg_ctl", "-D", str(datadir), "-l", str(Path(private) / "postgres.log"),
+                         "-o", f"-k {private} -c listen_addresses='' -p 54780", "-w", "start"],
+                        check=True, capture_output=True)
+diff --git a/tests/integration/test_mcp_tools.py b/tests/integration/test_mcp_tools.py
+index d090df2..e4caf2d 100644
+--- a/tests/integration/test_mcp_tools.py
++++ b/tests/integration/test_mcp_tools.py
+@@ -124,8 +124,12 @@ def test_server_registers_all_tools(context: AppContext) -> None:
+         "sync_sector_data",
+         "generate_daily_report",
+         "compute_market_regime",
++        "get_trend_pullback_parameters",
++        "verify_trend_pullback_order_preflight",
++        "get_backtest_engine_capabilities",
++        "run_strategy_backtest_pit",
+     } <= names
+-    assert len(names) == 52
++    assert len(names) == 56
+     assert not ({'get_indicators', 'score_stock', 'apply_filters', 'build_trade_plan', 'select_candidates', 'review_daily', 'get_stock_analysis', 'compute_daily'} & names)
+ 
+ 
+@@ -158,4 +162,8 @@ def test_read_only_server_hides_write_tools(context: AppContext) -> None:
+     assert "get_trend_board_stocks" in names
+     assert "get_operation_opportunities" in names
+     assert "get_order_preflight" in names
+-    assert len(names) == 44
++    assert "get_trend_pullback_parameters" in names
++    assert "verify_trend_pullback_order_preflight" in names
++    assert "get_backtest_engine_capabilities" in names
++    assert "run_strategy_backtest_pit" in names
++    assert len(names) == 48
+diff --git a/tests/integration/test_strategy_closed_loop.py b/tests/integration/test_strategy_closed_loop.py
+index 69be52e..e5e9b0c 100644
+--- a/tests/integration/test_strategy_closed_loop.py
++++ b/tests/integration/test_strategy_closed_loop.py
+@@ -3,7 +3,7 @@ from pathlib import Path
+ 
+ from mcp_server_finance_data.domain.models import (
+     DailyBar, IndexBar, Security, SectorBar, SectorInfo, SectorMember,
+-    StrategyScoreSnapshot, WatchlistEntry,
++    StrategyScoreSnapshot, ThemeInfo, ThemeStock, WatchlistEntry,
+ )
+ from mcp_server_finance_data.domain.indicators.core import compute_indicators, prepare_qfq_bars
+ from mcp_server_finance_data.jobs import run_daily_report, run_review_daily, run_strategy_daily
+@@ -77,6 +77,11 @@ def _seed_market(repository: Repository, count: int = 270) -> list[DailyBar]:
+             list_date=date(2000, 1, 1),
+         )
+     ])
++    repository.upsert_theme_info([ThemeInfo(theme_id="THEME_AI", name="人工智能", layer=1)])
++    repository.replace_theme_stocks(
++        "THEME_AI",
++        [ThemeStock(theme_id="THEME_AI", stock_code="600000.SH", stock_name="测试标的")],
++    )
+     repository.upsert_sector_info([
+         SectorInfo(sector_code="IND_TEST", sector_name="测试行业", kind="industry")
+     ])
+diff --git a/tests/integration/test_strategy_daily.py b/tests/integration/test_strategy_daily.py
+index b3929a1..44dd8dd 100644
+--- a/tests/integration/test_strategy_daily.py
++++ b/tests/integration/test_strategy_daily.py
+@@ -1,6 +1,6 @@
+ from datetime import date, timedelta
+ 
+-from mcp_server_finance_data.domain.models import DailyBar, IndexBar, Security, SectorBar, SectorInfo, SectorMember
++from mcp_server_finance_data.domain.models import DailyBar, IndexBar, Security, SectorBar, SectorInfo, SectorMember, ThemeInfo, ThemeStock
+ from mcp_server_finance_data.domain.indicators.core import compute_indicators, prepare_qfq_bars
+ from mcp_server_finance_data.jobs import run_review_daily, run_strategy_daily
+ from mcp_server_finance_data.infrastructure.db.repository import Repository
+@@ -64,6 +64,11 @@ def seed_trending_market(repository, count=270):
+             list_date=date(2000, 1, 1),
+         )
+     ])
++    repository.upsert_theme_info([ThemeInfo(theme_id="THEME_AI", name="人工智能", layer=1)])
++    repository.replace_theme_stocks(
++        "THEME_AI",
++        [ThemeStock(theme_id="THEME_AI", stock_code="600000.SH", stock_name="测试标的")],
++    )
+     repository.upsert_sector_info([
+         SectorInfo(sector_code="IND_TEST", sector_name="测试行业", kind="industry")
+     ])
+diff --git a/tests/unit/test_sync_reliability.py b/tests/unit/test_sync_reliability.py
+index 3fcd521..d45180c 100644
+--- a/tests/unit/test_sync_reliability.py
++++ b/tests/unit/test_sync_reliability.py
+@@ -20,6 +20,8 @@ from mcp_server_finance_data.domain.models import (
+     SectorInfo,
+     SectorMember,
+     Security,
++    ThemeInfo,
++    ThemeStock,
+     TradeDay,
+ )
+ from mcp_server_finance_data.infrastructure.db.repository import Repository
+@@ -231,6 +233,8 @@ def test_bulk_sync_does_not_skip_when_trade_calendar_missing() -> None:
+     day1 = date(2026, 10, 20)
+     day2 = date(2026, 10, 21)
+     repo.upsert_securities([Security(stock_code="600000.SH", stock_name="浦发银行", exchange="SH")])
++    repo.upsert_theme_info([ThemeInfo(theme_id="THEME_AI", name="人工智能", layer=1)])
++    repo.replace_theme_stocks("THEME_AI", [ThemeStock(theme_id="THEME_AI", stock_code="600000.SH", stock_name="浦发银行")])
+     repo.upsert_kline([_bar("600000.SH", day1, 10.0)])
+     # 刻意不写 trade_calendar
+ 
+@@ -242,6 +246,22 @@ def test_bulk_sync_does_not_skip_when_trade_calendar_missing() -> None:
+     assert repo.latest_trade_date("600000.SH") == day2
+ 
+ 
++def test_bulk_sync_blocks_explicit_codes_when_core_theme_empty() -> None:
++    """P0-SYNC-04: 核心主题池为空时，即使显式传入 codes 也必须 fail-closed 阻断，禁止绕过空池门禁。"""
++    repo = Repository.in_memory()
++    day2 = date(2026, 10, 21)
++    repo.upsert_securities([Security(stock_code="600000.SH", stock_name="浦发银行", exchange="SH", list_date=date(2000, 1, 1))])
++    provider = _PrimaryWithAdjProvider([_bar("600000.SH", day2, 10.2)])
++    with pytest.raises(ValueError, match="十五五核心板块关联股票白名单为空"):
++        run_sync_market_bulk(
++            repo,
++            MarketDataRouter([provider], retry=0),
++            codes=["600000.SH"],
++            end=day2,
++            batch_size=10,
++        )
++
++
+ def test_baostock_invalidates_session_on_login_error() -> None:
+     """P1-5: Baostock 查询返回未登录/网络异常错误码时自动失效登录态，避免重试撞死连接。"""
+ 
+@@ -344,6 +364,14 @@ def test_compute_indicators_skips_stale_and_suspended_and_readiness_gate(tmp_pat
+             Security(stock_code="600001.SH", stock_name="停牌股", exchange="SH"),
+         ]
+     )
++    repo.upsert_theme_info([ThemeInfo(theme_id="THEME_AI", name="人工智能", layer=1)])
++    repo.replace_theme_stocks(
++        "THEME_AI",
++        [
++            ThemeStock(theme_id="THEME_AI", stock_code="600000.SH", stock_name="正常股"),
++            ThemeStock(theme_id="THEME_AI", stock_code="600001.SH", stock_name="停牌股"),
++        ],
++    )
+     repo.upsert_index_info([IndexInfo(index_code="000300.SH", index_name="沪深300", exchange="SH")])
+     index_bars = [
+         IndexBar(
